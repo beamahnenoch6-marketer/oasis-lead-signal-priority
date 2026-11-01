@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      business_milestones: {
+        Row: {
+          category: string
+          completed_at: string | null
+          cost: number
+          created_at: string
+          currency: string
+          detail: string | null
+          due_date: string | null
+          id: string
+          provider: string | null
+          sort: number
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          completed_at?: string | null
+          cost?: number
+          created_at?: string
+          currency?: string
+          detail?: string | null
+          due_date?: string | null
+          id?: string
+          provider?: string | null
+          sort?: number
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          completed_at?: string | null
+          cost?: number
+          created_at?: string
+          currency?: string
+          detail?: string | null
+          due_date?: string | null
+          id?: string
+          provider?: string | null
+          sort?: number
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       engine_events: {
         Row: {
           created_at: string
@@ -208,6 +256,56 @@ export type Database = {
         }
         Relationships: []
       }
+      onboarding_tasks: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          detail: string | null
+          due_date: string | null
+          id: string
+          partner_id: string
+          phase: string
+          sort: number
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          detail?: string | null
+          due_date?: string | null
+          id?: string
+          partner_id: string
+          phase?: string
+          sort?: number
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          detail?: string | null
+          due_date?: string | null
+          id?: string
+          partner_id?: string
+          phase?: string
+          sort?: number
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "onboarding_tasks_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       partner_revenue: {
         Row: {
           created_at: string
@@ -266,6 +364,7 @@ export type Database = {
           deployment_cost: number
           equity_rate: number
           id: string
+          management_mode: string
           monthly_infra_cost: number
           name: string
           notes: string | null
@@ -287,6 +386,7 @@ export type Database = {
           deployment_cost?: number
           equity_rate?: number
           id?: string
+          management_mode?: string
           monthly_infra_cost?: number
           name: string
           notes?: string | null
@@ -308,6 +408,7 @@ export type Database = {
           deployment_cost?: number
           equity_rate?: number
           id?: string
+          management_mode?: string
           monthly_infra_cost?: number
           name?: string
           notes?: string | null
@@ -320,6 +421,202 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      prospects: {
+        Row: {
+          business_line: string
+          company: string | null
+          contact_name: string | null
+          country: string | null
+          created_at: string
+          email: string | null
+          id: string
+          interest_plan: string
+          lead_id: string | null
+          next_action: string | null
+          next_action_at: string | null
+          notes: string | null
+          owner: string | null
+          partner_id: string | null
+          phone: string | null
+          sector: string | null
+          source: string
+          stage: string
+          updated_at: string
+        }
+        Insert: {
+          business_line?: string
+          company?: string | null
+          contact_name?: string | null
+          country?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          interest_plan?: string
+          lead_id?: string | null
+          next_action?: string | null
+          next_action_at?: string | null
+          notes?: string | null
+          owner?: string | null
+          partner_id?: string | null
+          phone?: string | null
+          sector?: string | null
+          source?: string
+          stage?: string
+          updated_at?: string
+        }
+        Update: {
+          business_line?: string
+          company?: string | null
+          contact_name?: string | null
+          country?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          interest_plan?: string
+          lead_id?: string | null
+          next_action?: string | null
+          next_action_at?: string | null
+          notes?: string | null
+          owner?: string | null
+          partner_id?: string | null
+          phone?: string | null
+          sector?: string | null
+          source?: string
+          stage?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospects_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospects_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_engagements: {
+        Row: {
+          billing_model: string
+          client_name: string
+          contact_email: string | null
+          contact_name: string | null
+          contract_value: number
+          created_at: string
+          currency: string
+          end_date: string | null
+          id: string
+          notes: string | null
+          owner: string | null
+          prospect_id: string | null
+          recurring_amount: number
+          service: string
+          start_date: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          billing_model?: string
+          client_name: string
+          contact_email?: string | null
+          contact_name?: string | null
+          contract_value?: number
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          id?: string
+          notes?: string | null
+          owner?: string | null
+          prospect_id?: string | null
+          recurring_amount?: number
+          service?: string
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          billing_model?: string
+          client_name?: string
+          contact_email?: string | null
+          contact_name?: string | null
+          contract_value?: number
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          id?: string
+          notes?: string | null
+          owner?: string | null
+          prospect_id?: string | null
+          recurring_amount?: number
+          service?: string
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_engagements_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          due_date: string | null
+          engagement_id: string
+          id: string
+          label: string
+          notes: string | null
+          paid: boolean
+          paid_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          due_date?: string | null
+          engagement_id: string
+          id?: string
+          label?: string
+          notes?: string | null
+          paid?: boolean
+          paid_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          due_date?: string | null
+          engagement_id?: string
+          id?: string
+          label?: string
+          notes?: string | null
+          paid?: boolean
+          paid_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_payments_engagement_id_fkey"
+            columns: ["engagement_id"]
+            isOneToOne: false
+            referencedRelation: "service_engagements"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
