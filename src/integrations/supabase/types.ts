@@ -241,6 +241,7 @@ export type Database = {
           lead_id: string | null
           level: string
           message: string
+          partner_id: string | null
           stage: string
         }
         Insert: {
@@ -250,6 +251,7 @@ export type Database = {
           lead_id?: string | null
           level?: string
           message?: string
+          partner_id?: string | null
           stage?: string
         }
         Update: {
@@ -259,6 +261,7 @@ export type Database = {
           lead_id?: string | null
           level?: string
           message?: string
+          partner_id?: string | null
           stage?: string
         }
         Relationships: [
@@ -267,6 +270,13 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "engine_events_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
             referencedColumns: ["id"]
           },
         ]
@@ -304,6 +314,7 @@ export type Database = {
           credentials: Json
           id: string
           kind: string
+          partner_id: string | null
           provider: string
           updated_at: string
         }
@@ -312,6 +323,7 @@ export type Database = {
           credentials?: Json
           id?: string
           kind: string
+          partner_id?: string | null
           provider: string
           updated_at?: string
         }
@@ -320,10 +332,19 @@ export type Database = {
           credentials?: Json
           id?: string
           kind?: string
+          partner_id?: string | null
           provider?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "integration_credentials_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       integrations: {
         Row: {
@@ -333,6 +354,7 @@ export type Database = {
           kind: string
           label: string
           last_error: string | null
+          partner_id: string | null
           provider: string
           status: string
           updated_at: string
@@ -344,6 +366,7 @@ export type Database = {
           kind: string
           label?: string
           last_error?: string | null
+          partner_id?: string | null
           provider: string
           status?: string
           updated_at?: string
@@ -355,11 +378,20 @@ export type Database = {
           kind?: string
           label?: string
           last_error?: string | null
+          partner_id?: string | null
           provider?: string
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "integrations_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       leads: {
         Row: {
@@ -372,6 +404,7 @@ export type Database = {
           id: string
           listing_id: string | null
           owner_user_id: string | null
+          partner_id: string | null
           payload: Json
           phone: string | null
           reasoning: Json
@@ -393,6 +426,7 @@ export type Database = {
           id?: string
           listing_id?: string | null
           owner_user_id?: string | null
+          partner_id?: string | null
           payload?: Json
           phone?: string | null
           reasoning?: Json
@@ -414,6 +448,7 @@ export type Database = {
           id?: string
           listing_id?: string | null
           owner_user_id?: string | null
+          partner_id?: string | null
           payload?: Json
           phone?: string | null
           reasoning?: Json
@@ -425,7 +460,15 @@ export type Database = {
           tier?: number
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "leads_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       onboarding_tasks: {
         Row: {
@@ -534,18 +577,26 @@ export type Database = {
           currency: string
           deployment_cost: number
           equity_rate: number
+          goals: string[]
           id: string
+          is_internal: boolean
           management_mode: string
           monthly_infra_cost: number
+          monthly_leads: string | null
           name: string
           notes: string | null
+          onboarded_at: string | null
+          onboarding_stage: string
           plan: string
           plan_price: number
+          priorities: string[]
           sector: string | null
           slug: string
           status: string
           strike_baseline: number
+          team_size: string | null
           updated_at: string
+          website: string | null
         }
         Insert: {
           audit_months?: number
@@ -556,18 +607,26 @@ export type Database = {
           currency?: string
           deployment_cost?: number
           equity_rate?: number
+          goals?: string[]
           id?: string
+          is_internal?: boolean
           management_mode?: string
           monthly_infra_cost?: number
+          monthly_leads?: string | null
           name: string
           notes?: string | null
+          onboarded_at?: string | null
+          onboarding_stage?: string
           plan?: string
           plan_price?: number
+          priorities?: string[]
           sector?: string | null
           slug: string
           status?: string
           strike_baseline?: number
+          team_size?: string | null
           updated_at?: string
+          website?: string | null
         }
         Update: {
           audit_months?: number
@@ -578,18 +637,26 @@ export type Database = {
           currency?: string
           deployment_cost?: number
           equity_rate?: number
+          goals?: string[]
           id?: string
+          is_internal?: boolean
           management_mode?: string
           monthly_infra_cost?: number
+          monthly_leads?: string | null
           name?: string
           notes?: string | null
+          onboarded_at?: string | null
+          onboarding_stage?: string
           plan?: string
           plan_price?: number
+          priorities?: string[]
           sector?: string | null
           slug?: string
           status?: string
           strike_baseline?: number
+          team_size?: string | null
           updated_at?: string
+          website?: string | null
         }
         Relationships: []
       }
@@ -599,6 +666,7 @@ export type Database = {
           cadence: string
           created_at: string
           currency: string
+          declared_at: string | null
           due_date: string | null
           id: string
           kind: string
@@ -607,6 +675,8 @@ export type Database = {
           notes: string | null
           paid_at: string | null
           partner_id: string
+          period: string | null
+          reference: string | null
           status: string
           updated_at: string
         }
@@ -615,6 +685,7 @@ export type Database = {
           cadence?: string
           created_at?: string
           currency?: string
+          declared_at?: string | null
           due_date?: string | null
           id?: string
           kind?: string
@@ -623,6 +694,8 @@ export type Database = {
           notes?: string | null
           paid_at?: string | null
           partner_id: string
+          period?: string | null
+          reference?: string | null
           status?: string
           updated_at?: string
         }
@@ -631,6 +704,7 @@ export type Database = {
           cadence?: string
           created_at?: string
           currency?: string
+          declared_at?: string | null
           due_date?: string | null
           id?: string
           kind?: string
@@ -639,6 +713,8 @@ export type Database = {
           notes?: string | null
           paid_at?: string | null
           partner_id?: string
+          period?: string | null
+          reference?: string | null
           status?: string
           updated_at?: string
         }
@@ -964,14 +1040,19 @@ export type Database = {
       store_services: {
         Row: {
           active: boolean
+          category: string | null
+          condition: string | null
           created_at: string
           currency: string
           delivery_time: string | null
           description: string | null
           id: string
           image_url: string | null
+          images: string[]
+          kind: string
           price: number
           sort: number
+          stock: number | null
           store_id: string
           tags: string[]
           title: string
@@ -979,14 +1060,19 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          category?: string | null
+          condition?: string | null
           created_at?: string
           currency?: string
           delivery_time?: string | null
           description?: string | null
           id?: string
           image_url?: string | null
+          images?: string[]
+          kind?: string
           price?: number
           sort?: number
+          stock?: number | null
           store_id: string
           tags?: string[]
           title: string
@@ -994,14 +1080,19 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          category?: string | null
+          condition?: string | null
           created_at?: string
           currency?: string
           delivery_time?: string | null
           description?: string | null
           id?: string
           image_url?: string | null
+          images?: string[]
+          kind?: string
           price?: number
           sort?: number
+          stock?: number | null
           store_id?: string
           tags?: string[]
           title?: string
@@ -1023,11 +1114,13 @@ export type Database = {
           avatar_url: string | null
           background_url: string | null
           bio: string | null
+          card_style: string
           created_at: string
           display_name: string
           handle: string
           id: string
           location: string | null
+          music_autoplay: boolean
           music_url: string | null
           published: boolean
           tagline: string | null
@@ -1039,11 +1132,13 @@ export type Database = {
           avatar_url?: string | null
           background_url?: string | null
           bio?: string | null
+          card_style?: string
           created_at?: string
           display_name: string
           handle: string
           id?: string
           location?: string | null
+          music_autoplay?: boolean
           music_url?: string | null
           published?: boolean
           tagline?: string | null
@@ -1055,11 +1150,13 @@ export type Database = {
           avatar_url?: string | null
           background_url?: string | null
           bio?: string | null
+          card_style?: string
           created_at?: string
           display_name?: string
           handle?: string
           id?: string
           location?: string | null
+          music_autoplay?: boolean
           music_url?: string | null
           published?: boolean
           tagline?: string | null
