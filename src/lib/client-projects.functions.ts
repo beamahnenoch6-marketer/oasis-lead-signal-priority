@@ -1,0 +1,108 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAdminScope } from "@/lib/account-scope.server";
+
+export const STAGES = [
+  { id: "onboarding", label: "Onboarding & audit" },
+  { id: "strategy", label: "Strategy & blueprint" },
+  { id: "setup", label: "Setup & infrastructure" },
+  { id: "execution", label: "Execution" },
+  { id: "scaling", label: "Report & scale" },
+] as const;
+export const TASK_STATUSES = ["backlog", "in_progress", "internal_review", "client_approval", "done"] as const;
+export const CATEGORIES = ["content", "ads", "storefront", "whatsapp_crm", "setup", "reporting"] as const;
+export const PRIORITIES = ["low", "medium", "high", "urgent"] as const;
+export const TEAM_ROLES = ["account_lead", "content", "media_buyer", "store", "developer", "designer"] as const;
+
+const pid = z.object({ partner_id: z.string().uuid() });
+
+export const getClientProject = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => pid.parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const sb = context.supabase;
+    const [p, t, team] = await Promise.all([
+      sb.from("client_projects").select("*").eq("partner_id", data.partner_id).maybeSingle(),
+      sb.from("client_project_tasks").select("*").eq("partner_id", data.partner_id).order("due_date", { ascending: true, nullsFirst: false }).order("created_at"),
+      sb.from("client_team").select("*").eq("partner_id", data.partner_id).order("created_at"),
+    ]);
+    return {
+      brief: p.data ?? { partner_id: data.partner_id, stage: "onboarding", goals: "", audience: "", kpis: "", assets_link: "", notes: "" },
+      tasks: t.data ?? [],
+      team: team.data ?? [],
+    };
+  });
+
+export const saveClientBrief = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => pid.extend({
+    stage: z.enum(STAGES.map((s) => s.id) as [string, ...string[]]),
+    goals: z.string().max(4000), audience: z.string().max(4000), kpis: z.string().max(4000),
+    assets_link: z.string().max(1000), notes: z.string().max(8000),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const { error } = await context.supabase.from("client_projects").upsert({ ...data, updated_at: new Date().toISOString() });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+const taskInput = z.object({
+  title: z.string().trim().min(1).max(300),
+  category: z.enum(CATEGORIES), status: z.enum(TASK_STATUSES), priority: z.enum(PRIORITIES),
+  assignee: z.string().max(200).nullable(), due_date: z.string().nullable(), notes: z.string().max(4000).nullable(),
+});
+
+export const addClientTask = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => pid.merge(taskInput).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const { error } = await context.supabase.from("client_project_tasks").insert({ ...data, due_date: data.due_date || null });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const updateClientTask = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).merge(taskInput.partial()).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const { id, ...rest } = data;
+    const patch = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)) as Record<string, string | null>;
+    const { error } = await context.supabase.from("client_project_tasks").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const deleteClientTask = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const { error } = await context.supabase.from("client_project_tasks").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const addTeamMember = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => pid.extend({ name: z.string().trim().min(1).max(200), email: z.string().max(200).nullable(), role: z.enum(TEAM_ROLES) }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const { error } = await context.supabase.from("client_team").insert({ ...data, email: data.email || null });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const removeTeamMember = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const { error } = await context.supabase.from("client_team").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

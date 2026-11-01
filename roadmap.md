@@ -1,0 +1,170 @@
+# SEO roadmap
+
+# Worker account setup
+- [x] Add private worker contact and payment preferences with self-service editing
+- [x] Show saved destinations to admin and preserve payout details
+- [x] Verify payment validation tests and applied schema; preview build passes
+- [x] Verify worker save/read-back and phone layout (checked as a worker login; test details cleared afterwards)
+
+# Reel cover uploads
+- [x] Add optional uploaded cover pictures and persist them with each reel
+- [ ] Verify admin upload and public poster read-back (blocked: preview signed out and session mint failed; admin must sign in)
+
+# Reel interactions
+- [x] Enable visitor likes; verify count changes, reload persistence and unlike without sign-in
+- [x] Enable visitor comments with atomic spam limits; verify posting and reload read-back without sign-in on desktop/phone
+- [x] Add persisted likes, comments and individual reel sharing
+- [x] Verify public controls, comment loading, canonical sharing and reel targeting on desktop/phone
+- [ ] Verify signed-in like/comment save and removal (blocked: preview session mint failed; user must sign in)
+
+# Mobile dashboards
+- [ ] Improve partner and admin dashboard phone layouts and navigation
+- [ ] Verify signed-in phone layouts, menu actions and desktop preservation
+
+# Dashboard channel logos and guided introduction
+
+- [x] Replace channel initials with genuine service logos
+- [x] Add a toggleable animated tour with optional free browser speech
+- [x] Verify signed-in tour navigation, dismissal, logo loading, and audio fallback (headless browser has no working voice)
+
+# Account-specific dashboard banners
+
+- [x] Create individual images for every configured business industry and a neutral fallback
+- [x] Match Home and Content banners and empty previews to the loaded account industry
+- [x] Verify all 12 distinct images load and authenticated Home and Content banners render without page errors
+
+# Modular Business OS dashboard
+
+- [x] Approve the account-specific module and access-control plan
+- [x] Implement shared module eligibility and safe existing-account migration
+- [x] Apply enabled modules to navigation, pages, actions and business summaries
+- [x] Verify approved-store and content disable/restore flows, direct-call rejection, saved choices and phone layout
+- [ ] Verify fresh no-store registration, pending/declined approval and admin flows (requires additional account-flow testing)
+
+# Simple storefront editor
+
+- [x] Replace cluttered storefront customisation with essential details and listing management
+- [x] Preserve existing store data, automation and customer requests
+- [x] Verify authenticated storefront actions and layout
+
+# Budget-conscious platform cleanup
+
+- [ ] Audit duplicated and unused platform code without changing live data
+- [ ] Agree a bounded first cleanup pass before visual polishing
+- [ ] Implement approved removals and consolidations
+- [ ] Verify affected shopping, account, admin and Studio flows
+
+- [x] Audit public metadata and crawler foundations
+- [x] Add dedicated product and service pages
+- [x] Add Product, Service, Store, breadcrumb, and KnL Technologies structured data
+- [x] Replace non-crawlable marketplace navigation with real links
+- [x] Preserve old listing deep links with redirects
+- [x] Include published stores and active listings in the sitemap
+- [x] Verify representative pages, sitemap XML, and final SEO scan
+
+# AI merchant growth strategy
+
+- [x] Audit merchant, marketing, content, marketplace, automation, and measurement capabilities
+- [x] Define a responsible 10x ambition and verified-revenue north star
+- [x] Design the Merchant Growth Loop, safeguards, packaging, and data requirements
+- [x] Produce a phased implementation roadmap and first 90-day sequence
+- [x] Validate the completed strategy document
+
+# Mobile marketplace responsiveness
+
+- [x] Audit marketplace at common phone and tablet widths
+- [x] Fix orbit, navigation, filters, cards, and footer layout issues
+- [x] Verify the marketplace and a merchant storefront without horizontal overflow
+
+# Marketplace retail redesign
+
+- [x] Rebuild the homepage shopping shell and discovery hierarchy
+- [x] Carry the retail system into merchant storefront pages
+- [x] Rework listing details into a gallery, information, and purchase layout
+- [x] Verify desktop and mobile shopping flows
+
+# Homepage orbit and store banners
+
+- [x] Position the merchant orbit in the upper-left of the shopping area
+- [x] Add store-sourced promotional banners that rotate every minute
+- [x] Verify desktop and mobile layouts without overflow
+
+# Homepage promotional banner
+
+- [x] Recreate the three-panel retail banner from the supplied reference
+- [x] Fill every panel with live store listing images
+- [x] Keep the one-minute automatic image rotation
+
+# Homepage orbit correction
+
+- [x] Restore the merchant orbit to the upper-left
+- [x] Size two promotional cards to its right
+- [x] Add one full-width landscape store banner with text and imagery below
+- [x] Verify desktop and mobile layouts
+
+# Home & Style product automation
+
+- [x] Add a dedicated admin control page and one-product queue
+- [x] Generate premium fact-checked text and product-photo flyers
+- [x] Include genuine free-gift details in every eligible campaign
+- [x] Keep every result in review and video generation manual
+- [x] Connect due runs to the existing secure schedule
+- [x] Separate Home & Style products from the general awareness engine
+- [x] Verify the admin page on desktop and mobile
+
+# Admin dashboard reference redesign
+
+- [x] Replace the admin header with the reference-style dark navigation rail
+- [x] Rebuild the dashboard workflow and three-column workspace
+- [x] Preserve live partner, plan, invoice, marketing, and publishing links
+- [x] Verify desktop, tablet, and mobile presentation
+
+# Reseller combos and seller registration
+
+- [x] Seller registration form replacing plain sign-up
+- [x] Admin review, approval and automatic store creation
+- [x] Admin combo builder (bundles and packs) with margin view
+- [x] Public wholesale page with Paystack checkout and manual fallback
+- [x] Verified payment webhook releasing stock to the buyer
+- [x] Seller "My stock" page with manual listing into their own store
+
+# Story-first KNL Studio
+
+- [x] Generate an editable three-scene script, character bible, camera plan and voice-over
+- [x] Require script approval before frame generation
+- [x] Generate or upload and approve one continuity-aware frame per shot
+- [x] Require approved frames before sequential video rendering
+- [x] Verify desktop, phone and production build
+
+# Store automation image brief controls
+
+- [x] Add per-store scene, people, exact text, offer, CTA and custom prompt controls
+- [x] Persist image briefs with each store's automation settings
+- [x] Keep generated images product-focused and exclude customer-order scenes by default
+- [x] Verify saved controls round-trip and render correctly in the live store automation page on desktop and mobile
+
+# Selectable store image brief details
+
+- [x] Add a master switch that restores the original premium image design
+- [x] Add individual include switches for every custom image detail
+- [x] Verify saved switches and both image-generation modes on desktop and mobile
+- Email marketing (admin /admin/email, Brevo): awaiting domain DNS approval in Brevo
+
+# User account payment options
+- [x] Add Stripe and Paystack choices for Mall credits/invoices and Studio credits/pass
+- [x] Verify Mall payment choices, Paystack checkout handoff, amount/currency checks and Stripe signature rejection
+- [ ] Verify Studio payment UI with an authorized Studio user (both available sessions lack Studio access)
+- [ ] Verify successful Stripe checkout and live settlement (configured Stripe rejects checkout; no payment submitted)
+
+# Individual TikTok accounts
+- [x] Add and verify TikTok per-user setup instructions in the signed-in admin social dashboard
+- [x] Link the TikTok App User Connector client
+- [x] Enable individual TikTok consent, encrypted storage, video publishing and status checks
+- [x] Verify signed-in controls, TikTok authorization handoff and reset after closing popup
+- [ ] Verify real TikTok consent, saved connection and completed video (requires account-owner consent and TikTok posting/domain approval)
+
+# Workers are staff, not clients
+- [x] Stop a worker's login from creating a client account (workspace guard + tests)
+- [x] Remove the two client entries created for workers; real clients untouched
+- [x] Land a worker's login on their workspace instead of a client dashboard
+- [x] Verify the live clients list, the worker sign-in path and the build
