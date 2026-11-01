@@ -14,6 +14,83 @@ export type Database = {
   }
   public: {
     Tables: {
+      brand_profiles: {
+        Row: {
+          audience: string
+          banned_words: string
+          brand_name: string
+          created_at: string
+          default_cta: string
+          description: string
+          emoji_use: string
+          handles: Json
+          hashtags: string
+          id: string
+          industry: string
+          keywords: string
+          language: string
+          partner_id: string
+          tagline: string
+          tone: string
+          updated_at: string
+          value_props: string
+          voice: string
+          website: string
+        }
+        Insert: {
+          audience?: string
+          banned_words?: string
+          brand_name?: string
+          created_at?: string
+          default_cta?: string
+          description?: string
+          emoji_use?: string
+          handles?: Json
+          hashtags?: string
+          id?: string
+          industry?: string
+          keywords?: string
+          language?: string
+          partner_id: string
+          tagline?: string
+          tone?: string
+          updated_at?: string
+          value_props?: string
+          voice?: string
+          website?: string
+        }
+        Update: {
+          audience?: string
+          banned_words?: string
+          brand_name?: string
+          created_at?: string
+          default_cta?: string
+          description?: string
+          emoji_use?: string
+          handles?: Json
+          hashtags?: string
+          id?: string
+          industry?: string
+          keywords?: string
+          language?: string
+          partner_id?: string
+          tagline?: string
+          tone?: string
+          updated_at?: string
+          value_props?: string
+          voice?: string
+          website?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_profiles_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: true
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_milestones: {
         Row: {
           category: string
@@ -61,6 +138,41 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      content_credits: {
+        Row: {
+          created_at: string
+          credits_balance: number
+          free_allowance: number
+          free_used: number
+          partner_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          credits_balance?: number
+          free_allowance?: number
+          free_used?: number
+          partner_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          credits_balance?: number
+          free_allowance?: number
+          free_used?: number
+          partner_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_credits_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: true
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       content_events: {
         Row: {
@@ -173,6 +285,62 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "content_items_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credit_orders: {
+        Row: {
+          amount: number
+          created_at: string
+          credits: number
+          currency: string
+          id: string
+          notes: string | null
+          pack: string
+          paid_at: string | null
+          partner_id: string
+          reference: string | null
+          requested_by: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          credits: number
+          currency?: string
+          id?: string
+          notes?: string | null
+          pack: string
+          paid_at?: string | null
+          partner_id: string
+          reference?: string | null
+          requested_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          credits?: number
+          currency?: string
+          id?: string
+          notes?: string | null
+          pack?: string
+          paid_at?: string | null
+          partner_id?: string
+          reference?: string | null
+          requested_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_orders_partner_id_fkey"
             columns: ["partner_id"]
             isOneToOne: false
             referencedRelation: "partners"
@@ -470,6 +638,39 @@ export type Database = {
           },
         ]
       }
+      meta_platform_settings: {
+        Row: {
+          app_id: string
+          app_secret: string
+          created_at: string
+          facebook_page_id: string
+          id: string
+          instagram_user_id: string
+          long_lived_token: string
+          updated_at: string
+        }
+        Insert: {
+          app_id?: string
+          app_secret?: string
+          created_at?: string
+          facebook_page_id?: string
+          id?: string
+          instagram_user_id?: string
+          long_lived_token?: string
+          updated_at?: string
+        }
+        Update: {
+          app_id?: string
+          app_secret?: string
+          created_at?: string
+          facebook_page_id?: string
+          id?: string
+          instagram_user_id?: string
+          long_lived_token?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       onboarding_tasks: {
         Row: {
           completed_at: string | null
@@ -727,6 +928,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      platform_api_settings: {
+        Row: {
+          access_token: string
+          client_id: string
+          client_secret: string
+          platform: string
+          refresh_token: string
+          target_ref: string
+          updated_at: string
+        }
+        Insert: {
+          access_token?: string
+          client_id?: string
+          client_secret?: string
+          platform: string
+          refresh_token?: string
+          target_ref?: string
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string
+          client_id?: string
+          client_secret?: string
+          platform?: string
+          refresh_token?: string
+          target_ref?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -1037,6 +1268,197 @@ export type Database = {
           },
         ]
       }
+      social_channel_secrets: {
+        Row: {
+          channel_id: string
+          created_at: string
+          credentials: Json
+          updated_at: string
+        }
+        Insert: {
+          channel_id: string
+          created_at?: string
+          credentials?: Json
+          updated_at?: string
+        }
+        Update: {
+          channel_id?: string
+          created_at?: string
+          credentials?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_channel_secrets_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: true
+            referencedRelation: "social_channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_channels: {
+        Row: {
+          account_label: string
+          connected_via: string
+          created_at: string
+          created_by: string | null
+          handle: string | null
+          id: string
+          last_error: string | null
+          last_published_at: string | null
+          partner_id: string
+          platform: string
+          publish_mode: string
+          status: string
+          target_ref: string | null
+          token_expires_at: string | null
+          updated_at: string
+          webhook_url: string | null
+        }
+        Insert: {
+          account_label: string
+          connected_via?: string
+          created_at?: string
+          created_by?: string | null
+          handle?: string | null
+          id?: string
+          last_error?: string | null
+          last_published_at?: string | null
+          partner_id: string
+          platform: string
+          publish_mode?: string
+          status?: string
+          target_ref?: string | null
+          token_expires_at?: string | null
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Update: {
+          account_label?: string
+          connected_via?: string
+          created_at?: string
+          created_by?: string | null
+          handle?: string | null
+          id?: string
+          last_error?: string | null
+          last_published_at?: string | null
+          partner_id?: string
+          platform?: string
+          publish_mode?: string
+          status?: string
+          target_ref?: string | null
+          token_expires_at?: string | null
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_channels_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_oauth_states: {
+        Row: {
+          code_verifier: string | null
+          consumed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          partner_id: string
+          platform: string
+          redirect_uri: string
+          state: string
+          user_id: string
+        }
+        Insert: {
+          code_verifier?: string | null
+          consumed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          partner_id: string
+          platform: string
+          redirect_uri: string
+          state: string
+          user_id: string
+        }
+        Update: {
+          code_verifier?: string | null
+          consumed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          partner_id?: string
+          platform?: string
+          redirect_uri?: string
+          state?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      social_publications: {
+        Row: {
+          channel_id: string | null
+          content_id: string
+          created_at: string
+          error: string | null
+          external_url: string | null
+          id: string
+          partner_id: string
+          platform: string
+          status: string
+        }
+        Insert: {
+          channel_id?: string | null
+          content_id: string
+          created_at?: string
+          error?: string | null
+          external_url?: string | null
+          id?: string
+          partner_id: string
+          platform: string
+          status?: string
+        }
+        Update: {
+          channel_id?: string | null
+          content_id?: string
+          created_at?: string
+          error?: string | null
+          external_url?: string | null
+          id?: string
+          partner_id?: string
+          platform?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_publications_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "social_channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_publications_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_publications_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_services: {
         Row: {
           active: boolean
@@ -1183,6 +1605,110 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      waitlist_signups: {
+        Row: {
+          company: string | null
+          converted_to_prospect_id: string | null
+          country: string
+          created_at: string
+          email: string
+          id: string
+          name: string | null
+          notes: string | null
+          phone: string | null
+          plan_interest: string | null
+          source_tag: string
+          updated_at: string
+        }
+        Insert: {
+          company?: string | null
+          converted_to_prospect_id?: string | null
+          country?: string
+          created_at?: string
+          email: string
+          id?: string
+          name?: string | null
+          notes?: string | null
+          phone?: string | null
+          plan_interest?: string | null
+          source_tag?: string
+          updated_at?: string
+        }
+        Update: {
+          company?: string | null
+          converted_to_prospect_id?: string | null
+          country?: string
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string | null
+          notes?: string | null
+          phone?: string | null
+          plan_interest?: string | null
+          source_tag?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waitlist_signups_converted_to_prospect_id_fkey"
+            columns: ["converted_to_prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhook_deliveries: {
+        Row: {
+          attempts: number
+          created_at: string
+          id: string
+          last_error: string | null
+          log: Json
+          max_attempts: number
+          next_attempt_at: string
+          payload: Json
+          platforms: string[]
+          post_id: string | null
+          results: Json
+          source: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          log?: Json
+          max_attempts?: number
+          next_attempt_at?: string
+          payload?: Json
+          platforms?: string[]
+          post_id?: string | null
+          results?: Json
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          log?: Json
+          max_attempts?: number
+          next_attempt_at?: string
+          payload?: Json
+          platforms?: string[]
+          post_id?: string | null
+          results?: Json
+          source?: string
+          status?: string
+          updated_at?: string
         }
         Relationships: []
       }
