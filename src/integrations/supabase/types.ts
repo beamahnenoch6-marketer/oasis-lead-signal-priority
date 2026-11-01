@@ -234,6 +234,71 @@ export type Database = {
           },
         ]
       }
+      affiliate_engine: {
+        Row: {
+          auto_publish: boolean
+          channels: Json
+          created_at: string
+          enabled: boolean
+          formats: Json
+          frequency_hours: number
+          last_error: string | null
+          last_run_at: string | null
+          last_status: string | null
+          media_mode: string
+          notes: string
+          partner_id: string
+          posts_per_run: number
+          programs: Json
+          runs: number
+          updated_at: string
+        }
+        Insert: {
+          auto_publish?: boolean
+          channels?: Json
+          created_at?: string
+          enabled?: boolean
+          formats?: Json
+          frequency_hours?: number
+          last_error?: string | null
+          last_run_at?: string | null
+          last_status?: string | null
+          media_mode?: string
+          notes?: string
+          partner_id: string
+          posts_per_run?: number
+          programs?: Json
+          runs?: number
+          updated_at?: string
+        }
+        Update: {
+          auto_publish?: boolean
+          channels?: Json
+          created_at?: string
+          enabled?: boolean
+          formats?: Json
+          frequency_hours?: number
+          last_error?: string | null
+          last_run_at?: string | null
+          last_status?: string | null
+          media_mode?: string
+          notes?: string
+          partner_id?: string
+          posts_per_run?: number
+          programs?: Json
+          runs?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_engine_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: true
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       affiliate_links: {
         Row: {
           active: boolean
@@ -358,6 +423,105 @@ export type Database = {
             columns: ["partner_id"]
             isOneToOne: false
             referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_queue: {
+        Row: {
+          account_ref: string
+          body: string
+          channel_id: string | null
+          content_id: string | null
+          created_at: string
+          error: string | null
+          external_url: string | null
+          format: string
+          id: string
+          link_id: string | null
+          partner_id: string | null
+          platform: string
+          posted_at: string | null
+          program_id: string | null
+          scheduled_at: string
+          status: string
+          tracking_url: string
+          updated_at: string
+        }
+        Insert: {
+          account_ref?: string
+          body?: string
+          channel_id?: string | null
+          content_id?: string | null
+          created_at?: string
+          error?: string | null
+          external_url?: string | null
+          format?: string
+          id?: string
+          link_id?: string | null
+          partner_id?: string | null
+          platform?: string
+          posted_at?: string | null
+          program_id?: string | null
+          scheduled_at?: string
+          status?: string
+          tracking_url?: string
+          updated_at?: string
+        }
+        Update: {
+          account_ref?: string
+          body?: string
+          channel_id?: string | null
+          content_id?: string | null
+          created_at?: string
+          error?: string | null
+          external_url?: string | null
+          format?: string
+          id?: string
+          link_id?: string | null
+          partner_id?: string | null
+          platform?: string
+          posted_at?: string | null
+          program_id?: string | null
+          scheduled_at?: string
+          status?: string
+          tracking_url?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_queue_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "social_channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_queue_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_queue_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_queue_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_queue_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_programs"
             referencedColumns: ["id"]
           },
         ]
@@ -538,6 +702,164 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      combo_items: {
+        Row: {
+          combo_id: string
+          created_at: string
+          id: string
+          image_url: string | null
+          name: string
+          product_id: string | null
+          qty: number
+          suggested_unit_price: number
+        }
+        Insert: {
+          combo_id: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          name: string
+          product_id?: string | null
+          qty?: number
+          suggested_unit_price?: number
+        }
+        Update: {
+          combo_id?: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          name?: string
+          product_id?: string | null
+          qty?: number
+          suggested_unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "combo_items_combo_id_fkey"
+            columns: ["combo_id"]
+            isOneToOne: false
+            referencedRelation: "combos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "combo_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "supermarket_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      combo_orders: {
+        Row: {
+          amount: number
+          buyer_email: string
+          buyer_id: string
+          buyer_name: string
+          combo_id: string
+          created_at: string
+          currency: string
+          id: string
+          paid_at: string | null
+          payment_ref: string | null
+          provider: string
+          qty: number
+          released: boolean
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          buyer_email: string
+          buyer_id: string
+          buyer_name?: string
+          combo_id: string
+          created_at?: string
+          currency?: string
+          id?: string
+          paid_at?: string | null
+          payment_ref?: string | null
+          provider?: string
+          qty?: number
+          released?: boolean
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          buyer_email?: string
+          buyer_id?: string
+          buyer_name?: string
+          combo_id?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          paid_at?: string | null
+          payment_ref?: string | null
+          provider?: string
+          qty?: number
+          released?: boolean
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "combo_orders_combo_id_fkey"
+            columns: ["combo_id"]
+            isOneToOne: false
+            referencedRelation: "combos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      combos: {
+        Row: {
+          active: boolean
+          created_at: string
+          currency: string
+          description: string
+          id: string
+          image_url: string | null
+          kind: string
+          name: string
+          sort: number
+          stock: number
+          suggested_unit_price: number
+          updated_at: string
+          wholesale_price: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          currency?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          kind?: string
+          name: string
+          sort?: number
+          stock?: number
+          suggested_unit_price?: number
+          updated_at?: string
+          wholesale_price?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          currency?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          kind?: string
+          name?: string
+          sort?: number
+          stock?: number
+          suggested_unit_price?: number
+          updated_at?: string
+          wholesale_price?: number
         }
         Relationships: []
       }
@@ -967,6 +1289,147 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      home_style_automation_queue: {
+        Row: {
+          attempt_count: number
+          completed_at: string | null
+          content_id: string | null
+          created_at: string
+          cycle: number
+          id: string
+          last_error: string | null
+          partner_id: string | null
+          product_id: string
+          product_revision: string
+          started_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          attempt_count?: number
+          completed_at?: string | null
+          content_id?: string | null
+          created_at?: string
+          cycle?: number
+          id?: string
+          last_error?: string | null
+          partner_id?: string | null
+          product_id: string
+          product_revision: string
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempt_count?: number
+          completed_at?: string | null
+          content_id?: string | null
+          created_at?: string
+          cycle?: number
+          id?: string
+          last_error?: string | null
+          partner_id?: string | null
+          product_id?: string
+          product_revision?: string
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "home_style_automation_queue_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "home_style_automation_queue_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "home_style_automation_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "supermarket_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      home_style_automation_settings: {
+        Row: {
+          created_at: string
+          cycle: number
+          enabled: boolean
+          frequency_hours: number
+          generate_flyer: boolean
+          id: boolean
+          last_error: string | null
+          last_run_at: string | null
+          last_status: string | null
+          lease_expires_at: string | null
+          lease_token: string | null
+          notes: string
+          partner_id: string | null
+          paused_reason: string | null
+          platform: string
+          runs: number
+          style: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          cycle?: number
+          enabled?: boolean
+          frequency_hours?: number
+          generate_flyer?: boolean
+          id?: boolean
+          last_error?: string | null
+          last_run_at?: string | null
+          last_status?: string | null
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          notes?: string
+          partner_id?: string | null
+          paused_reason?: string | null
+          platform?: string
+          runs?: number
+          style?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          cycle?: number
+          enabled?: boolean
+          frequency_hours?: number
+          generate_flyer?: boolean
+          id?: boolean
+          last_error?: string | null
+          last_run_at?: string | null
+          last_status?: string | null
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          notes?: string
+          partner_id?: string | null
+          paused_reason?: string | null
+          platform?: string
+          runs?: number
+          style?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "home_style_automation_settings_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       integration_credentials: {
         Row: {
@@ -1572,6 +2035,163 @@ export type Database = {
             columns: ["partner_id"]
             isOneToOne: false
             referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reseller_inventory: {
+        Row: {
+          combo_id: string | null
+          created_at: string
+          currency: string
+          description: string
+          id: string
+          image_url: string | null
+          listing_id: string | null
+          name: string
+          order_id: string | null
+          owner_id: string
+          product_id: string | null
+          qty_listed: number
+          qty_sold: number
+          qty_total: number
+          suggested_price: number
+          updated_at: string
+        }
+        Insert: {
+          combo_id?: string | null
+          created_at?: string
+          currency?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          listing_id?: string | null
+          name: string
+          order_id?: string | null
+          owner_id: string
+          product_id?: string | null
+          qty_listed?: number
+          qty_sold?: number
+          qty_total?: number
+          suggested_price?: number
+          updated_at?: string
+        }
+        Update: {
+          combo_id?: string | null
+          created_at?: string
+          currency?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          listing_id?: string | null
+          name?: string
+          order_id?: string | null
+          owner_id?: string
+          product_id?: string | null
+          qty_listed?: number
+          qty_sold?: number
+          qty_total?: number
+          suggested_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reseller_inventory_combo_id_fkey"
+            columns: ["combo_id"]
+            isOneToOne: false
+            referencedRelation: "combos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reseller_inventory_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "store_services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reseller_inventory_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "combo_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reseller_inventory_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "supermarket_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seller_applications: {
+        Row: {
+          about: string
+          business_name: string
+          category: string
+          city: string | null
+          created_at: string
+          decline_reason: string | null
+          document_url: string | null
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          region: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          store_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          about?: string
+          business_name: string
+          category?: string
+          city?: string | null
+          created_at?: string
+          decline_reason?: string | null
+          document_url?: string | null
+          email: string
+          full_name: string
+          id?: string
+          phone: string
+          region: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          store_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          about?: string
+          business_name?: string
+          category?: string
+          city?: string | null
+          created_at?: string
+          decline_reason?: string | null
+          document_url?: string | null
+          email?: string
+          full_name?: string
+          id?: string
+          phone?: string
+          region?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          store_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_applications_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefronts"
             referencedColumns: ["id"]
           },
         ]
@@ -2205,6 +2825,7 @@ export type Database = {
           currency: string
           description: string | null
           featured: boolean
+          giveaway_product_id: string | null
           id: string
           image_url: string | null
           name: string
@@ -2222,6 +2843,7 @@ export type Database = {
           currency?: string
           description?: string | null
           featured?: boolean
+          giveaway_product_id?: string | null
           id?: string
           image_url?: string | null
           name: string
@@ -2239,6 +2861,7 @@ export type Database = {
           currency?: string
           description?: string | null
           featured?: boolean
+          giveaway_product_id?: string | null
           id?: string
           image_url?: string | null
           name?: string
@@ -2248,7 +2871,15 @@ export type Database = {
           unit?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "supermarket_products_giveaway_product_id_fkey"
+            columns: ["giveaway_product_id"]
+            isOneToOne: false
+            referencedRelation: "supermarket_products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -2433,6 +3064,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_home_style_automation: {
+        Args: { _lease_token: string }
+        Returns: boolean
+      }
       current_partner_id: { Args: never; Returns: string }
       has_role: {
         Args: {
@@ -2442,6 +3077,10 @@ export type Database = {
         Returns: boolean
       }
       is_supermarket_manager: { Args: never; Returns: boolean }
+      release_home_style_automation: {
+        Args: { _lease_token: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "partner_operator" | "partner_viewer"
