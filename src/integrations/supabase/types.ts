@@ -208,6 +208,119 @@ export type Database = {
         }
         Relationships: []
       }
+      partner_revenue: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string | null
+          partner_id: string
+          period: string
+          revenue: number
+          settled: boolean
+          settled_at: string | null
+          source: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          partner_id: string
+          period: string
+          revenue?: number
+          settled?: boolean
+          settled_at?: string | null
+          source?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          partner_id?: string
+          period?: string
+          revenue?: number
+          settled?: boolean
+          settled_at?: string | null
+          source?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_revenue_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partners: {
+        Row: {
+          audit_months: number
+          baseline_locked_at: string | null
+          contact_email: string | null
+          contact_name: string | null
+          created_at: string
+          currency: string
+          deployment_cost: number
+          equity_rate: number
+          id: string
+          monthly_infra_cost: number
+          name: string
+          notes: string | null
+          plan: string
+          plan_price: number
+          sector: string | null
+          slug: string
+          status: string
+          strike_baseline: number
+          updated_at: string
+        }
+        Insert: {
+          audit_months?: number
+          baseline_locked_at?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          created_at?: string
+          currency?: string
+          deployment_cost?: number
+          equity_rate?: number
+          id?: string
+          monthly_infra_cost?: number
+          name: string
+          notes?: string | null
+          plan?: string
+          plan_price?: number
+          sector?: string | null
+          slug: string
+          status?: string
+          strike_baseline?: number
+          updated_at?: string
+        }
+        Update: {
+          audit_months?: number
+          baseline_locked_at?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          created_at?: string
+          currency?: string
+          deployment_cost?: number
+          equity_rate?: number
+          id?: string
+          monthly_infra_cost?: number
+          name?: string
+          notes?: string | null
+          plan?: string
+          plan_price?: number
+          sector?: string | null
+          slug?: string
+          status?: string
+          strike_baseline?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
