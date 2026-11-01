@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_activations: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string | null
+          id: string
+          notification_status: string
+          notified_at: string | null
+          updated_at: string
+          user_id: string
+          verified_at: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          full_name?: string | null
+          id?: string
+          notification_status?: string
+          notified_at?: string | null
+          updated_at?: string
+          user_id: string
+          verified_at: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+          notification_status?: string
+          notified_at?: string | null
+          updated_at?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: []
+      }
       brand_profiles: {
         Row: {
           audience: string
@@ -138,6 +174,48 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      contact_clicks: {
+        Row: {
+          channel: string
+          created_at: string
+          id: string
+          referrer: string | null
+          service_id: string | null
+          store_id: string
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          id?: string
+          referrer?: string | null
+          service_id?: string | null
+          store_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          id?: string
+          referrer?: string | null
+          service_id?: string | null
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_clicks_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "store_services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_clicks_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefronts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       content_credits: {
         Row: {
@@ -1459,6 +1537,57 @@ export type Database = {
           },
         ]
       }
+      store_reviews: {
+        Row: {
+          body: string
+          created_at: string
+          customer_name: string
+          id: string
+          published: boolean
+          rating: number
+          service_id: string | null
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          customer_name: string
+          id?: string
+          published?: boolean
+          rating: number
+          service_id?: string | null
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          customer_name?: string
+          id?: string
+          published?: boolean
+          rating?: number
+          service_id?: string | null
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_reviews_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "store_services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_reviews_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefronts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_services: {
         Row: {
           active: boolean
@@ -1536,54 +1665,75 @@ export type Database = {
           avatar_url: string | null
           background_url: string | null
           bio: string | null
+          brand_color: string
+          business_type: string | null
           card_style: string
           created_at: string
           display_name: string
+          font_style: string
+          google_script_url: string | null
           handle: string
           id: string
+          light_mode: boolean
           location: string | null
           music_autoplay: boolean
           music_url: string | null
+          notify_rule: string
           published: boolean
           tagline: string | null
           updated_at: string
           user_id: string
+          whatsapp_number: string | null
         }
         Insert: {
           accent?: string
           avatar_url?: string | null
           background_url?: string | null
           bio?: string | null
+          brand_color?: string
+          business_type?: string | null
           card_style?: string
           created_at?: string
           display_name: string
+          font_style?: string
+          google_script_url?: string | null
           handle: string
           id?: string
+          light_mode?: boolean
           location?: string | null
           music_autoplay?: boolean
           music_url?: string | null
+          notify_rule?: string
           published?: boolean
           tagline?: string | null
           updated_at?: string
           user_id: string
+          whatsapp_number?: string | null
         }
         Update: {
           accent?: string
           avatar_url?: string | null
           background_url?: string | null
           bio?: string | null
+          brand_color?: string
+          business_type?: string | null
           card_style?: string
           created_at?: string
           display_name?: string
+          font_style?: string
+          google_script_url?: string | null
           handle?: string
           id?: string
+          light_mode?: boolean
           location?: string | null
           music_autoplay?: boolean
           music_url?: string | null
+          notify_rule?: string
           published?: boolean
           tagline?: string | null
           updated_at?: string
           user_id?: string
+          whatsapp_number?: string | null
         }
         Relationships: []
       }
@@ -1607,6 +1757,59 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_social_credentials: {
+        Row: {
+          access_token: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          partner_id: string | null
+          platform_account_id: string
+          profile_name: string
+          provider: string
+          refresh_token: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          partner_id?: string | null
+          platform_account_id?: string
+          profile_name?: string
+          provider: string
+          refresh_token?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          partner_id?: string | null
+          platform_account_id?: string
+          profile_name?: string
+          provider?: string
+          refresh_token?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_social_credentials_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       waitlist_signups: {
         Row: {
