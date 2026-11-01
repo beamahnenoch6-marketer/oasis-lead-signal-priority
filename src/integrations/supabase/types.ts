@@ -14,7 +14,200 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      engine_events: {
+        Row: {
+          created_at: string
+          detail: Json
+          id: string
+          lead_id: string | null
+          level: string
+          message: string
+          stage: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: Json
+          id?: string
+          lead_id?: string | null
+          level?: string
+          message?: string
+          stage?: string
+        }
+        Update: {
+          created_at?: string
+          detail?: Json
+          id?: string
+          lead_id?: string | null
+          level?: string
+          message?: string
+          stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "engine_events_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      engine_settings: {
+        Row: {
+          created_at: string
+          id: string
+          messaging: Json
+          routing: Json
+          thresholds: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          messaging?: Json
+          routing?: Json
+          thresholds?: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          messaging?: Json
+          routing?: Json
+          thresholds?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      integration_credentials: {
+        Row: {
+          created_at: string
+          credentials: Json
+          id: string
+          kind: string
+          provider: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          credentials?: Json
+          id?: string
+          kind: string
+          provider: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          credentials?: Json
+          id?: string
+          kind?: string
+          provider?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      integrations: {
+        Row: {
+          config: Json
+          created_at: string
+          id: string
+          kind: string
+          label: string
+          last_error: string | null
+          provider: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          id?: string
+          kind: string
+          label?: string
+          last_error?: string | null
+          provider: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          id?: string
+          kind?: string
+          label?: string
+          last_error?: string | null
+          provider?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      leads: {
+        Row: {
+          channel: string
+          company: string | null
+          contact_name: string | null
+          created_at: string
+          delivered_at: string | null
+          email: string | null
+          id: string
+          listing_id: string | null
+          owner_user_id: string | null
+          payload: Json
+          phone: string | null
+          reasoning: Json
+          routed_to: string | null
+          score: number
+          source: string | null
+          status: string
+          store_id: string | null
+          tier: number
+          updated_at: string
+        }
+        Insert: {
+          channel?: string
+          company?: string | null
+          contact_name?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          email?: string | null
+          id?: string
+          listing_id?: string | null
+          owner_user_id?: string | null
+          payload?: Json
+          phone?: string | null
+          reasoning?: Json
+          routed_to?: string | null
+          score?: number
+          source?: string | null
+          status?: string
+          store_id?: string | null
+          tier?: number
+          updated_at?: string
+        }
+        Update: {
+          channel?: string
+          company?: string | null
+          contact_name?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          email?: string | null
+          id?: string
+          listing_id?: string | null
+          owner_user_id?: string | null
+          payload?: Json
+          phone?: string | null
+          reasoning?: Json
+          routed_to?: string | null
+          score?: number
+          source?: string | null
+          status?: string
+          store_id?: string | null
+          tier?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
