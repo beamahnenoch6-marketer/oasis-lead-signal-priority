@@ -50,6 +50,372 @@ export type Database = {
         }
         Relationships: []
       }
+      affiliate_bio_pages: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          handle: string
+          id: string
+          intro: string
+          partner_id: string | null
+          platform: string
+          published: boolean
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          handle: string
+          id?: string
+          intro?: string
+          partner_id?: string | null
+          platform?: string
+          published?: boolean
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          handle?: string
+          id?: string
+          intro?: string
+          partner_id?: string | null
+          platform?: string
+          published?: boolean
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_bio_pages_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_clicks: {
+        Row: {
+          account_ref: string
+          content_id: string | null
+          country: string | null
+          created_at: string
+          id: string
+          is_bot: boolean
+          link_id: string
+          partner_id: string | null
+          platform: string
+          referrer: string | null
+          subid: string
+          user_agent: string | null
+        }
+        Insert: {
+          account_ref?: string
+          content_id?: string | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          is_bot?: boolean
+          link_id: string
+          partner_id?: string | null
+          platform?: string
+          referrer?: string | null
+          subid?: string
+          user_agent?: string | null
+        }
+        Update: {
+          account_ref?: string
+          content_id?: string | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          is_bot?: boolean
+          link_id?: string
+          partner_id?: string | null
+          platform?: string
+          referrer?: string | null
+          subid?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_clicks_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_clicks_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_clicks_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_conversions: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          link_id: string | null
+          notes: string
+          occurred_on: string
+          partner_id: string | null
+          platform: string
+          program_id: string | null
+          status: string
+          subid: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          link_id?: string | null
+          notes?: string
+          occurred_on?: string
+          partner_id?: string | null
+          platform?: string
+          program_id?: string | null
+          status?: string
+          subid?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          link_id?: string | null
+          notes?: string
+          occurred_on?: string
+          partner_id?: string | null
+          platform?: string
+          program_id?: string | null
+          status?: string
+          subid?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_conversions_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_conversions_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_conversions_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_programs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_links: {
+        Row: {
+          active: boolean
+          blurb: string
+          campaign: string
+          clicks: number
+          created_at: string
+          destination_override: string | null
+          id: string
+          label: string
+          partner_id: string | null
+          program_id: string
+          show_on_bio: boolean
+          slug: string
+          sort: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          blurb?: string
+          campaign?: string
+          clicks?: number
+          created_at?: string
+          destination_override?: string | null
+          id?: string
+          label: string
+          partner_id?: string | null
+          program_id: string
+          show_on_bio?: boolean
+          slug: string
+          sort?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          blurb?: string
+          campaign?: string
+          clicks?: number
+          created_at?: string
+          destination_override?: string | null
+          id?: string
+          label?: string
+          partner_id?: string | null
+          program_id?: string
+          show_on_bio?: boolean
+          slug?: string
+          sort?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_links_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_links_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_programs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_programs: {
+        Row: {
+          category: string
+          commission: string
+          cookie_days: number
+          created_at: string
+          destination_url: string
+          disclosure: string
+          id: string
+          name: string
+          network: string
+          notes: string
+          partner_id: string | null
+          payout_method: string
+          status: string
+          subid_param: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          commission?: string
+          cookie_days?: number
+          created_at?: string
+          destination_url: string
+          disclosure?: string
+          id?: string
+          name: string
+          network?: string
+          notes?: string
+          partner_id?: string | null
+          payout_method?: string
+          status?: string
+          subid_param?: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          commission?: string
+          cookie_days?: number
+          created_at?: string
+          destination_url?: string
+          disclosure?: string
+          id?: string
+          name?: string
+          network?: string
+          notes?: string
+          partner_id?: string | null
+          payout_method?: string
+          status?: string
+          subid_param?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_programs_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      awareness_settings: {
+        Row: {
+          auto_publish: boolean
+          created_at: string
+          enabled: boolean
+          focus: string
+          frequency_hours: number
+          last_error: string | null
+          last_run_at: string | null
+          last_status: string | null
+          media_mode: string
+          notes: string
+          partner_id: string
+          platform: string
+          runs: number
+          style: string
+          updated_at: string
+        }
+        Insert: {
+          auto_publish?: boolean
+          created_at?: string
+          enabled?: boolean
+          focus?: string
+          frequency_hours?: number
+          last_error?: string | null
+          last_run_at?: string | null
+          last_status?: string | null
+          media_mode?: string
+          notes?: string
+          partner_id: string
+          platform?: string
+          runs?: number
+          style?: string
+          updated_at?: string
+        }
+        Update: {
+          auto_publish?: boolean
+          created_at?: string
+          enabled?: boolean
+          focus?: string
+          frequency_hours?: number
+          last_error?: string | null
+          last_run_at?: string | null
+          last_status?: string | null
+          media_mode?: string
+          notes?: string
+          partner_id?: string
+          platform?: string
+          runs?: number
+          style?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       brand_profiles: {
         Row: {
           audience: string
@@ -472,6 +838,54 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "engine_access_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      engine_access_passwords: {
+        Row: {
+          access_id: string | null
+          created_at: string
+          email: string
+          id: string
+          issued_by: string | null
+          label: string
+          partner_id: string
+          password: string
+        }
+        Insert: {
+          access_id?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          issued_by?: string | null
+          label?: string
+          partner_id: string
+          password: string
+        }
+        Update: {
+          access_id?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          issued_by?: string | null
+          label?: string
+          partner_id?: string
+          password?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "engine_access_passwords_access_id_fkey"
+            columns: ["access_id"]
+            isOneToOne: false
+            referencedRelation: "engine_access"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "engine_access_passwords_partner_id_fkey"
             columns: ["partner_id"]
             isOneToOne: false
             referencedRelation: "partners"
@@ -1737,6 +2151,105 @@ export type Database = {
         }
         Relationships: []
       }
+      supermarket_orders: {
+        Row: {
+          address: string | null
+          created_at: string
+          currency: string
+          customer_name: string
+          email: string
+          id: string
+          items: Json
+          note: string | null
+          phone: string | null
+          status: string
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          currency?: string
+          customer_name: string
+          email: string
+          id?: string
+          items?: Json
+          note?: string | null
+          phone?: string | null
+          status?: string
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          currency?: string
+          customer_name?: string
+          email?: string
+          id?: string
+          items?: Json
+          note?: string | null
+          phone?: string | null
+          status?: string
+          total?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      supermarket_products: {
+        Row: {
+          active: boolean
+          aisle: string
+          brand: string | null
+          created_at: string
+          currency: string
+          description: string | null
+          featured: boolean
+          id: string
+          image_url: string | null
+          name: string
+          price: number
+          sort: number
+          stock: number
+          unit: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          aisle?: string
+          brand?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          featured?: boolean
+          id?: string
+          image_url?: string | null
+          name: string
+          price?: number
+          sort?: number
+          stock?: number
+          unit?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          aisle?: string
+          brand?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          featured?: boolean
+          id?: string
+          image_url?: string | null
+          name?: string
+          price?: number
+          sort?: number
+          stock?: number
+          unit?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1928,6 +2441,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_supermarket_manager: { Args: never; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "partner_operator" | "partner_viewer"
