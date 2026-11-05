@@ -526,6 +526,38 @@ export type Database = {
           },
         ]
       }
+      agent_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          partner_id: string
+          role: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          partner_id: string
+          role: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          partner_id?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_messages_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_business_keys: {
         Row: {
           ciphertext: string
@@ -702,6 +734,50 @@ export type Database = {
           },
         ]
       }
+      business_expenses: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string
+          id: string
+          partner_id: string
+          spent_on: string
+        }
+        Insert: {
+          amount?: number
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description: string
+          id?: string
+          partner_id: string
+          spent_on?: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string
+          id?: string
+          partner_id?: string
+          spent_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_expenses_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_milestones: {
         Row: {
           category: string
@@ -749,6 +825,244 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      business_module_preferences: {
+        Row: {
+          enabled: boolean
+          module_id: string
+          partner_id: string
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          module_id: string
+          partner_id: string
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          module_id?: string
+          partner_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_module_preferences_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_products: {
+        Row: {
+          created_at: string
+          currency: string
+          id: string
+          name: string
+          partner_id: string
+          price: number
+          reorder_level: number
+          sku: string | null
+          stock: number
+          unit_cost: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          id?: string
+          name: string
+          partner_id: string
+          price?: number
+          reorder_level?: number
+          sku?: string | null
+          stock?: number
+          unit_cost?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          id?: string
+          name?: string
+          partner_id?: string
+          price?: number
+          reorder_level?: number
+          sku?: string | null
+          stock?: number
+          unit_cost?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_products_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_profiles: {
+        Row: {
+          account: Json
+          business_type: string
+          completed_steps: number[]
+          created_at: string
+          doc_analysis: string
+          documents: Json
+          industry: string
+          location: string
+          partner_id: string
+          plan_started_on: string | null
+          stage: string
+          steps: Json
+          updated_at: string
+        }
+        Insert: {
+          account?: Json
+          business_type?: string
+          completed_steps?: number[]
+          created_at?: string
+          doc_analysis?: string
+          documents?: Json
+          industry?: string
+          location?: string
+          partner_id: string
+          plan_started_on?: string | null
+          stage?: string
+          steps?: Json
+          updated_at?: string
+        }
+        Update: {
+          account?: Json
+          business_type?: string
+          completed_steps?: number[]
+          created_at?: string
+          doc_analysis?: string
+          documents?: Json
+          industry?: string
+          location?: string
+          partner_id?: string
+          plan_started_on?: string | null
+          stage?: string
+          steps?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_profiles_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: true
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_sales: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          customer_name: string | null
+          customer_phone: string | null
+          id: string
+          item: string
+          partner_id: string
+          qty: number
+          sold_on: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          id?: string
+          item: string
+          partner_id: string
+          qty?: number
+          sold_on?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          id?: string
+          item?: string
+          partner_id?: string
+          qty?: number
+          sold_on?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_sales_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_tasks: {
+        Row: {
+          created_at: string
+          detail: string | null
+          done: boolean
+          id: string
+          module: string
+          partner_id: string
+          priority: string
+          source: string
+          title: string
+          week: number
+        }
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          done?: boolean
+          id?: string
+          module?: string
+          partner_id: string
+          priority?: string
+          source?: string
+          title: string
+          week?: number
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          done?: boolean
+          id?: string
+          module?: string
+          partner_id?: string
+          priority?: string
+          source?: string
+          title?: string
+          week?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_tasks_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       combo_items: {
         Row: {
@@ -1692,6 +2006,69 @@ export type Database = {
         }
         Relationships: []
       }
+      module_requests: {
+        Row: {
+          created_at: string
+          id: string
+          module_id: string
+          note: string | null
+          partner_id: string
+          requested_by: string | null
+          reviewed_at: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          module_id: string
+          note?: string | null
+          partner_id: string
+          requested_by?: string | null
+          reviewed_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          module_id?: string
+          note?: string | null
+          partner_id?: string
+          requested_by?: string | null
+          reviewed_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          link: string | null
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       onboarding_tasks: {
         Row: {
           completed_at: string | null
@@ -1741,6 +2118,99 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      os_brand_characters: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          image_url: string | null
+          name: string
+          partner_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          name: string
+          partner_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          name?: string
+          partner_id?: string
+        }
+        Relationships: []
+      }
+      os_content: {
+        Row: {
+          background: string
+          caption: string | null
+          character_id: string | null
+          content_type: string
+          created_at: string
+          error: string | null
+          id: string
+          image_url: string | null
+          kind: string
+          length: string
+          message: string
+          partner_id: string
+          price: string
+          product: string
+          scheduled_for: string | null
+          status: string
+          style: string
+          video_job: string | null
+          video_url: string | null
+        }
+        Insert: {
+          background?: string
+          caption?: string | null
+          character_id?: string | null
+          content_type?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          image_url?: string | null
+          kind?: string
+          length?: string
+          message?: string
+          partner_id: string
+          price?: string
+          product?: string
+          scheduled_for?: string | null
+          status?: string
+          style?: string
+          video_job?: string | null
+          video_url?: string | null
+        }
+        Update: {
+          background?: string
+          caption?: string | null
+          character_id?: string | null
+          content_type?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          image_url?: string | null
+          kind?: string
+          length?: string
+          message?: string
+          partner_id?: string
+          price?: string
+          product?: string
+          scheduled_for?: string | null
+          status?: string
+          style?: string
+          video_job?: string | null
+          video_url?: string | null
+        }
+        Relationships: []
       }
       partner_revenue: {
         Row: {
@@ -2203,14 +2673,17 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          industry: string
           phone: string
           region: string
           reviewed_at: string | null
           reviewed_by: string | null
           status: string
           store_id: string | null
+          store_plan: string
           updated_at: string
           user_id: string | null
+          wants_store: boolean
         }
         Insert: {
           about?: string
@@ -2223,14 +2696,17 @@ export type Database = {
           email: string
           full_name: string
           id?: string
+          industry?: string
           phone: string
           region: string
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: string
           store_id?: string | null
+          store_plan?: string
           updated_at?: string
           user_id?: string | null
+          wants_store?: boolean
         }
         Update: {
           about?: string
@@ -2243,14 +2719,17 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
+          industry?: string
           phone?: string
           region?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: string
           store_id?: string | null
+          store_plan?: string
           updated_at?: string
           user_id?: string | null
+          wants_store?: boolean
         }
         Relationships: [
           {
@@ -2902,7 +3381,9 @@ export type Database = {
       store_services: {
         Row: {
           active: boolean
+          available_today: boolean
           category: string | null
+          colours: string[]
           condition: string | null
           created_at: string
           currency: string
@@ -2912,7 +3393,9 @@ export type Database = {
           image_url: string | null
           images: string[]
           kind: string
+          made_to_order: boolean
           price: number
+          sizes: string[]
           sort: number
           stock: number | null
           store_id: string
@@ -2922,7 +3405,9 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          available_today?: boolean
           category?: string | null
+          colours?: string[]
           condition?: string | null
           created_at?: string
           currency?: string
@@ -2932,7 +3417,9 @@ export type Database = {
           image_url?: string | null
           images?: string[]
           kind?: string
+          made_to_order?: boolean
           price?: number
+          sizes?: string[]
           sort?: number
           stock?: number | null
           store_id: string
@@ -2942,7 +3429,9 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          available_today?: boolean
           category?: string | null
+          colours?: string[]
           condition?: string | null
           created_at?: string
           currency?: string
@@ -2952,7 +3441,9 @@ export type Database = {
           image_url?: string | null
           images?: string[]
           kind?: string
+          made_to_order?: boolean
           price?: number
+          sizes?: string[]
           sort?: number
           stock?: number | null
           store_id?: string
@@ -2987,9 +3478,11 @@ export type Database = {
           id: string
           light_mode: boolean
           location: string | null
+          mall_category: string | null
           music_autoplay: boolean
           music_url: string | null
           notify_rule: string
+          opening_hours: string | null
           published: boolean
           tagline: string | null
           updated_at: string
@@ -3012,9 +3505,11 @@ export type Database = {
           id?: string
           light_mode?: boolean
           location?: string | null
+          mall_category?: string | null
           music_autoplay?: boolean
           music_url?: string | null
           notify_rule?: string
+          opening_hours?: string | null
           published?: boolean
           tagline?: string | null
           updated_at?: string
@@ -3037,9 +3532,11 @@ export type Database = {
           id?: string
           light_mode?: boolean
           location?: string | null
+          mall_category?: string | null
           music_autoplay?: boolean
           music_url?: string | null
           notify_rule?: string
+          opening_hours?: string | null
           published?: boolean
           tagline?: string | null
           updated_at?: string
@@ -3478,6 +3975,14 @@ export type Database = {
       }
       has_studio_access: { Args: { _user_id: string }; Returns: boolean }
       is_supermarket_manager: { Args: never; Returns: boolean }
+      notify_admins: {
+        Args: { _body: string; _link: string; _title: string }
+        Returns: undefined
+      }
+      notify_partner: {
+        Args: { _body: string; _link: string; _partner: string; _title: string }
+        Returns: undefined
+      }
       release_home_style_automation: {
         Args: { _lease_token: string }
         Returns: undefined
