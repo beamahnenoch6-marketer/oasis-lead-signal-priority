@@ -1438,6 +1438,33 @@ export type Database = {
         }
         Relationships: []
       }
+      credit_ledger: {
+        Row: {
+          created_at: string
+          delta: number
+          id: string
+          partner_id: string
+          reason: string
+          ref: string | null
+        }
+        Insert: {
+          created_at?: string
+          delta: number
+          id?: string
+          partner_id: string
+          reason: string
+          ref?: string | null
+        }
+        Update: {
+          created_at?: string
+          delta?: number
+          id?: string
+          partner_id?: string
+          reason?: string
+          ref?: string | null
+        }
+        Relationships: []
+      }
       credit_orders: {
         Row: {
           amount: number
@@ -1493,6 +1520,78 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      credit_purchases: {
+        Row: {
+          amount: number
+          created_at: string
+          credits: number
+          currency: string
+          id: string
+          method: string
+          note: string | null
+          pack_id: string
+          paid_at: string | null
+          partner_id: string
+          payment_ref: string | null
+          requested_by: string | null
+          status: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          credits: number
+          currency?: string
+          id?: string
+          method?: string
+          note?: string | null
+          pack_id: string
+          paid_at?: string | null
+          partner_id: string
+          payment_ref?: string | null
+          requested_by?: string | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          credits?: number
+          currency?: string
+          id?: string
+          method?: string
+          note?: string | null
+          pack_id?: string
+          paid_at?: string | null
+          partner_id?: string
+          payment_ref?: string | null
+          requested_by?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      credit_wallets: {
+        Row: {
+          bought_balance: number
+          partner_id: string
+          plan_balance: number
+          plan_month: string | null
+          updated_at: string
+        }
+        Insert: {
+          bought_balance?: number
+          partner_id: string
+          plan_balance?: number
+          plan_month?: string | null
+          updated_at?: string
+        }
+        Update: {
+          bought_balance?: number
+          partner_id?: string
+          plan_balance?: number
+          plan_month?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       engine_access: {
         Row: {
@@ -3545,6 +3644,39 @@ export type Database = {
         }
         Relationships: []
       }
+      studio_access_requests: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          name: string
+          phone: string | null
+          reviewed_at: string | null
+          status: string
+          use_case: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          name: string
+          phone?: string | null
+          reviewed_at?: string | null
+          status?: string
+          use_case?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          phone?: string | null
+          reviewed_at?: string | null
+          status?: string
+          use_case?: string | null
+        }
+        Relationships: []
+      }
       studio_members: {
         Row: {
           created_at: string
@@ -3963,6 +4095,44 @@ export type Database = {
     Functions: {
       claim_home_style_automation: {
         Args: { _lease_token: string }
+        Returns: boolean
+      }
+      credits_add: {
+        Args: {
+          _amount: number
+          _partner: string
+          _reason: string
+          _ref: string
+        }
+        Returns: undefined
+      }
+      credits_complete_purchase: {
+        Args: { _id: string; _ref: string }
+        Returns: boolean
+      }
+      credits_refresh: {
+        Args: { _partner: string }
+        Returns: {
+          bought_balance: number
+          partner_id: string
+          plan_balance: number
+          plan_month: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "credit_wallets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      credits_spend: {
+        Args: {
+          _amount: number
+          _partner: string
+          _reason: string
+          _ref: string
+        }
         Returns: boolean
       }
       current_partner_id: { Args: never; Returns: string }
