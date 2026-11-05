@@ -526,6 +526,51 @@ export type Database = {
           },
         ]
       }
+      ai_business_keys: {
+        Row: {
+          ciphertext: string
+          provider: string
+          updated_at: string
+        }
+        Insert: {
+          ciphertext: string
+          provider: string
+          updated_at?: string
+        }
+        Update: {
+          ciphertext?: string
+          provider?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ai_business_settings: {
+        Row: {
+          id: number
+          image_provider: string
+          mode: string
+          text_model: string
+          text_provider: string
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          image_provider?: string
+          mode?: string
+          text_model?: string
+          text_provider?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          image_provider?: string
+          mode?: string
+          text_model?: string
+          text_provider?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       awareness_settings: {
         Row: {
           auto_publish: boolean
@@ -1057,6 +1102,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      creative_direction: {
+        Row: {
+          created_at: string
+          direction: Json
+          id: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          direction?: Json
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          direction?: Json
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
       }
       credit_orders: {
         Row: {
@@ -2144,7 +2210,7 @@ export type Database = {
           status: string
           store_id: string | null
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           about?: string
@@ -2164,7 +2230,7 @@ export type Database = {
           status?: string
           store_id?: string | null
           updated_at?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           about?: string
@@ -2184,7 +2250,7 @@ export type Database = {
           status?: string
           store_id?: string | null
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -2571,6 +2637,217 @@ export type Database = {
           },
         ]
       }
+      store_automation: {
+        Row: {
+          admin_paused: boolean
+          auto_post: boolean
+          colors: string
+          created_at: string
+          cursor: number
+          image_brief_enabled: boolean
+          image_cap: number
+          image_cta: string
+          image_cta_enabled: boolean
+          image_custom_prompt: string
+          image_custom_prompt_enabled: boolean
+          image_enabled: boolean
+          image_headline: string
+          image_headline_enabled: boolean
+          image_hours: number
+          image_limit: number
+          image_offer: string
+          image_offer_enabled: boolean
+          image_people: string
+          image_people_enabled: boolean
+          image_scene: string
+          image_scene_enabled: boolean
+          image_used: number
+          last_error: string | null
+          last_image_at: string | null
+          last_status: string | null
+          last_text_at: string | null
+          last_video_at: string | null
+          notes: string
+          period: string
+          post_channel_ids: string[]
+          ref_end: string
+          ref_middle: string
+          ref_start: string
+          storefront_id: string
+          style: string
+          text_cap: number
+          text_enabled: boolean
+          text_hours: number
+          text_limit: number
+          text_used: number
+          updated_at: string
+          video_cap: number
+          video_enabled: boolean
+          video_hours: number
+          video_limit: number
+          video_used: number
+        }
+        Insert: {
+          admin_paused?: boolean
+          auto_post?: boolean
+          colors?: string
+          created_at?: string
+          cursor?: number
+          image_brief_enabled?: boolean
+          image_cap?: number
+          image_cta?: string
+          image_cta_enabled?: boolean
+          image_custom_prompt?: string
+          image_custom_prompt_enabled?: boolean
+          image_enabled?: boolean
+          image_headline?: string
+          image_headline_enabled?: boolean
+          image_hours?: number
+          image_limit?: number
+          image_offer?: string
+          image_offer_enabled?: boolean
+          image_people?: string
+          image_people_enabled?: boolean
+          image_scene?: string
+          image_scene_enabled?: boolean
+          image_used?: number
+          last_error?: string | null
+          last_image_at?: string | null
+          last_status?: string | null
+          last_text_at?: string | null
+          last_video_at?: string | null
+          notes?: string
+          period?: string
+          post_channel_ids?: string[]
+          ref_end?: string
+          ref_middle?: string
+          ref_start?: string
+          storefront_id: string
+          style?: string
+          text_cap?: number
+          text_enabled?: boolean
+          text_hours?: number
+          text_limit?: number
+          text_used?: number
+          updated_at?: string
+          video_cap?: number
+          video_enabled?: boolean
+          video_hours?: number
+          video_limit?: number
+          video_used?: number
+        }
+        Update: {
+          admin_paused?: boolean
+          auto_post?: boolean
+          colors?: string
+          created_at?: string
+          cursor?: number
+          image_brief_enabled?: boolean
+          image_cap?: number
+          image_cta?: string
+          image_cta_enabled?: boolean
+          image_custom_prompt?: string
+          image_custom_prompt_enabled?: boolean
+          image_enabled?: boolean
+          image_headline?: string
+          image_headline_enabled?: boolean
+          image_hours?: number
+          image_limit?: number
+          image_offer?: string
+          image_offer_enabled?: boolean
+          image_people?: string
+          image_people_enabled?: boolean
+          image_scene?: string
+          image_scene_enabled?: boolean
+          image_used?: number
+          last_error?: string | null
+          last_image_at?: string | null
+          last_status?: string | null
+          last_text_at?: string | null
+          last_video_at?: string | null
+          notes?: string
+          period?: string
+          post_channel_ids?: string[]
+          ref_end?: string
+          ref_middle?: string
+          ref_start?: string
+          storefront_id?: string
+          style?: string
+          text_cap?: number
+          text_enabled?: boolean
+          text_hours?: number
+          text_limit?: number
+          text_used?: number
+          updated_at?: string
+          video_cap?: number
+          video_enabled?: boolean
+          video_hours?: number
+          video_limit?: number
+          video_used?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_automation_storefront_id_fkey"
+            columns: ["storefront_id"]
+            isOneToOne: true
+            referencedRelation: "storefronts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_automation_outputs: {
+        Row: {
+          body: string | null
+          created_at: string
+          error: string | null
+          id: string
+          job_id: string | null
+          kind: string
+          listing_id: string | null
+          listing_title: string
+          media_url: string | null
+          post_result: string | null
+          status: string
+          storefront_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          job_id?: string | null
+          kind: string
+          listing_id?: string | null
+          listing_title?: string
+          media_url?: string | null
+          post_result?: string | null
+          status?: string
+          storefront_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          job_id?: string | null
+          kind?: string
+          listing_id?: string | null
+          listing_title?: string
+          media_url?: string | null
+          post_result?: string | null
+          status?: string
+          storefront_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_automation_outputs_storefront_id_fkey"
+            columns: ["storefront_id"]
+            isOneToOne: false
+            referencedRelation: "storefronts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_reviews: {
         Row: {
           body: string
@@ -2771,17 +3048,134 @@ export type Database = {
         }
         Relationships: []
       }
+      studio_members: {
+        Row: {
+          created_at: string
+          email: string
+          invited_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          invited_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          invited_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      studio_projects: {
+        Row: {
+          created_at: string
+          data: Json
+          id: string
+          owner_id: string
+          target_minutes: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          data?: Json
+          id?: string
+          owner_id: string
+          target_minutes?: number
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          id?: string
+          owner_id?: string
+          target_minutes?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      studio_provider_keys: {
+        Row: {
+          ciphertext: string
+          last4: string
+          owner_id: string
+          provider: string
+          updated_at: string
+          verified_at: string | null
+        }
+        Insert: {
+          ciphertext: string
+          last4: string
+          owner_id: string
+          provider: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          ciphertext?: string
+          last4?: string
+          owner_id?: string
+          provider?: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
+      studio_usage: {
+        Row: {
+          created_at: string
+          detail: string | null
+          id: string
+          kind: string
+          owner_id: string
+          provider: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          id?: string
+          kind: string
+          owner_id: string
+          provider: string
+          status: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          id?: string
+          kind?: string
+          owner_id?: string
+          provider?: string
+          status?: string
+        }
+        Relationships: []
+      }
       supermarket_orders: {
         Row: {
           address: string | null
           created_at: string
           currency: string
           customer_name: string
+          delivery_photo_url: string | null
           email: string
           id: string
           items: Json
           note: string | null
           phone: string | null
+          rider_name: string | null
+          rider_phone: string | null
           status: string
           total: number
           updated_at: string
@@ -2791,11 +3185,14 @@ export type Database = {
           created_at?: string
           currency?: string
           customer_name: string
+          delivery_photo_url?: string | null
           email: string
           id?: string
           items?: Json
           note?: string | null
           phone?: string | null
+          rider_name?: string | null
+          rider_phone?: string | null
           status?: string
           total?: number
           updated_at?: string
@@ -2805,11 +3202,14 @@ export type Database = {
           created_at?: string
           currency?: string
           customer_name?: string
+          delivery_photo_url?: string | null
           email?: string
           id?: string
           items?: Json
           note?: string | null
           phone?: string | null
+          rider_name?: string | null
+          rider_phone?: string | null
           status?: string
           total?: number
           updated_at?: string
@@ -3076,6 +3476,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_studio_access: { Args: { _user_id: string }; Returns: boolean }
       is_supermarket_manager: { Args: never; Returns: boolean }
       release_home_style_automation: {
         Args: { _lease_token: string }
