@@ -1091,6 +1091,150 @@ export type Database = {
           },
         ]
       }
+      client_project_tasks: {
+        Row: {
+          assignee: string | null
+          category: string
+          created_at: string
+          due_date: string | null
+          id: string
+          notes: string | null
+          partner_id: string
+          priority: string
+          review_note: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assignee?: string | null
+          category?: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          notes?: string | null
+          partner_id: string
+          priority?: string
+          review_note?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assignee?: string | null
+          category?: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          notes?: string | null
+          partner_id?: string
+          priority?: string
+          review_note?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_project_tasks_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_projects: {
+        Row: {
+          assets_link: string
+          audience: string
+          goals: string
+          kpis: string
+          notes: string
+          partner_id: string
+          stage: string
+          updated_at: string
+        }
+        Insert: {
+          assets_link?: string
+          audience?: string
+          goals?: string
+          kpis?: string
+          notes?: string
+          partner_id: string
+          stage?: string
+          updated_at?: string
+        }
+        Update: {
+          assets_link?: string
+          audience?: string
+          goals?: string
+          kpis?: string
+          notes?: string
+          partner_id?: string
+          stage?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_projects_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: true
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_team: {
+        Row: {
+          created_at: string
+          email: string | null
+          hours_paused: boolean
+          id: string
+          invited_at: string | null
+          joined_at: string | null
+          last_seen_at: string | null
+          name: string
+          partner_id: string
+          role: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          hours_paused?: boolean
+          id?: string
+          invited_at?: string | null
+          joined_at?: string | null
+          last_seen_at?: string | null
+          name: string
+          partner_id: string
+          role?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          hours_paused?: boolean
+          id?: string
+          invited_at?: string | null
+          joined_at?: string | null
+          last_seen_at?: string | null
+          name?: string
+          partner_id?: string
+          role?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_team_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       combo_items: {
         Row: {
           combo_id: string
@@ -4411,6 +4555,201 @@ export type Database = {
           },
         ]
       }
+      team_payouts: {
+        Row: {
+          amount_ghs: number
+          created_at: string
+          hours: number
+          id: string
+          method: string
+          note: string | null
+          paid_at: string
+          payment_destination: Json | null
+          period_end: string
+          period_start: string
+          reference: string | null
+          user_id: string
+          worker_name: string
+        }
+        Insert: {
+          amount_ghs?: number
+          created_at?: string
+          hours?: number
+          id?: string
+          method?: string
+          note?: string | null
+          paid_at?: string
+          payment_destination?: Json | null
+          period_end: string
+          period_start: string
+          reference?: string | null
+          user_id: string
+          worker_name?: string
+        }
+        Update: {
+          amount_ghs?: number
+          created_at?: string
+          hours?: number
+          id?: string
+          method?: string
+          note?: string | null
+          paid_at?: string
+          payment_destination?: Json | null
+          period_end?: string
+          period_start?: string
+          reference?: string | null
+          user_id?: string
+          worker_name?: string
+        }
+        Relationships: []
+      }
+      team_shifts: {
+        Row: {
+          active_seconds: number
+          created_at: string
+          ended_at: string | null
+          id: string
+          idle_alerted_at: string | null
+          last_active_at: string
+          started_at: string
+          stopped_by_admin: boolean
+          user_id: string
+          work_date: string
+          worker_name: string
+        }
+        Insert: {
+          active_seconds?: number
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          idle_alerted_at?: string | null
+          last_active_at?: string
+          started_at?: string
+          stopped_by_admin?: boolean
+          user_id: string
+          work_date?: string
+          worker_name: string
+        }
+        Update: {
+          active_seconds?: number
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          idle_alerted_at?: string | null
+          last_active_at?: string
+          started_at?: string
+          stopped_by_admin?: boolean
+          user_id?: string
+          work_date?: string
+          worker_name?: string
+        }
+        Relationships: []
+      }
+      team_task_activity: {
+        Row: {
+          action: string
+          actor_name: string
+          created_at: string
+          detail: string | null
+          id: string
+          partner_id: string
+          task_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_name: string
+          created_at?: string
+          detail?: string | null
+          id?: string
+          partner_id: string
+          task_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_name?: string
+          created_at?: string
+          detail?: string | null
+          id?: string
+          partner_id?: string
+          task_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_task_activity_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_task_activity_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "client_project_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_task_files: {
+        Row: {
+          created_at: string
+          file_name: string | null
+          id: string
+          is_admin: boolean
+          kind: string
+          link_url: string | null
+          mime_type: string | null
+          note: string | null
+          partner_id: string
+          storage_path: string | null
+          task_id: string
+          uploaded_by_name: string
+        }
+        Insert: {
+          created_at?: string
+          file_name?: string | null
+          id?: string
+          is_admin?: boolean
+          kind?: string
+          link_url?: string | null
+          mime_type?: string | null
+          note?: string | null
+          partner_id: string
+          storage_path?: string | null
+          task_id: string
+          uploaded_by_name: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string | null
+          id?: string
+          is_admin?: boolean
+          kind?: string
+          link_url?: string | null
+          mime_type?: string | null
+          note?: string | null
+          partner_id?: string
+          storage_path?: string | null
+          task_id?: string
+          uploaded_by_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_task_files_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_task_files_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "client_project_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tiktok_publish_jobs: {
         Row: {
           created_at: string
@@ -4619,6 +4958,57 @@ export type Database = {
         }
         Relationships: []
       }
+      worker_profiles: {
+        Row: {
+          account_name: string
+          account_number: string
+          availability: string
+          bank_branch: string
+          bank_name: string
+          emergency_name: string
+          emergency_phone: string
+          full_name: string
+          location: string
+          payment_method: string
+          phone: string
+          skills: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_name?: string
+          account_number?: string
+          availability?: string
+          bank_branch?: string
+          bank_name?: string
+          emergency_name?: string
+          emergency_phone?: string
+          full_name: string
+          location: string
+          payment_method: string
+          phone: string
+          skills?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          availability?: string
+          bank_branch?: string
+          bank_name?: string
+          emergency_name?: string
+          emergency_phone?: string
+          full_name?: string
+          location?: string
+          payment_method?: string
+          phone?: string
+          skills?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -4675,6 +5065,7 @@ export type Database = {
         Returns: boolean
       }
       has_studio_access: { Args: { _user_id: string }; Returns: boolean }
+      is_linked_worker: { Args: { _user_id: string }; Returns: boolean }
       is_supermarket_manager: { Args: never; Returns: boolean }
       notify_admins: {
         Args: { _body: string; _link: string; _title: string }
