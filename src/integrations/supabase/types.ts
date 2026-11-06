@@ -603,6 +603,33 @@ export type Database = {
         }
         Relationships: []
       }
+      app_user_connections: {
+        Row: {
+          connection_key_ciphertext: string
+          connector_id: string
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          connection_key_ciphertext: string
+          connector_id: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          connection_key_ciphertext?: string
+          connector_id?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       awareness_settings: {
         Row: {
           auto_publish: boolean
@@ -1593,6 +1620,93 @@ export type Database = {
         }
         Relationships: []
       }
+      email_campaigns: {
+        Row: {
+          audiences: string[]
+          body_html: string
+          brand: string
+          brevo_campaign_id: number | null
+          created_at: string
+          created_by: string | null
+          error: string | null
+          id: string
+          name: string
+          preheader: string
+          recipients: number
+          scheduled_at: string | null
+          sender_email: string | null
+          stats: Json | null
+          status: string
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          audiences?: string[]
+          body_html?: string
+          brand: string
+          brevo_campaign_id?: number | null
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          id?: string
+          name: string
+          preheader?: string
+          recipients?: number
+          scheduled_at?: string | null
+          sender_email?: string | null
+          stats?: Json | null
+          status?: string
+          subject?: string
+          updated_at?: string
+        }
+        Update: {
+          audiences?: string[]
+          body_html?: string
+          brand?: string
+          brevo_campaign_id?: number | null
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          id?: string
+          name?: string
+          preheader?: string
+          recipients?: number
+          scheduled_at?: string | null
+          sender_email?: string | null
+          stats?: Json | null
+          status?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      email_contacts: {
+        Row: {
+          brand: string
+          created_at: string
+          email: string
+          id: string
+          name: string | null
+          source: string
+        }
+        Insert: {
+          brand: string
+          created_at?: string
+          email: string
+          id?: string
+          name?: string | null
+          source: string
+        }
+        Update: {
+          brand?: string
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string | null
+          source?: string
+        }
+        Relationships: []
+      }
       engine_access: {
         Row: {
           activated_at: string | null
@@ -1766,6 +1880,42 @@ export type Database = {
           routing?: Json
           thresholds?: Json
           updated_at?: string
+        }
+        Relationships: []
+      }
+      gumtree_listings: {
+        Row: {
+          created_at: string
+          currency: string
+          id: string
+          notes: string
+          price: number | null
+          status: string
+          title: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string
+          price?: number | null
+          status?: string
+          title: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string
+          price?: number | null
+          status?: string
+          title?: string
+          updated_at?: string
+          url?: string
         }
         Relationships: []
       }
@@ -2546,6 +2696,39 @@ export type Database = {
           refresh_token?: string
           target_ref?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      platform_payment_keys: {
+        Row: {
+          provider: string
+          publishable_key: string | null
+          secret_ciphertext: string | null
+          secret_last4: string | null
+          updated_at: string
+          verified_at: string | null
+          webhook_ciphertext: string | null
+          webhook_last4: string | null
+        }
+        Insert: {
+          provider: string
+          publishable_key?: string | null
+          secret_ciphertext?: string | null
+          secret_last4?: string | null
+          updated_at?: string
+          verified_at?: string | null
+          webhook_ciphertext?: string | null
+          webhook_last4?: string | null
+        }
+        Update: {
+          provider?: string
+          publishable_key?: string | null
+          secret_ciphertext?: string | null
+          secret_last4?: string | null
+          updated_at?: string
+          verified_at?: string | null
+          webhook_ciphertext?: string | null
+          webhook_last4?: string | null
         }
         Relationships: []
       }
@@ -3583,6 +3766,7 @@ export type Database = {
           notify_rule: string
           opening_hours: string | null
           published: boolean
+          sheet_url: string | null
           tagline: string | null
           updated_at: string
           user_id: string
@@ -3610,6 +3794,7 @@ export type Database = {
           notify_rule?: string
           opening_hours?: string | null
           published?: boolean
+          sheet_url?: string | null
           tagline?: string | null
           updated_at?: string
           user_id: string
@@ -3637,6 +3822,7 @@ export type Database = {
           notify_rule?: string
           opening_hours?: string | null
           published?: boolean
+          sheet_url?: string | null
           tagline?: string | null
           updated_at?: string
           user_id?: string
@@ -3646,34 +3832,136 @@ export type Database = {
       }
       studio_access_requests: {
         Row: {
+          applicant_type: string | null
+          audience_size: string | null
+          business_type: string | null
+          content_types: string | null
           created_at: string
           email: string
+          experience: string | null
           id: string
+          location: string | null
           name: string
+          organization: string | null
           phone: string | null
+          referral: string | null
           reviewed_at: string | null
+          social_links: string | null
           status: string
           use_case: string | null
         }
         Insert: {
+          applicant_type?: string | null
+          audience_size?: string | null
+          business_type?: string | null
+          content_types?: string | null
           created_at?: string
           email: string
+          experience?: string | null
           id?: string
+          location?: string | null
           name: string
+          organization?: string | null
           phone?: string | null
+          referral?: string | null
           reviewed_at?: string | null
+          social_links?: string | null
           status?: string
           use_case?: string | null
         }
         Update: {
+          applicant_type?: string | null
+          audience_size?: string | null
+          business_type?: string | null
+          content_types?: string | null
           created_at?: string
           email?: string
+          experience?: string | null
           id?: string
+          location?: string | null
           name?: string
+          organization?: string | null
           phone?: string | null
+          referral?: string | null
           reviewed_at?: string | null
+          social_links?: string | null
           status?: string
           use_case?: string | null
+        }
+        Relationships: []
+      }
+      studio_credit_ledger: {
+        Row: {
+          created_at: string
+          delta: number
+          id: string
+          reason: string
+          ref: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          delta: number
+          id?: string
+          reason: string
+          ref?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          delta?: number
+          id?: string
+          reason?: string
+          ref?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      studio_credit_purchases: {
+        Row: {
+          amount: number
+          completed_at: string | null
+          created_at: string
+          credits: number
+          currency: string
+          email: string | null
+          id: string
+          method: string
+          note: string | null
+          pack_id: string
+          provider_ref: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          completed_at?: string | null
+          created_at?: string
+          credits: number
+          currency?: string
+          email?: string | null
+          id?: string
+          method?: string
+          note?: string | null
+          pack_id: string
+          provider_ref?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          completed_at?: string | null
+          created_at?: string
+          credits?: number
+          currency?: string
+          email?: string | null
+          id?: string
+          method?: string
+          note?: string | null
+          pack_id?: string
+          provider_ref?: string | null
+          status?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -3701,6 +3989,30 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      studio_preferences: {
+        Row: {
+          image_provider: string
+          text_provider: string
+          updated_at: string
+          user_id: string
+          video_provider: string
+        }
+        Insert: {
+          image_provider?: string
+          text_provider?: string
+          updated_at?: string
+          user_id: string
+          video_provider?: string
+        }
+        Update: {
+          image_provider?: string
+          text_provider?: string
+          updated_at?: string
+          user_id?: string
+          video_provider?: string
         }
         Relationships: []
       }
@@ -3788,6 +4100,27 @@ export type Database = {
           owner_id?: string
           provider?: string
           status?: string
+        }
+        Relationships: []
+      }
+      studio_wallets: {
+        Row: {
+          balance: number
+          pass_until: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          pass_until?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          pass_until?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -3909,6 +4242,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      tiktok_publish_jobs: {
+        Row: {
+          created_at: string
+          detail: string | null
+          id: string
+          partner_id: string
+          publish_id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          id?: string
+          partner_id: string
+          publish_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          id?: string
+          partner_id?: string
+          publish_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
@@ -4156,6 +4519,18 @@ export type Database = {
       release_home_style_automation: {
         Args: { _lease_token: string }
         Returns: undefined
+      }
+      studio_credits_add: {
+        Args: { _amount: number; _reason: string; _ref: string; _user: string }
+        Returns: undefined
+      }
+      studio_credits_complete_purchase: {
+        Args: { _id: string; _ref: string }
+        Returns: boolean
+      }
+      studio_credits_spend: {
+        Args: { _amount: number; _reason: string; _ref: string; _user: string }
+        Returns: boolean
       }
     }
     Enums: {
