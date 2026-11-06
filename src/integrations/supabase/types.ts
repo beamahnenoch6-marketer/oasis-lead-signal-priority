@@ -2857,6 +2857,174 @@ export type Database = {
           },
         ]
       }
+      public_reels: {
+        Row: {
+          business_name: string
+          caption: string
+          created_at: string
+          id: string
+          partner_id: string | null
+          reviewed_at: string | null
+          sort_order: number
+          source_content_id: string | null
+          status: string
+          submitted_by: string | null
+          thumbnail_url: string | null
+          title: string
+          video_url: string
+        }
+        Insert: {
+          business_name?: string
+          caption?: string
+          created_at?: string
+          id?: string
+          partner_id?: string | null
+          reviewed_at?: string | null
+          sort_order?: number
+          source_content_id?: string | null
+          status?: string
+          submitted_by?: string | null
+          thumbnail_url?: string | null
+          title?: string
+          video_url: string
+        }
+        Update: {
+          business_name?: string
+          caption?: string
+          created_at?: string
+          id?: string
+          partner_id?: string | null
+          reviewed_at?: string | null
+          sort_order?: number
+          source_content_id?: string | null
+          status?: string
+          submitted_by?: string | null
+          thumbnail_url?: string | null
+          title?: string
+          video_url?: string
+        }
+        Relationships: []
+      }
+      reel_comment_rate_limits: {
+        Row: {
+          fingerprint: string
+          submissions: number
+          window_start: string
+        }
+        Insert: {
+          fingerprint: string
+          submissions?: number
+          window_start?: string
+        }
+        Update: {
+          fingerprint?: string
+          submissions?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
+      reel_comments: {
+        Row: {
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          reel_id: string
+          user_id: string
+        }
+        Insert: {
+          author_name?: string
+          body: string
+          created_at?: string
+          id?: string
+          reel_id: string
+          user_id: string
+        }
+        Update: {
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          reel_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reel_comments_reel_id_fkey"
+            columns: ["reel_id"]
+            isOneToOne: false
+            referencedRelation: "public_reels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reel_guest_likes: {
+        Row: {
+          created_at: string
+          reel_id: string
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          reel_id: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          reel_id?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reel_guest_likes_reel_id_fkey"
+            columns: ["reel_id"]
+            isOneToOne: false
+            referencedRelation: "public_reels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reel_likes: {
+        Row: {
+          created_at: string
+          reel_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          reel_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          reel_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reel_likes_reel_id_fkey"
+            columns: ["reel_id"]
+            isOneToOne: false
+            referencedRelation: "public_reels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reel_profile_followers: {
+        Row: {
+          created_at: string
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          visitor_id?: string
+        }
+        Relationships: []
+      }
       reseller_inventory: {
         Row: {
           combo_id: string | null
@@ -4516,8 +4684,30 @@ export type Database = {
         Args: { _body: string; _link: string; _partner: string; _title: string }
         Returns: undefined
       }
+      post_guest_reel_comment: {
+        Args: {
+          _body: string
+          _fingerprint: string
+          _name: string
+          _reel: string
+        }
+        Returns: string
+      }
+      reel_engagement_counts: {
+        Args: never
+        Returns: {
+          comments: number
+          likes: number
+          reel_id: string
+        }[]
+      }
+      reel_profile_follower_count: { Args: never; Returns: number }
       release_home_style_automation: {
         Args: { _lease_token: string }
+        Returns: undefined
+      }
+      set_guest_reel_like: {
+        Args: { _liked: boolean; _reel: string; _visitor: string }
         Returns: undefined
       }
       studio_credits_add: {
