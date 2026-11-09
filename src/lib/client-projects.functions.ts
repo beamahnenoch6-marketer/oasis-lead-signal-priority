@@ -90,7 +90,7 @@ export const deleteClientTask = createServerFn({ method: "POST" })
 /** Admin: register a team member on their own (no client yet). */
 export const registerTeamMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ name: z.string().trim().min(1).max(200), email: z.string().trim().max(200), role: z.enum(TEAM_ROLES) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ name: z.string().trim().min(1).max(200), email: z.string().trim().max(200), role: z.enum(TEAM_ROLES), password: z.string().max(200).default("") }).parse(d))
   .handler(async ({ data, context }) => {
     await requireAdminScope(context.supabase, context.userId);
     const email = data.email.toLowerCase();
@@ -99,8 +99,48 @@ export const registerTeamMember = createServerFn({ method: "POST" })
       const { data: ex } = await context.supabase.from("client_team").select("id").ilike("email", email).limit(1);
       if (ex && ex.length) throw new Error("Someone with this email is already on the team.");
     }
-    const { error } = await context.supabase.from("client_team").insert({ name: data.name, email: email || null, role: data.role, partner_id: null });
+    let userId: string | null = null;
+    if (data.password) {
+      if (!email) throw new Error("An email is needed to create a login.");
+      userId = await createLogin(email, data.password, data.name);
+    }
+    const { error } = await context.supabase.from("client_team").insert({ name: data.name, email: email || null, role: data.role, partner_id: null, user_id: userId, joined_at: userId ? new Date().toISOString() : null });
     if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+async function createLogin(email: string, password: string, name: string) {
+  if (password.length < 8) throw new Error("Password must be at least 8 characters.");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: name } });
+  if (error) throw new Error(/already/i.test(error.message) ? "This email already has a login. Use Set password on the team list instead." : error.message);
+  return data.user.id;
+}
+
+/** Admin: set (or reset) a team member's login password. Creates the login if they have none. */
+export const setTeamMemberPassword = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), password: z.string().min(8).max(200) }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const { data: m } = await context.supabase.from("client_team").select("name, email, user_id").eq("id", data.id).maybeSingle();
+    if (!m) throw new Error("Team member not found.");
+    const email = (m.email ?? "").toLowerCase();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let uid = m.user_id;
+    if (!uid && email) {
+      const { data: prof } = await supabaseAdmin.from("profiles").select("id").ilike("email", email).maybeSingle();
+      uid = (prof as { id?: string } | null)?.id ?? null;
+    }
+    if (uid) {
+      const { error } = await supabaseAdmin.auth.admin.updateUserById(uid, { password: data.password });
+      if (error) throw new Error(error.message);
+    } else {
+      if (!email) throw new Error("Add an email for this team member first.");
+      uid = await createLogin(email, data.password, m.name);
+    }
+    const sameEmail = email ? context.supabase.from("client_team").update({ user_id: uid }).ilike("email", email) : context.supabase.from("client_team").update({ user_id: uid }).eq("id", data.id);
+    await sameEmail;
     return { ok: true };
   });
 

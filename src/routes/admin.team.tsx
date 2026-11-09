@@ -10,6 +10,7 @@ import { toUsd } from "@/lib/team-pay";
 import { PayoutDesk, ReviewQueue } from "@/components/team/admin-review-payouts";
 import { WorkerAccountDesk } from "@/components/team/worker-account";
 import { AssignWork, RegisterMember } from "@/components/team/assign-work";
+import { setTeamMemberPassword } from "@/lib/client-projects.functions";
 
 export const Route = createFileRoute("/admin/team")({
   head: () => ({
@@ -39,6 +40,12 @@ function AdminTeam() {
   const qc = useQueryClient();
   const get = useServerFn(getTeamOverview);
   const invite = useServerFn(inviteTeamMember);
+  const setPw = useServerFn(setTeamMemberPassword);
+  const changePassword = (id: string, name: string) => {
+    const pw = window.prompt(`New password for ${name} (min 8 characters):`);
+    if (!pw) return;
+    void setPw({ data: { id, password: pw } }).then(() => { toast.success(`Password set for ${name}`); void qc.invalidateQueries({ queryKey: ["team-overview"] }); }, (e) => toast.error(e instanceof Error ? e.message : "Could not set password"));
+  };
   const { data, isLoading } = useQuery({ queryKey: ["team-overview"], queryFn: () => get(), refetchInterval: 30_000 });
 
   useEffect(() => {
@@ -138,7 +145,8 @@ function AdminTeam() {
                       <td className="px-3 py-2 text-muted-foreground">{m.current ?? "—"}</td>
                       <td className="tabular px-3 py-2">{m.open} / {m.done}</td>
                       <td className="px-3 py-2 text-xs text-muted-foreground">{m.user_id ? ago(m.last_seen_at) : m.invited_at ? `invited ${ago(m.invited_at)}` : "not invited"}</td>
-                      <td className="px-3 py-2 text-right">
+                      <td className="space-x-1 whitespace-nowrap px-3 py-2 text-right">
+                        {m.email && <button className="border border-border px-2 py-1 text-[10px] uppercase tracking-[0.12em] hover:bg-muted" onClick={() => changePassword(m.id, m.name)}>Set password</button>}
                         {!m.user_id && m.email && (
                           <button className="border border-border px-2 py-1 text-[10px] uppercase tracking-[0.12em] hover:bg-muted" onClick={() => void invite({ data: { id: m.id } }).then(() => { toast.success(`Invite sent to ${m.email}`); void qc.invalidateQueries({ queryKey: ["team-overview"] }); }, (e) => toast.error(e instanceof Error ? e.message : "Could not send"))}>
                             {m.invited_at ? "Resend" : "Invite"}

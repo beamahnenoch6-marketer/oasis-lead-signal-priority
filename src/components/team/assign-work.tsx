@@ -16,24 +16,26 @@ export function RegisterMember() {
   const reg = useServerFn(registerTeamMember);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [role, setRole] = useState<(typeof TEAM_ROLES)[number]>("content");
   const [busy, setBusy] = useState(false);
   const submit = async () => {
     if (!name.trim()) { toast.error("Enter a name."); return; }
     setBusy(true);
     try {
-      await reg({ data: { name, email, role } });
+      await reg({ data: { name, email, role, password } });
       toast.success(`${name} added to the team`);
-      setName(""); setEmail("");
+      setName(""); setEmail(""); setPassword("");
       void qc.invalidateQueries({ queryKey: ["team-overview"] });
     } catch (e) { toast.error(e instanceof Error ? e.message : "Could not add"); } finally { setBusy(false); }
   };
   return (
     <section className="min-w-0 border border-border">
       <header className="border-b border-border bg-muted/40 px-3 py-2"><span className={lbl}>Register a team member</span></header>
-      <div className="grid gap-3 p-3 sm:grid-cols-[1fr_1fr_180px_auto] sm:items-end">
+      <div className="grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_160px_auto] sm:items-end">
         <label className="block"><span className={lbl}>Full name</span><input className={field} value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <label className="block"><span className={lbl}>Email</span><input type="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="for their invite" /></label>
+        <label className="block"><span className={lbl}>Email</span><input type="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="their login email" /></label>
+        <label className="block"><span className={lbl}>Password</span><input type="text" className={field} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="min 8 characters" autoComplete="new-password" /></label>
         <label className="block"><span className={lbl}>Role</span>
           <select className={field} value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
             {TEAM_ROLES.map((r) => <option key={r} value={r}>{r.replace(/_/g, " ")}</option>)}
