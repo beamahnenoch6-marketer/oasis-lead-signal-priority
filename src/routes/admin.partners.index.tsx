@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { createPartner, listPartners, type PartnerBundle } from "@/lib/partners.functions";
+import { toast } from "sonner";
+import { createPartner, deletePartner, listPartners, type PartnerBundle } from "@/lib/partners.functions";
 import { formatMoney, planOf, plans } from "@/lib/plans";
 import { managementModes } from "@/lib/knl-business";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,12 @@ export const Route = createFileRoute("/admin/partners/")({
 function PartnerRegistry() {
   const { bundles } = Route.useLoaderData();
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const del = useServerFn(deletePartner);
+  const remove = (id: string, name: string) => {
+    if (!window.confirm(`Delete ${name} and all of its data? This cannot be undone.`)) return;
+    void del({ data: { partner_id: id } }).then(() => { toast.success(`${name} deleted`); void router.invalidate(); }, (e) => toast.error(e instanceof Error ? e.message : "Could not delete"));
+  };
 
   const rows = useMemo(
     () =>
@@ -96,12 +103,13 @@ function PartnerRegistry() {
               <th className="px-3 py-2 text-right font-medium">Outstanding</th>
               <th className="px-3 py-2 font-medium">Mode</th>
               <th className="px-3 py-2 font-medium">Status</th>
+              <th className="px-3 py-2" />
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-3 py-10 text-center text-sm text-muted-foreground">
+                <td colSpan={8} className="px-3 py-10 text-center text-sm text-muted-foreground">
                   No clients registered yet.
                 </td>
               </tr>
@@ -138,6 +146,9 @@ function PartnerRegistry() {
                   </td>
                   <td className="px-3 py-2 text-[11px] uppercase tracking-[0.12em]">
                     {partner.status}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    <button onClick={() => remove(partner.id, partner.name)} className="border border-destructive px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-destructive hover:bg-destructive/10">Delete</button>
                   </td>
                 </tr>
               ))

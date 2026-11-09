@@ -192,6 +192,21 @@ export const assignWork = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** Admin: remove a person from the whole team (every client link). */
+export const deleteTeamPerson = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const sb = context.supabase;
+    const { data: m } = await sb.from("client_team").select("name, email").eq("id", data.id).maybeSingle();
+    if (!m) throw new Error("Team member not found.");
+    const q = sb.from("client_team").delete();
+    const { error } = m.email ? await q.ilike("email", m.email) : await q.eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 export const removeTeamMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
