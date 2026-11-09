@@ -59,6 +59,8 @@ export function AssignWork({ team, clients }: { team: Member[]; clients: Client[
   const [due, setDue] = useState("");
   const [priority, setPriority] = useState<"low" | "medium" | "high" | "urgent">("medium");
   const [busy, setBusy] = useState(false);
+  const [loginUser, setLoginUser] = useState("");
+  const [loginPass, setLoginPass] = useState("");
   const preset = ASSIGNMENT_PRESETS.find((p) => p.id === presetId)!;
 
   const submit = async () => {
@@ -66,9 +68,9 @@ export function AssignWork({ team, clients }: { team: Member[]; clients: Client[
     if (!clientId) { toast.error("Choose the client account."); return; }
     setBusy(true);
     try {
-      await assign({ data: { member_id: memberId, partner_id: clientId, preset_id: presetId, custom, due_date: due || null, priority } });
+      await assign({ data: { member_id: memberId, partner_id: clientId, preset_id: presetId, custom, due_date: due || null, priority, login_username: loginUser, login_password: loginPass } });
       toast.success("Assignment sent");
-      setCustom(""); setDue("");
+      setCustom(""); setDue(""); setLoginUser(""); setLoginPass("");
       void qc.invalidateQueries({ queryKey: ["team-overview"] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not assign");
@@ -102,6 +104,10 @@ export function AssignWork({ team, clients }: { team: Member[]; clients: Client[
           <label className="block"><span className={lbl}>3 · Extra instructions (optional)</span>
             <textarea className={field} rows={4} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Anything specific for this client…" />
           </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block"><span className={lbl}>Client login email / username</span><input className={field} value={loginUser} onChange={(e) => setLoginUser(e.target.value)} placeholder="Optional" autoComplete="off" /></label>
+            <label className="block"><span className={lbl}>Client account password</span><input type="password" className={field} value={loginPass} onChange={(e) => setLoginPass(e.target.value)} placeholder="Optional" autoComplete="new-password" /></label>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="block"><span className={lbl}>Due date</span><input type="date" className={field} value={due} onChange={(e) => setDue(e.target.value)} /></label>
             <label className="block"><span className={lbl}>Priority</span>
