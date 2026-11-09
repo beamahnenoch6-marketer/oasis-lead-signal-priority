@@ -97,6 +97,32 @@ export const addTeamMember = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** Admin: give a team member a ready-made assignment on their client account. */
+export const assignWork = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    member_id: z.string().uuid(),
+    preset_id: z.string().min(1).max(60),
+    custom: z.string().max(4000),
+    due_date: z.string().nullable(),
+    priority: z.enum(PRIORITIES),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const { ASSIGNMENT_PRESETS, buildInstructions } = await import("@/lib/assignment-presets");
+    const preset = ASSIGNMENT_PRESETS.find((p) => p.id === data.preset_id);
+    if (!preset) throw new Error("Choose an assignment type.");
+    const { data: m } = await context.supabase.from("client_team").select("name, partner_id").eq("id", data.member_id).maybeSingle();
+    if (!m) throw new Error("Team member not found.");
+    const { error } = await context.supabase.from("client_project_tasks").insert({
+      partner_id: m.partner_id, title: preset.label, category: preset.category, status: "backlog",
+      priority: data.priority, assignee: m.name, due_date: data.due_date || null,
+      notes: buildInstructions(preset, data.custom),
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 export const removeTeamMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
