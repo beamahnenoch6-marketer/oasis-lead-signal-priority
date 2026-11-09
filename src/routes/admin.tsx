@@ -80,12 +80,12 @@ type NavSection = { label: string; icon: typeof LayoutDashboard; items: NavItem[
 // One sidebar entry per section; the pages inside a section appear as tabs at the top.
 const navSections: NavSection[] = [
   { label: "Overview", icon: LayoutDashboard, items: [{ title: "Dashboard", url: "/admin", exact: true }] },
+  { label: "Team", icon: Users, items: [{ title: "Team", url: "/admin/team" }] },
   {
     label: "Clients",
     icon: Users,
     items: [
       { title: "All users", url: "/admin/users" },
-      { title: "Team", url: "/admin/team" },
       { title: "Requests", url: "/admin/requests" },
       { title: "Credits", url: "/admin/credits" },
       { title: "Pipeline", url: "/admin/pipeline" },

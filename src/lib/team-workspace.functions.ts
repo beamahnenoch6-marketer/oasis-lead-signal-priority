@@ -23,7 +23,7 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
     if (error || !m) throw new Error("Team member not found.");
     const email = (m.email ?? "").trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Add a valid email for this team member first.");
-    const { data: p } = await context.supabase.from("partners").select("name").eq("id", m.partner_id).maybeSingle();
+    const { data: p } = m.partner_id ? await context.supabase.from("partners").select("name").eq("id", m.partner_id).maybeSingle() : { data: { name: "KnL" } };
     const { sendTemplateEmail } = await import("./email-templates/send-email");
     const res = await sendTemplateEmail("team-invite", email, {
       templateData: { name: m.name, role: m.role.replace(/_/g, " "), clientName: p?.name ?? "a client", joinUrl: `${SITE}/auth?next=team` },
@@ -34,7 +34,7 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-type Membership = { id: string; name: string; role: string; partner_id: string; user_id: string | null; joined_at: string | null };
+type Membership = { id: string; name: string; role: string; partner_id: string | null; user_id: string | null; joined_at: string | null };
 
 async function myMemberships(userId: string, email: string | undefined) {
   const sb = await admin();
@@ -56,7 +56,7 @@ export const getMyTeamWork = createServerFn({ method: "POST" })
     const email = (context.claims as { email?: string }).email?.toLowerCase();
     const { sb, rows } = await myMemberships(context.userId, email);
     if (rows.length === 0) return { member: false as const, name: "", tasks: [] };
-    const partnerIds = [...new Set(rows.map((r) => r.partner_id))];
+    const partnerIds = [...new Set(rows.map((r) => r.partner_id).filter((x): x is string => !!x))];
     const [{ data: partners }, { data: tasks }] = await Promise.all([
       sb.from("partners").select("id, name").in("id", partnerIds),
       sb.from("client_project_tasks").select("id, partner_id, title, category, status, priority, due_date, notes, review_note, assignee, updated_at").in("partner_id", partnerIds),
@@ -112,7 +112,7 @@ export const getTeamOverview = createServerFn({ method: "POST" })
       sb.from("client_team").select("id, name, email, role, partner_id, user_id, invited_at, joined_at, last_seen_at").order("name"),
       sb.from("client_project_tasks").select("id, partner_id, title, status, assignee, due_date, updated_at"),
       sb.from("team_task_activity").select("*").order("created_at", { ascending: false }).limit(60),
-      sb.from("partners").select("id, name, slug"),
+      sb.from("partners").select("id, name, slug").order("name"),
     ]);
     const pmap = new Map((partners ?? []).map((p) => [p.id, p]));
     return {
@@ -121,14 +121,15 @@ export const getTeamOverview = createServerFn({ method: "POST" })
         const current = mine.filter((t) => t.status === "in_progress").sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
         return {
           ...m,
-          client: pmap.get(m.partner_id)?.name ?? "Client",
-          slug: pmap.get(m.partner_id)?.slug ?? "",
+          client: m.partner_id ? pmap.get(m.partner_id)?.name ?? "Client" : "No client yet",
+          slug: m.partner_id ? pmap.get(m.partner_id)?.slug ?? "" : "",
           open: mine.filter((t) => t.status !== "done").length,
           done: mine.filter((t) => t.status === "done").length,
           current: current?.title ?? null,
         };
       }),
       activity: (activity ?? []).map((a) => ({ ...a, client: pmap.get(a.partner_id)?.name ?? "" })),
+      clients: (partners ?? []).map((p) => ({ id: p.id, name: p.name })),
     };
   });
 
