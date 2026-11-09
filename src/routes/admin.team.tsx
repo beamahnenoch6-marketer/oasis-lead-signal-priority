@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { toUsd } from "@/lib/team-pay";
 import { PayoutDesk, ReviewQueue } from "@/components/team/admin-review-payouts";
 import { WorkerAccountDesk } from "@/components/team/worker-account";
+import { AssignWork } from "@/components/team/assign-work";
 
 export const Route = createFileRoute("/admin/team")({
   head: () => ({
@@ -66,6 +67,8 @@ function AdminTeam() {
         <h1 className="text-xl font-semibold">Team live view</h1>
         <p className="text-sm text-muted-foreground">Add people from a client's Project management → Team tab, then invite them by email. They only see the tasks assigned to them.</p>
       </div>
+
+      <AssignWork team={team} />
 
       <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
         {[["Team seats", team.length], ["Online now", online.length], ["Joined", team.filter((m) => m.user_id).length], ["Open tasks", team.reduce((a, m) => a + m.open, 0)]].map(([k, v]) => (
