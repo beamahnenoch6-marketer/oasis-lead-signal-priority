@@ -1098,6 +1098,8 @@ export type Database = {
           created_at: string
           due_date: string | null
           id: string
+          login_secret: string | null
+          login_username: string | null
           notes: string | null
           partner_id: string
           priority: string
@@ -1112,6 +1114,8 @@ export type Database = {
           created_at?: string
           due_date?: string | null
           id?: string
+          login_secret?: string | null
+          login_username?: string | null
           notes?: string | null
           partner_id: string
           priority?: string
@@ -1126,6 +1130,8 @@ export type Database = {
           created_at?: string
           due_date?: string | null
           id?: string
+          login_secret?: string | null
+          login_username?: string | null
           notes?: string | null
           partner_id?: string
           priority?: string

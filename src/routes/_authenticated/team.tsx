@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { getMyTeamWork, teamPing, updateMyTask, WORKER_STATUSES } from "@/lib/team-workspace.functions";
+import { getMyTeamWork, revealTaskLogin, teamPing, updateMyTask, WORKER_STATUSES } from "@/lib/team-workspace.functions";
 import { cn } from "@/lib/utils";
 import { ShiftPanel } from "@/components/team/shift-panel";
 import { TaskFiles } from "@/components/team/task-files";
@@ -28,6 +28,26 @@ export const Route = createFileRoute("/_authenticated/team")({
 const lbl = "text-[10px] uppercase tracking-[0.16em] text-muted-foreground";
 const nice = (s: string) => s.replace(/_/g, " ");
 const COLUMNS = [...WORKER_STATUSES, "client_approval", "done"] as const;
+
+function ClientLogin({ taskId }: { taskId: string }) {
+  const reveal = useServerFn(revealTaskLogin);
+  const [login, setLogin] = useState<{ username: string; password: string } | null>(null);
+  const show = async () => {
+    try { setLogin(await reveal({ data: { id: taskId } })); } catch (e) { toast.error(e instanceof Error ? e.message : "Could not load login"); }
+  };
+  return (
+    <div className="mt-2 border border-border bg-muted/30 p-2 text-sm">
+      <p className={lbl}>Client account login</p>
+      {login ? (
+        <div className="mt-1 space-y-0.5 font-mono text-xs">
+          {login.username && <p>User: {login.username}</p>}
+          {login.password && <p>Password: {login.password}</p>}
+          <button onClick={() => setLogin(null)} className="mt-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground underline">Hide</button>
+        </div>
+      ) : <button onClick={() => void show()} className="mt-1 border border-border px-2 py-1 text-[10px] uppercase tracking-[0.12em] hover:bg-muted">Show login</button>}
+    </div>
+  );
+}
 
 function TeamWorkspace() {
   const qc = useQueryClient();
@@ -103,6 +123,7 @@ function TeamWorkspace() {
                           </div>
                           <p className="mt-1 text-xs text-muted-foreground">{t.client} · {nice(t.category)} · <span className={cn("tabular", late && "text-destructive")}>{t.due_date ? `due ${t.due_date}` : "no due date"}</span></p>
                           {t.notes && <p className="mt-2 whitespace-pre-wrap text-sm">{t.notes}</p>}
+                          {t.has_login && <ClientLogin taskId={t.id} />}
                           {t.review_note && t.status === "in_progress" && <p className="mt-2 border border-destructive bg-destructive/5 p-2 text-sm"><span className="text-[10px] uppercase tracking-[0.14em] text-destructive">Revisions requested</span><br />{t.review_note}</p>}
                           {t.status === "internal_review" && <p className="mt-2 text-xs text-muted-foreground">Submitted — waiting for the admin to check your proof.</p>}
                           {locked ? <p className="mt-3 text-xs text-muted-foreground">{t.status === "done" ? "Signed off." : "Waiting for client approval."}</p> : (

@@ -59,13 +59,26 @@ export const getMyTeamWork = createServerFn({ method: "POST" })
     const partnerIds = [...new Set(rows.map((r) => r.partner_id).filter((x): x is string => !!x))];
     const [{ data: partners }, { data: tasks }] = await Promise.all([
       sb.from("partners").select("id, name").in("id", partnerIds),
-      sb.from("client_project_tasks").select("id, partner_id, title, category, status, priority, due_date, notes, review_note, assignee, updated_at").in("partner_id", partnerIds),
+      sb.from("client_project_tasks").select("id, partner_id, title, category, status, priority, due_date, notes, review_note, assignee, updated_at, login_username, login_secret").in("partner_id", partnerIds),
     ]);
     const names = new Map((partners ?? []).map((p) => [p.id, p.name]));
     const mine = (tasks ?? [])
       .filter((t) => rows.some((r) => r.partner_id === t.partner_id && r.name === t.assignee))
-      .map(({ assignee: _a, partner_id, ...t }) => ({ ...t, client: names.get(partner_id) ?? "Client", role: rows.find((r) => r.partner_id === partner_id)?.role ?? "" }));
+      .map(({ assignee: _a, partner_id, login_secret, ...t }) => ({ ...t, has_login: !!(login_secret || t.login_username), client: names.get(partner_id) ?? "Client", role: rows.find((r) => r.partner_id === partner_id)?.role ?? "" }));
     return { member: true as const, name: rows[0]?.name ?? "", tasks: mine };
+  });
+
+/** Team member: reveal the client login saved on a task assigned to them. */
+export const revealTaskLogin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const email = (context.claims as { email?: string }).email?.toLowerCase();
+    const { sb, rows } = await myMemberships(context.userId, email);
+    const { data: task } = await sb.from("client_project_tasks").select("partner_id, assignee, login_username, login_secret").eq("id", data.id).maybeSingle();
+    if (!task || !rows.some((r) => r.partner_id === task.partner_id && r.name === task.assignee)) throw new Error("This task is not assigned to you.");
+    const { decryptKey } = await import("@/lib/studio-providers.server");
+    return { username: task.login_username ?? "", password: task.login_secret ? await decryptKey(task.login_secret) : "" };
   });
 
 /** Team member: move their own task forward and leave an update note. */

@@ -164,9 +164,13 @@ export const assignWork = createServerFn({ method: "POST" })
     custom: z.string().max(4000),
     due_date: z.string().nullable(),
     priority: z.enum(PRIORITIES),
+    login_username: z.string().trim().max(200).optional(),
+    login_password: z.string().max(500).optional(),
   }).parse(d))
   .handler(async ({ data, context }) => {
     await requireAdminScope(context.supabase, context.userId);
+    const { encryptKey } = await import("@/lib/studio-providers.server");
+    const loginSecret = data.login_password ? await encryptKey(data.login_password) : null;
     const { ASSIGNMENT_PRESETS, buildInstructions } = await import("@/lib/assignment-presets");
     const preset = ASSIGNMENT_PRESETS.find((p) => p.id === data.preset_id);
     if (!preset) throw new Error("Choose an assignment type.");
@@ -187,6 +191,7 @@ export const assignWork = createServerFn({ method: "POST" })
       partner_id: data.partner_id, title: preset.label, category: preset.category, status: "backlog",
       priority: data.priority, assignee: m.name, due_date: data.due_date || null,
       notes: buildInstructions(preset, data.custom),
+      login_username: data.login_username || null, login_secret: loginSecret,
     });
     if (error) throw new Error(error.message);
     return { ok: true };
