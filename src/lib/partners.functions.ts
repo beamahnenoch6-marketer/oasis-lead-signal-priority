@@ -138,6 +138,18 @@ export const createPartner = createServerFn({ method: "POST" })
     return { ok: true, error: null, slug };
   });
 
+/** Admin: permanently delete a client account and everything linked to it. */
+export const deletePartner = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ partner_id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("partners").delete().eq("id", data.partner_id);
+    if (error) throw new Error(error.message.includes("foreign key") ? "Some records still depend on this client, so it could not be deleted." : error.message);
+    return { ok: true };
+  });
+
 const planSchema = z.object({
   partner_id: z.string().uuid(),
   plan: z.enum(["ignite", "engine", "enterprise"]),

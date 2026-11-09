@@ -130,6 +130,7 @@ export const getTeamOverview = createServerFn({ method: "POST" })
       }),
       activity: (activity ?? []).map((a) => ({ ...a, client: pmap.get(a.partner_id)?.name ?? "" })),
       clients: (partners ?? []).map((p) => ({ id: p.id, name: p.name })),
+      tasks: (tasks ?? []).filter((t) => t.assignee && t.status !== "done").map((t) => ({ ...t, client: pmap.get(t.partner_id)?.name ?? "" })).sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
     };
   });
 
