@@ -14,7 +14,7 @@ export function AssignWork({ team }: { team: Member[] }) {
   const qc = useQueryClient();
   const assign = useServerFn(assignWork);
   const [memberId, setMemberId] = useState("");
-  const [presetId, setPresetId] = useState(ASSIGNMENT_PRESETS[0].id);
+  const [presetId, setPresetId] = useState(ASSIGNMENT_PRESETS[0]!.id);
   const [custom, setCustom] = useState("");
   const [due, setDue] = useState("");
   const [priority, setPriority] = useState<"low" | "medium" | "high" | "urgent">("medium");
@@ -22,7 +22,7 @@ export function AssignWork({ team }: { team: Member[] }) {
   const preset = ASSIGNMENT_PRESETS.find((p) => p.id === presetId)!;
 
   const submit = async () => {
-    if (!memberId) return toast.error("Choose a team member first.");
+    if (!memberId) { toast.error("Choose a team member first."); return; }
     setBusy(true);
     try {
       await assign({ data: { member_id: memberId, preset_id: presetId, custom, due_date: due || null, priority } });
