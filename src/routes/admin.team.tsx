@@ -10,7 +10,7 @@ import { toUsd } from "@/lib/team-pay";
 import { PayoutDesk, ReviewQueue } from "@/components/team/admin-review-payouts";
 import { WorkerAccountDesk } from "@/components/team/worker-account";
 import { AssignWork, RegisterMember } from "@/components/team/assign-work";
-import { setTeamMemberPassword } from "@/lib/client-projects.functions";
+import { deleteClientTask, deleteTeamPerson, setTeamMemberPassword } from "@/lib/client-projects.functions";
 
 export const Route = createFileRoute("/admin/team")({
   head: () => ({
@@ -41,6 +41,17 @@ function AdminTeam() {
   const get = useServerFn(getTeamOverview);
   const invite = useServerFn(inviteTeamMember);
   const setPw = useServerFn(setTeamMemberPassword);
+  const delPerson = useServerFn(deleteTeamPerson);
+  const delTask = useServerFn(deleteClientTask);
+  const refresh = () => void qc.invalidateQueries({ queryKey: ["team-overview"] });
+  const removePerson = (id: string, name: string) => {
+    if (!window.confirm(`Remove ${name} from the team? Their tasks stay on the client accounts.`)) return;
+    void delPerson({ data: { id } }).then(() => { toast.success(`${name} removed`); refresh(); }, (e) => toast.error(e instanceof Error ? e.message : "Could not remove"));
+  };
+  const removeTask = (id: string, title: string) => {
+    if (!window.confirm(`Delete the task "${title}"?`)) return;
+    void delTask({ data: { id } }).then(() => { toast.success("Task deleted"); refresh(); }, (e) => toast.error(e instanceof Error ? e.message : "Could not delete"));
+  };
   const changePassword = (id: string, name: string) => {
     const pw = window.prompt(`New password for ${name} (min 8 characters):`);
     if (!pw) return;
@@ -77,6 +88,27 @@ function AdminTeam() {
 
       <RegisterMember />
       <AssignWork team={team} clients={data?.clients ?? []} />
+
+      <section className="min-w-0 border border-border">
+        <header className="border-b border-border bg-muted/40 px-3 py-2"><span className={lbl}>Assigned tasks (open)</span></header>
+        <div className="max-h-[360px] overflow-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead><tr className="border-b border-border text-left">{["Task", "Person", "Client", "Status", "Due", ""].map((h) => <th key={h} className={cn(lbl, "px-3 py-2 font-medium")}>{h}</th>)}</tr></thead>
+            <tbody>
+              {(data?.tasks ?? []).length === 0 ? <tr><td colSpan={6} className="px-3 py-6 text-muted-foreground">No open assigned tasks.</td></tr> : data?.tasks.map((t) => (
+                <tr key={t.id} className="border-b border-border last:border-0">
+                  <td className="px-3 py-2 font-medium">{t.title}</td>
+                  <td className="px-3 py-2">{t.assignee}</td>
+                  <td className="px-3 py-2 text-muted-foreground">{t.client}</td>
+                  <td className="px-3 py-2 text-[11px] uppercase tracking-[0.12em]">{t.status.replace(/_/g, " ")}</td>
+                  <td className="tabular px-3 py-2 text-xs">{t.due_date ?? "—"}</td>
+                  <td className="px-3 py-2 text-right"><button className="border border-destructive px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-destructive hover:bg-destructive/10" onClick={() => removeTask(t.id, t.title)}>Delete</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
         {[["Team seats", team.length], ["Online now", online.length], ["Joined", team.filter((m) => m.user_id).length], ["Open tasks", team.reduce((a, m) => a + m.open, 0)]].map(([k, v]) => (
@@ -147,6 +179,7 @@ function AdminTeam() {
                       <td className="px-3 py-2 text-xs text-muted-foreground">{m.user_id ? ago(m.last_seen_at) : m.invited_at ? `invited ${ago(m.invited_at)}` : "not invited"}</td>
                       <td className="space-x-1 whitespace-nowrap px-3 py-2 text-right">
                         {m.email && <button className="border border-border px-2 py-1 text-[10px] uppercase tracking-[0.12em] hover:bg-muted" onClick={() => changePassword(m.id, m.name)}>Set password</button>}
+                        <button className="border border-destructive px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-destructive hover:bg-destructive/10" onClick={() => removePerson(m.id, m.name)}>Delete</button>
                         {!m.user_id && m.email && (
                           <button className="border border-border px-2 py-1 text-[10px] uppercase tracking-[0.12em] hover:bg-muted" onClick={() => void invite({ data: { id: m.id } }).then(() => { toast.success(`Invite sent to ${m.email}`); void qc.invalidateQueries({ queryKey: ["team-overview"] }); }, (e) => toast.error(e instanceof Error ? e.message : "Could not send"))}>
                             {m.invited_at ? "Resend" : "Invite"}
