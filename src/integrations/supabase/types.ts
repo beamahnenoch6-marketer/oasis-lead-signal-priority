@@ -1195,7 +1195,7 @@ export type Database = {
           joined_at: string | null
           last_seen_at: string | null
           name: string
-          partner_id: string
+          partner_id: string | null
           role: string
           user_id: string | null
         }
@@ -1208,7 +1208,7 @@ export type Database = {
           joined_at?: string | null
           last_seen_at?: string | null
           name: string
-          partner_id: string
+          partner_id?: string | null
           role?: string
           user_id?: string | null
         }
@@ -1221,7 +1221,7 @@ export type Database = {
           joined_at?: string | null
           last_seen_at?: string | null
           name?: string
-          partner_id?: string
+          partner_id?: string | null
           role?: string
           user_id?: string | null
         }
