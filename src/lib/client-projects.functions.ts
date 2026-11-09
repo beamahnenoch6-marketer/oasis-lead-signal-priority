@@ -87,6 +87,23 @@ export const deleteClientTask = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** Admin: register a team member on their own (no client yet). */
+export const registerTeamMember = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ name: z.string().trim().min(1).max(200), email: z.string().trim().max(200), role: z.enum(TEAM_ROLES) }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const email = data.email.toLowerCase();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email.");
+    if (email) {
+      const { data: ex } = await context.supabase.from("client_team").select("id").ilike("email", email).limit(1);
+      if (ex && ex.length) throw new Error("Someone with this email is already on the team.");
+    }
+    const { error } = await context.supabase.from("client_team").insert({ name: data.name, email: email || null, role: data.role, partner_id: null });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 export const addTeamMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => pid.extend({ name: z.string().trim().min(1).max(200), email: z.string().max(200).nullable(), role: z.enum(TEAM_ROLES) }).parse(d))
@@ -102,6 +119,7 @@ export const assignWork = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({
     member_id: z.string().uuid(),
+    partner_id: z.string().uuid(),
     preset_id: z.string().min(1).max(60),
     custom: z.string().max(4000),
     due_date: z.string().nullable(),
@@ -112,10 +130,21 @@ export const assignWork = createServerFn({ method: "POST" })
     const { ASSIGNMENT_PRESETS, buildInstructions } = await import("@/lib/assignment-presets");
     const preset = ASSIGNMENT_PRESETS.find((p) => p.id === data.preset_id);
     if (!preset) throw new Error("Choose an assignment type.");
-    const { data: m } = await context.supabase.from("client_team").select("name, partner_id").eq("id", data.member_id).maybeSingle();
+    const sb = context.supabase;
+    const { data: m } = await sb.from("client_team").select("name, email, role, user_id").eq("id", data.member_id).maybeSingle();
     if (!m) throw new Error("Team member not found.");
-    const { error } = await context.supabase.from("client_project_tasks").insert({
-      partner_id: m.partner_id, title: preset.label, category: preset.category, status: "backlog",
+    // Same person = same email (or same name when no email). Link them to this client if not yet.
+    const { data: rows } = await sb.from("client_team").select("id, partner_id, name, email");
+    const mine = (rows ?? []).filter((r) => (m.email ? r.email?.toLowerCase() === m.email.toLowerCase() : r.name === m.name));
+    if (!mine.some((r) => r.partner_id === data.partner_id)) {
+      const free = mine.find((r) => !r.partner_id);
+      const { error: le } = free
+        ? await sb.from("client_team").update({ partner_id: data.partner_id }).eq("id", free.id)
+        : await sb.from("client_team").insert({ partner_id: data.partner_id, name: m.name, email: m.email, role: m.role, user_id: m.user_id });
+      if (le) throw new Error(le.message);
+    }
+    const { error } = await sb.from("client_project_tasks").insert({
+      partner_id: data.partner_id, title: preset.label, category: preset.category, status: "backlog",
       priority: data.priority, assignee: m.name, due_date: data.due_date || null,
       notes: buildInstructions(preset, data.custom),
     });

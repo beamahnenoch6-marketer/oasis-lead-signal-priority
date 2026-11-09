@@ -2,15 +2,53 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { assignWork } from "@/lib/client-projects.functions";
+import { assignWork, registerTeamMember, TEAM_ROLES } from "@/lib/client-projects.functions";
 import { ASSIGNMENT_PRESETS } from "@/lib/assignment-presets";
 
 const lbl = "text-[10px] uppercase tracking-[0.16em] text-muted-foreground";
 const field = "w-full border border-border bg-background px-2 py-2 text-sm";
 
-type Member = { id: string; name: string; client: string; role: string };
+type Member = { id: string; name: string; client: string; role: string; email: string | null };
+type Client = { id: string; name: string };
 
-export function AssignWork({ team }: { team: Member[] }) {
+export function RegisterMember() {
+  const qc = useQueryClient();
+  const reg = useServerFn(registerTeamMember);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<(typeof TEAM_ROLES)[number]>("content");
+  const [busy, setBusy] = useState(false);
+  const submit = async () => {
+    if (!name.trim()) { toast.error("Enter a name."); return; }
+    setBusy(true);
+    try {
+      await reg({ data: { name, email, role } });
+      toast.success(`${name} added to the team`);
+      setName(""); setEmail("");
+      void qc.invalidateQueries({ queryKey: ["team-overview"] });
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not add"); } finally { setBusy(false); }
+  };
+  return (
+    <section className="min-w-0 border border-border">
+      <header className="border-b border-border bg-muted/40 px-3 py-2"><span className={lbl}>Register a team member</span></header>
+      <div className="grid gap-3 p-3 sm:grid-cols-[1fr_1fr_180px_auto] sm:items-end">
+        <label className="block"><span className={lbl}>Full name</span><input className={field} value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label className="block"><span className={lbl}>Email</span><input type="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="for their invite" /></label>
+        <label className="block"><span className={lbl}>Role</span>
+          <select className={field} value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
+            {TEAM_ROLES.map((r) => <option key={r} value={r}>{r.replace(/_/g, " ")}</option>)}
+          </select>
+        </label>
+        <button disabled={busy} onClick={() => void submit()} className="border border-foreground bg-foreground px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-background disabled:opacity-50">{busy ? "Adding…" : "Add"}</button>
+      </div>
+    </section>
+  );
+}
+
+export function AssignWork({ team, clients }: { team: Member[]; clients: Client[] }) {
+  const [clientId, setClientId] = useState("");
+  // One entry per person (same email, or same name when no email).
+  const people = [...new Map(team.map((m) => [m.email?.toLowerCase() || m.name, m])).values()];
   const qc = useQueryClient();
   const assign = useServerFn(assignWork);
   const [memberId, setMemberId] = useState("");
@@ -23,9 +61,10 @@ export function AssignWork({ team }: { team: Member[] }) {
 
   const submit = async () => {
     if (!memberId) { toast.error("Choose a team member first."); return; }
+    if (!clientId) { toast.error("Choose the client account."); return; }
     setBusy(true);
     try {
-      await assign({ data: { member_id: memberId, preset_id: presetId, custom, due_date: due || null, priority } });
+      await assign({ data: { member_id: memberId, partner_id: clientId, preset_id: presetId, custom, due_date: due || null, priority } });
       toast.success("Assignment sent");
       setCustom(""); setDue("");
       void qc.invalidateQueries({ queryKey: ["team-overview"] });
@@ -39,12 +78,20 @@ export function AssignWork({ team }: { team: Member[] }) {
       <header className="border-b border-border bg-muted/40 px-3 py-2"><span className={lbl}>Assign work</span></header>
       <div className="grid gap-4 p-3 lg:grid-cols-2">
         <div className="space-y-3">
-          <label className="block"><span className={lbl}>1 · Team member & client</span>
-            <select className={field} value={memberId} onChange={(e) => setMemberId(e.target.value)}>
-              <option value="">Choose…</option>
-              {team.map((m) => <option key={m.id} value={m.id}>{m.name} — {m.client}</option>)}
-            </select>
-          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block"><span className={lbl}>1 · Team member</span>
+              <select className={field} value={memberId} onChange={(e) => setMemberId(e.target.value)}>
+                <option value="">Choose…</option>
+                {people.map((m) => <option key={m.id} value={m.id}>{m.name} · {m.role.replace(/_/g, " ")}</option>)}
+              </select>
+            </label>
+            <label className="block"><span className={lbl}>Client account</span>
+              <select className={field} value={clientId} onChange={(e) => setClientId(e.target.value)}>
+                <option value="">Choose…</option>
+                {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+          </div>
           <label className="block"><span className={lbl}>2 · Assignment</span>
             <select className={field} value={presetId} onChange={(e) => setPresetId(e.target.value)}>
               {ASSIGNMENT_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
@@ -69,7 +116,7 @@ export function AssignWork({ team }: { team: Member[] }) {
           {custom.trim() && <><p className={`${lbl} mt-3`}>Your extra instructions</p><p className="mt-1 whitespace-pre-wrap text-sm">{custom}</p></>}
         </div>
       </div>
-      {team.length === 0 && <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">Add team members from a client's Project management → Team tab first.</p>}
+      {team.length === 0 && <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">Register a team member above first.</p>}
     </section>
   );
 }
