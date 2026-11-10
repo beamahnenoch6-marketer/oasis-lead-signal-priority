@@ -1,5 +1,10 @@
 # SEO roadmap
 
+# Add worker paid hours
+- [ ] Add admin-only paid-hour entries with date and reason
+- [ ] Include additions in worker totals and payout calculations
+- [ ] Verify calculations, permissions and available preview checks
+
 # Worker account setup
 - [x] Add private worker contact and payment preferences with self-service editing
 - [x] Show saved destinations to admin and preserve payout details
