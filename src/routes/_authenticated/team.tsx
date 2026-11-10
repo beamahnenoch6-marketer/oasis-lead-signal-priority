@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { getMyTeamWork, revealTaskLogin, teamPing, updateMyTask, WORKER_STATUSES } from "@/lib/team-workspace.functions";
+import { getMyClients, getMyTeamWork, revealTaskLogin, teamPing, updateMyTask, WORKER_STATUSES } from "@/lib/team-workspace.functions";
 import { cn } from "@/lib/utils";
 import { ShiftPanel } from "@/components/team/shift-panel";
 import { TaskFiles } from "@/components/team/task-files";
@@ -49,6 +49,37 @@ function ClientLogin({ taskId }: { taskId: string }) {
   );
 }
 
+function MyClients({ tasks, onOpenTasks }: { tasks: { client: string; status: string }[]; onOpenTasks: (c: string) => void }) {
+  const get = useServerFn(getMyClients);
+  const { data, isLoading } = useQuery({ queryKey: ["my-clients"], queryFn: () => get() });
+  if (isLoading) return <p className="text-sm text-muted-foreground">Loading your clients…</p>;
+  if (!data?.length) return <p className="text-sm text-muted-foreground">You haven't been given a client account yet.</p>;
+  return (
+    <div className="grid gap-px border border-border bg-border md:grid-cols-2">
+      {data.map((c) => {
+        const open = tasks.filter((t) => t.client === c.name && t.status !== "done").length;
+        return (
+          <article key={c.id} className="min-w-0 bg-background p-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0"><p className="truncate font-medium">{c.name}</p><p className="text-xs text-muted-foreground">{[c.sector, c.role && `you: ${c.role}`].filter(Boolean).join(" · ")}</p></div>
+              <div className="shrink-0 text-right"><p className={lbl}>Open tasks</p><p className="tabular text-xl">{open}</p></div>
+            </div>
+            {(c.contact_name || c.contact_email) && <p className="mt-2 text-xs text-muted-foreground">Contact: {[c.contact_name, c.contact_email].filter(Boolean).join(" · ")}</p>}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="sm" onClick={() => onOpenTasks(c.name)}>Work on tasks</Button>
+              {c.stores.map((s) => (
+                <Button key={s.handle} size="sm" variant="outline" asChild><a href={`/market/${s.handle}`} target="_blank" rel="noreferrer">Open store: {s.display_name}</a></Button>
+              ))}
+              {c.website && <Button size="sm" variant="outline" asChild><a href={c.website.startsWith("http") ? c.website : `https://${c.website}`} target="_blank" rel="noreferrer">Open website</a></Button>}
+            </div>
+            <p className="mt-2 text-[11px] text-muted-foreground">Need to sign in to their account? Use "Show login" on the task the admin gave you.</p>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
 function TeamWorkspace() {
   const qc = useQueryClient();
   const get = useServerFn(getMyTeamWork);
@@ -56,7 +87,8 @@ function TeamWorkspace() {
   const upd = useServerFn(updateMyTask);
   const { data, isLoading } = useQuery({ queryKey: ["my-team-work"], queryFn: () => get(), refetchInterval: 60_000 });
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const [view, setView] = useState<"work" | "account">("work");
+  const [view, setView] = useState<"work" | "clients" | "account">("work");
+  const [clientFilter, setClientFilter] = useState("");
 
   useEffect(() => {
     const t = setInterval(() => void ping().catch(() => {}), 60_000);
@@ -73,7 +105,8 @@ function TeamWorkspace() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const tasks = data?.tasks ?? [];
+  const allTasks = data?.tasks ?? [];
+  const tasks = clientFilter ? allTasks.filter((t) => t.client === clientFilter) : allTasks;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -95,10 +128,12 @@ function TeamWorkspace() {
           <>
             <nav aria-label="Worker workspace" className="mb-4 flex gap-2 border-b border-border pb-3">
               <Button variant={view === "work" ? "default" : "ghost"} onClick={() => setView("work")}>My work</Button>
+              <Button variant={view === "clients" ? "default" : "ghost"} onClick={() => setView("clients")}>My clients</Button>
               <Button variant={view === "account" ? "default" : "ghost"} onClick={() => setView("account")}>My account</Button>
             </nav>
-            {view === "account" ? <WorkerAccount name={data.name} /> : <>
+            {view === "account" ? <WorkerAccount name={data.name} /> : view === "clients" ? <MyClients tasks={allTasks} onOpenTasks={(c) => { setClientFilter(c); setView("work"); }} /> : <>
             <ShiftPanel />
+            {clientFilter && <div className="my-3 flex items-center justify-between border border-border p-2 text-sm"><span>Showing tasks for <b>{clientFilter}</b></span><button className="text-[10px] uppercase tracking-[0.12em] underline" onClick={() => setClientFilter("")}>Show all</button></div>}
             <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
               {[["Open", tasks.filter((t) => t.status !== "done").length], ["In progress", tasks.filter((t) => t.status === "in_progress").length], ["Overdue", tasks.filter((t) => t.status !== "done" && t.due_date && t.due_date < today).length], ["Done", tasks.filter((t) => t.status === "done").length]].map(([k, v]) => (
                 <div key={k} className="bg-background p-3"><p className={lbl}>{k}</p><p className="tabular mt-1 text-2xl">{v}</p></div>
