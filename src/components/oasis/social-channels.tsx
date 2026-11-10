@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,8 @@ import { OAUTH_MESSAGE, socialOAuthProviders } from "@/lib/social-oauth";
 import { platformLabel, socialPlatforms } from "@/lib/social";
 import { cn } from "@/lib/utils";
 import { TikTokAccount } from './tiktok-account';
+import facebookLogo from '@/assets/channels/facebook.svg.asset.json';
+import instagramLogo from '@/assets/channels/instagram.svg.asset.json';
 
 
 interface Draft {
@@ -68,6 +70,9 @@ export function SocialChannels({
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
   const [available, setAvailable] = useState<Record<string, boolean>>({});
+  const popupRef = useRef<Window | null>(null);
+  const [loadingStatus, setLoadingStatus] = useState(true);
+  const [statusError, setStatusError] = useState(false);
   const [connecting, setConnecting] = useState<string | null>(null);
 
   const set = (patch: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...patch } : d));
@@ -94,13 +99,16 @@ export function SocialChannels({
       .then((rows) =>
         setAvailable(Object.fromEntries(rows.map((r) => [r.platform, r.configured]))),
       )
-      .catch(() => setAvailable({}));
+      .catch(() => { setAvailable({}); setStatusError(true); })
+      .finally(() => setLoadingStatus(false));
   }, [oauthStatus]);
 
   /** Open the provider consent screen in a popup and wait for the callback. */
   const connectWith = async (platform: string) => {
+    if (connecting) return;
     setConnecting(platform);
     const popup = window.open("", "knl-social-oauth", "width=620,height=760");
+    popupRef.current = popup;
     try {
       const res = (await startOAuth({ data: { platform } })) as {
         ok: boolean;
@@ -119,6 +127,8 @@ export function SocialChannels({
           if (popup.closed) {
             window.clearInterval(timer);
             setConnecting((c) => (c === platform ? null : c));
+            popupRef.current = null;
+            onRefresh();
           }
         }, 500);
       } else window.location.href = res.url;
@@ -137,7 +147,7 @@ export function SocialChannels({
         event.origin === window.location.origin ||
         host === "knltechnologies.com" || host.endsWith(".knltechnologies.com") ||
         host.endsWith(".lovable.app");
-      if (!allowed) return;
+      if (!allowed || event.source !== popupRef.current) return;
       const data = event.data as
         | { type?: string; ok?: boolean; platform?: string; connected?: number; error?: string }
         | undefined;
@@ -175,77 +185,65 @@ export function SocialChannels({
     }
   };
 
-  const anyConfigured = socialOAuthProviders.some((p) => available[p.id]);
+
 
   return (
     <div className="mt-4 flex flex-col gap-4">
-      <TikTokAccount />
-      <LinkedInConnect onRefresh={onRefresh} />
-      <section className="panel p-5">
+      <section className="min-w-0 border-b border-border pb-5">
 
-        <h2 className="text-sm font-semibold tracking-tight">Authorize an account</h2>
+        <h2 className="text-sm font-semibold tracking-tight">Social accounts</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Sign in with the platform and pick the page you want to publish to — no tokens to copy.
-          Access is granted to KnL directly by the platform and stored encrypted server-side.
+          Your business’s accounts
         </p>
-        <div className="mt-4 grid gap-2 md:grid-cols-2">
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
           {socialOAuthProviders.filter((p) => p.id !== 'tiktok').map((p) => {
             const ready = available[p.id];
+            const accounts = channels.filter((c) => c.platform === p.id);
+            const logo = p.id === "facebook" ? facebookLogo.url : p.id === "instagram" ? instagramLogo.url : null;
             return (
               <div
                 key={p.id}
                 className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border border-border px-3 py-2"
               >
                 <div className="min-w-0">
-                  <p className="text-[12px] font-medium">{p.label}</p>
-                  <p className="truncate text-[10px] text-muted-foreground">{p.grants}</p>
+                  <p className="flex items-center gap-2 text-sm font-medium">{logo && <img src={logo} alt="" className="size-5 object-contain" />}{p.label}</p>
+                  <p className="mt-1 break-words text-xs text-muted-foreground">{loadingStatus ? "Checking…" : statusError ? "Connection status unavailable" : !ready ? "Setup required" : accounts.length ? accounts.map((c) => c.account_label).join(", ") : "Not connected"}</p>
                 </div>
                 <Button
                   size="sm"
                   variant={ready ? "default" : "outline"}
                   className="ml-auto"
-                  disabled={!ready || connecting === p.id}
+                  disabled={loadingStatus || !ready || !!connecting}
                   onClick={() => void connectWith(p.id)}
                 >
-                  {connecting === p.id ? "Waiting…" : ready ? "Connect" : "Unavailable"}
+                  {connecting === p.id ? "Connecting…" : loadingStatus ? "Checking…" : ready ? accounts.length ? "Add account" : "Connect" : "Setup required"}
                 </Button>
               </div>
             );
           })}
         </div>
-        {!anyConfigured && (
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <p className="text-[11px] text-muted-foreground">
-              One-click connect is not switched on yet — paste a page access token instead and
-              publish straight away.
-            </p>
-            <Button size="sm" variant="outline" onClick={() => setDraft(emptyDraft())}>
-              Connect manually
-            </Button>
-          </div>
-        )}
 
       </section>
 
-      <section className="panel p-5">
+      <TikTokAccount />
+      <LinkedInConnect onRefresh={onRefresh} />
+      <section className="min-w-0 border-b border-border pb-5">
 
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold tracking-tight">Connected pages</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Connect the pages you publish to, then send approved posts straight from the studio.
-              Credentials are stored server-side and never shown again.
+              {channels.length} account{channels.length === 1 ? "" : "s"}
             </p>
           </div>
           <Button size="sm" onClick={() => setDraft(emptyDraft())}>
-            Connect a page
+            Advanced connection
           </Button>
         </div>
 
         {channels.length === 0 ? (
           <p className="mt-4 text-[11px] text-muted-foreground">
-            No pages connected yet — add one below with its page access token to publish
-            immediately.
+            No accounts connected yet.
           </p>
         ) : (
 
@@ -312,10 +310,11 @@ export function SocialChannels({
                     className="text-[11px] text-muted-foreground hover:text-destructive"
                     onClick={() => {
                       if (!window.confirm(`Disconnect ${c.account_label}?`)) return;
-                      void (remove({ data: { id: c.id } }) as Promise<{ ok: boolean }>).then(() => {
-                        toast.success("Page disconnected");
+                      void remove({ data: { id: c.id } }).then((result) => {
+                        if (!result.ok) { toast.error(result.error ?? "Could not disconnect account"); return; }
+                        toast.success("Account disconnected");
                         onRefresh();
-                      });
+                      }).catch(() => toast.error("Could not disconnect account"));
                     }}
                   >
                     Disconnect
@@ -434,8 +433,8 @@ export function SocialChannels({
         )}
       </section>
 
-      <section className="panel p-5">
-        <h2 className="text-sm font-semibold tracking-tight">Publish log</h2>
+      <details className="min-w-0 border-b border-border pb-5">
+        <summary className="cursor-pointer text-sm font-semibold">Publishing history</summary>
         {publications.length === 0 ? (
           <p className="mt-3 text-[11px] text-muted-foreground">Nothing published yet.</p>
         ) : (
@@ -471,7 +470,7 @@ export function SocialChannels({
             ))}
           </div>
         )}
-      </section>
+      </details>
     </div>
   );
 }
