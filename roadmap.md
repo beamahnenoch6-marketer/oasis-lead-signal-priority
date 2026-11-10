@@ -1,5 +1,10 @@
 # SEO roadmap
 
+# Client social connections
+- [ ] Simplify platform connection controls and account status
+- [ ] Correct remix callbacks, LinkedIn permissions and callback result handling
+- [ ] Verify connection checks and layouts; name any provider-consent blockers
+
 # Add worker earnings
 - [x] Replace the hour-entry form with an earned amount in GHS, date and reason
 - [x] Include money additions in worker totals and payout calculations without adding hours

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireScope } from "@/lib/account-scope.server";
@@ -47,7 +48,7 @@ export const startSocialOAuth = createServerFn({ method: "POST" })
 
     const state = newState();
     const pkce = config.usePkce ? newPkcePair() : null;
-    const redirectUri = oauthRedirectUri(data.platform);
+    const redirectUri = oauthRedirectUri(data.platform, new URL(getRequest().url).origin);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("social_oauth_states").insert({
@@ -63,6 +64,6 @@ export const startSocialOAuth = createServerFn({ method: "POST" })
 
     return {
       ok: true,
-      url: buildAuthorizeUrl(data.platform, config, state, pkce?.challenge ?? null),
+      url: buildAuthorizeUrl(data.platform, config, state, pkce?.challenge ?? null, redirectUri),
     };
   });
