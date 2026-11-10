@@ -28,7 +28,7 @@ export const recordPayout = createServerFn({ method: "POST" })
       sb.from("team_shifts").select("work_date, active_seconds").eq("user_id", data.user_id).gte("work_date", p.start).lte("work_date", p.end),
       sb.from("client_team").select("name").eq("user_id", data.user_id).limit(1).maybeSingle(),
       sb.from("worker_profiles").select("payment_method, account_name, account_number, bank_name, bank_branch").eq("user_id", data.user_id).maybeSingle(),
-      context.supabase.from("team_pay_hours").select("work_date, hours").eq("user_id", data.user_id).gte("work_date", p.start).lte("work_date", p.end),
+      context.supabase.from("team_pay_hours").select("work_date, hours, amount_ghs").eq("user_id", data.user_id).gte("work_date", p.start).lte("work_date", p.end),
     ]);
     if (!m) throw new Error("Worker not found.");
     if (profileError) throw new Error("Could not read worker payment details.");

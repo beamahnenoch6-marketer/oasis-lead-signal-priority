@@ -231,8 +231,8 @@ export const getMyShift = createServerFn({ method: "POST" })
     const from = p.start < month ? p.start : month;
     const { data: shifts } = await sb.from("team_shifts").select("id, work_date, active_seconds, ended_at, started_at").eq("user_id", context.userId).gte("work_date", from).order("started_at", { ascending: false });
     const all = shifts ?? [];
-    const { data: additions, error: additionsError } = await context.supabase.from("team_pay_hours").select("id, work_date, hours, reason").eq("user_id", context.userId).gte("work_date", from).order("created_at", { ascending: false });
-    if (additionsError) throw new Error("Could not load added pay hours.");
+    const { data: additions, error: additionsError } = await context.supabase.from("team_pay_hours").select("id, work_date, hours, amount_ghs, reason").eq("user_id", context.userId).gte("work_date", from).order("created_at", { ascending: false });
+    if (additionsError) throw new Error("Could not load added earnings.");
     const added = additions ?? [];
     const open = all.find((s) => !s.ended_at) ?? null;
     const today = summarise(all.filter((s) => s.work_date === todayUtc()));
@@ -310,9 +310,9 @@ export const getTeamHours = createServerFn({ method: "POST" })
     const [{ data: shifts }, { data: team }, { data: additions, error: additionsError }] = await Promise.all([
       sb.from("team_shifts").select("user_id, worker_name, work_date, active_seconds, ended_at, last_active_at, stopped_by_admin").gte("work_date", from),
       sb.from("client_team").select("user_id, name, email, hours_paused").not("user_id", "is", null),
-      context.supabase.from("team_pay_hours").select("id, user_id, work_date, hours, reason").gte("work_date", from).order("created_at", { ascending: false }),
+      context.supabase.from("team_pay_hours").select("id, user_id, work_date, hours, amount_ghs, reason").gte("work_date", from).order("created_at", { ascending: false }),
     ]);
-    if (additionsError) throw new Error("Could not load added pay hours.");
+    if (additionsError) throw new Error("Could not load added earnings.");
     const people = new Map<string, { user_id: string; name: string; email: string | null; paused: boolean }>();
     for (const m of team ?? []) if (m.user_id && !people.has(m.user_id)) people.set(m.user_id, { user_id: m.user_id, name: m.name, email: m.email, paused: !!m.hours_paused || people.get(m.user_id)?.paused === true });
     for (const m of team ?? []) {
@@ -340,12 +340,12 @@ export const getTeamHours = createServerFn({ method: "POST" })
   });
 
 /** Admin: stop (or resume) a worker's hourly count. */
-export const addWorkerPayHours = createServerFn({ method: "POST" })
+export const addWorkerEarnings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({
     user_id: z.string().uuid(),
     work_date: z.string().date(),
-    hours: z.number().finite().positive().max(24).multipleOf(0.01),
+    amount_ghs: z.number().finite().positive().max(9999999999.99).multipleOf(0.01),
     reason: z.string().trim().min(1).max(500),
   }).parse(d))
   .handler(async ({ data, context }) => {
@@ -356,8 +356,8 @@ export const addWorkerPayHours = createServerFn({ method: "POST" })
     const { data: paid, error: paidError } = await context.supabase.from("team_payouts").select("id").eq("user_id", data.user_id).eq("period_start", p.start).limit(1);
     if (paidError) throw new Error("Could not check this worker's payout.");
     if (paid?.length) throw new Error("This period is already marked paid. Choose an unpaid period.");
-    const { error } = await context.supabase.from("team_pay_hours").insert({ ...data, recorded_by: context.userId });
-    if (error) throw new Error("Could not add paid hours. Check that the worker has a login.");
+    const { error } = await context.supabase.from("team_pay_hours").insert({ ...data, hours: 0, recorded_by: context.userId });
+    if (error) throw new Error("Could not add earnings. Check that the worker has a login.");
     return { ok: true };
   });
 

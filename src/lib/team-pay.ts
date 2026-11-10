@@ -25,15 +25,17 @@ export function payPeriod(now = new Date()) {
 }
 
 /** Sum active seconds per day, cap each day, return totals. */
-export function summarise(shifts: { work_date: string; active_seconds: number }[], additions: { work_date: string; hours: number }[] = []) {
+export function summarise(shifts: { work_date: string; active_seconds: number }[], additions: { work_date: string; hours: number; amount_ghs?: number | null }[] = []) {
   const perDay = new Map<string, number>();
   for (const s of shifts) perDay.set(s.work_date, (perDay.get(s.work_date) ?? 0) + s.active_seconds);
   let hours = 0;
+  let earnings = 0;
   for (const secs of perDay.values()) hours += paidHours(secs);
   for (const entry of additions) {
-    hours += Number(entry.hours);
+    if (entry.amount_ghs != null) earnings += Number(entry.amount_ghs);
+    else hours += Number(entry.hours);
     if (!perDay.has(entry.work_date)) perDay.set(entry.work_date, 0);
   }
   hours = Math.round(hours * 100) / 100;
-  return { hours, ghs: payFor(hours), days: perDay.size };
+  return { hours, ghs: Math.round((payFor(hours) + earnings) * 100) / 100, days: perDay.size };
 }
