@@ -15,7 +15,7 @@ function page(platform: string, ok: boolean, detail: string, connected = 0) {
     platform,
     connected,
     error: ok ? undefined : detail,
-  });
+  }).replace(/</g, "\\u003c");
   const safe = detail.replace(/[<>&]/g, "");
   return new Response(
     `<!doctype html><meta charset="utf-8"><title>${ok ? "Connected" : "Connection failed"}</title>
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/api/public/social/oauth/$platform")({
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data: stateRow } = await supabaseAdmin
           .from("social_oauth_states")
-          .select("id, platform, partner_id, user_id, code_verifier, expires_at, consumed_at")
+          .select("id, platform, partner_id, user_id, code_verifier, expires_at, consumed_at, redirect_uri")
           .eq("state", state)
           .maybeSingle();
 
@@ -58,6 +58,7 @@ export const Route = createFileRoute("/api/public/social/oauth/$platform")({
           code_verifier: string | null;
           expires_at: string;
           consumed_at: string | null;
+          redirect_uri: string;
         } | null;
 
         if (!row || row.platform !== platform)
@@ -66,11 +67,12 @@ export const Route = createFileRoute("/api/public/social/oauth/$platform")({
         if (new Date(row.expires_at).getTime() < Date.now())
           return page(platform, false, "The authorization expired — try again.");
 
-        await supabaseAdmin
+        const { data: consumed, error: consumeError } = await supabaseAdmin
           .from("social_oauth_states")
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           .update({ consumed_at: new Date().toISOString() } as any)
-          .eq("id", row.id);
+          .eq("id", row.id).is("consumed_at", null).select("id").maybeSingle();
+        if (consumeError || !consumed) return page(platform, false, "This authorization was already used. Try connecting again.");
 
         try {
           const { providerConfig, exchangeCode, discoverAccounts } = await import(
@@ -79,7 +81,7 @@ export const Route = createFileRoute("/api/public/social/oauth/$platform")({
           const config = await providerConfig(platform);
           if (!config) return page(platform, false, "This platform is not configured.");
 
-          const token = await exchangeCode(platform, config, code, row.code_verifier);
+          const token = await exchangeCode(platform, config, code, row.code_verifier, row.redirect_uri);
           const accounts = await discoverAccounts(platform, token);
 
           for (const account of accounts) {
@@ -109,19 +111,21 @@ export const Route = createFileRoute("/api/public/social/oauth/$platform")({
             let channelId = (existing as { id?: string } | null)?.id ?? null;
             if (channelId) {
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              await supabaseAdmin.from("social_channels").update(base as any).eq("id", channelId);
+              const { error } = await supabaseAdmin.from("social_channels").update(base as any).eq("id", channelId);
+              if (error) throw new Error("Could not save the connected account. Try again.");
             } else {
-              const { data: inserted } = await supabaseAdmin
+              const { data: inserted, error } = await supabaseAdmin
                 .from("social_channels")
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 .insert(base as any)
                 .select("id")
                 .maybeSingle();
               channelId = (inserted as { id?: string } | null)?.id ?? null;
+              if (error || !channelId) throw new Error("Could not save the connected account. Try again.");
             }
 
             if (channelId) {
-              await supabaseAdmin.from("social_channel_secrets").upsert(
+              const { error } = await supabaseAdmin.from("social_channel_secrets").upsert(
                 {
                   channel_id: channelId,
                   credentials: {
@@ -133,6 +137,7 @@ export const Route = createFileRoute("/api/public/social/oauth/$platform")({
                 } as any,
                 { onConflict: "channel_id" },
               );
+              if (error) throw new Error("Could not save account authorization. Reconnect this account.");
             }
 
             // Mirror into the per-user credential store used by the publisher.

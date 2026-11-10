@@ -5,6 +5,7 @@
  * the server environment and returns access tokens.
  */
 import { createHash, randomBytes } from "node:crypto";
+import { LINKEDIN_MEMBER_SCOPES, socialCallbackUrl } from "./social-connection-rules";
 
 export interface DiscoveredAccount {
   /** Platform-side id the publisher targets (page id, IG account id, URN…). */
@@ -29,11 +30,8 @@ interface ProviderConfig {
 const env = (name: string) => process.env[name]?.trim() || "";
 
 /** The canonical https origin providers redirect back to. */
-export function oauthRedirectUri(platform: string): string {
-  // Always the live custom domain; old environment values pointed at a retired address.
-  const configured = (env("PUBLIC_APP_URL") || "").replace(/\/+$/, "");
-  const base = /knltechnologies\.com$/.test(configured) ? configured : "https://knlmall.knltechnologies.com";
-  return `${base}/api/public/social/oauth/${platform}`;
+export function oauthRedirectUri(platform: string, requestOrigin: string): string {
+  return socialCallbackUrl(platform, env("PUBLIC_APP_URL"), requestOrigin);
 }
 
 export async function providerConfig(platform: string): Promise<ProviderConfig | null> {
@@ -69,7 +67,7 @@ export async function providerConfig(platform: string): Promise<ProviderConfig |
         clientId,
         clientSecret,
         authorizeUrl: "https://www.linkedin.com/oauth/v2/authorization",
-        scope: "openid profile w_member_social w_organization_social r_organization_social",
+        scope: LINKEDIN_MEMBER_SCOPES,
         usePkce: false,
       };
     }
@@ -122,12 +120,13 @@ export function buildAuthorizeUrl(
   config: ProviderConfig,
   state: string,
   codeChallenge: string | null,
+  redirectUri: string,
 ): string {
   const url = new URL(config.authorizeUrl);
   const params = url.searchParams;
   params.set("response_type", "code");
   params.set("client_id", config.clientId);
-  params.set("redirect_uri", oauthRedirectUri(platform));
+  params.set("redirect_uri", redirectUri);
   params.set("scope", config.scope);
   params.set("state", state);
   if (codeChallenge) {
@@ -161,8 +160,8 @@ export async function exchangeCode(
   config: ProviderConfig,
   code: string,
   codeVerifier: string | null,
+  redirectUri: string,
 ): Promise<TokenResponse> {
-  const redirectUri = oauthRedirectUri(platform);
 
   if (platform === "facebook" || platform === "instagram") {
     const url = new URL("https://graph.facebook.com/v21.0/oauth/access_token");
@@ -267,16 +266,12 @@ export async function discoverAccounts(
         token: p.access_token,
       }));
     }
-    const ig = pages
-      .filter((p) => p.instagram_business_account?.id)
-      .map((p) => ({
-        targetRef: p.instagram_business_account!.id,
-        label: p.instagram_business_account!.name || p.name,
-        handle: p.instagram_business_account!.username
-          ? `@${p.instagram_business_account!.username}`
-          : null,
-        token: p.access_token,
-      }));
+    const ig = pages.flatMap((p) => {
+      const account = p.instagram_business_account;
+      if (!account?.id) return [];
+      return [{ targetRef: account.id, label: account.name || p.name,
+        handle: account.username ? `@${account.username}` : null, token: p.access_token }];
+    });
     if (ig.length === 0)
       throw new Error("None of the shared Pages has an Instagram business account linked.");
     return ig;
