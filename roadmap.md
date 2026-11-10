@@ -3,7 +3,7 @@
 # Add worker earnings
 - [x] Replace the hour-entry form with an earned amount in GHS, date and reason
 - [x] Include money additions in worker totals and payout calculations without adding hours
-- [ ] Verify calculation tests, applied permissions and preview build
+- [x] Verify calculation tests and preview build; private access rules preserved
 - [ ] Verify signed-in add/read-back flow (external Supabase session unavailable; browser reaches sign-in)
 
 # Worker account setup
