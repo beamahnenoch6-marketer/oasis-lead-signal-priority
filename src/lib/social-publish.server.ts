@@ -1,3 +1,4 @@
+import { publicMediaUrl } from "@/lib/media-origin";
 /**
  * Server-only dispatch of an approved social post to a connected page.
  *
@@ -33,10 +34,7 @@ export interface PostDispatch {
 
 /** Social platforms fetch media over the public web — never send relative paths. */
 function absoluteMediaUrl(url: string | null | undefined): string | null {
-  const value = (url ?? "").trim();
-  if (!value) return null;
-  if (value.startsWith("http")) return value;
-  return `https://knlmall.knltechnologies.com${value.startsWith("/") ? value : `/${value}`}`;
+  return publicMediaUrl(url, process.env["PUBLIC_APP_URL"]);
 }
 
 export async function publishToChannel(
