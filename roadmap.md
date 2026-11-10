@@ -1,9 +1,12 @@
 # SEO roadmap
 
 # Client social connections
-- [ ] Simplify platform connection controls and account status
-- [ ] Correct remix callbacks, LinkedIn permissions and callback result handling
-- [ ] Verify connection checks and layouts; name any provider-consent blockers
+- [x] Simplify platform connection controls, reconnect and account status
+- [x] Correct remix callbacks, LinkedIn member permissions and callback result handling
+- [x] Verify callback rule tests, missing-code rejection and preview build
+- [ ] Verify signed-in client connection and layouts (external Supabase session unavailable)
+- [ ] Complete TikTok client setup and provider consent (no workspace TikTok client configured)
+- [ ] Set up per-user LinkedIn connector (no workspace client configured; existing personal OAuth retained)
 
 # Add worker earnings
 - [x] Replace the hour-entry form with an earned amount in GHS, date and reason
