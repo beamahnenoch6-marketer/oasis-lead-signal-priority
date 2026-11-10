@@ -339,3 +339,29 @@ export const setWorkerHoursPaused = createServerFn({ method: "POST" })
     if (data.paused) await sb.from("team_shifts").update({ ended_at: new Date().toISOString(), stopped_by_admin: true }).eq("user_id", data.user_id).is("ended_at", null);
     return { ok: true };
   });
+
+/** Team member: the client accounts they are assigned to, with links to work on them. */
+export const getMyClients = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const email = (context.claims as { email?: string }).email?.toLowerCase();
+    const { sb, rows } = await myMemberships(context.userId, email);
+    const ids = [...new Set(rows.map((r) => r.partner_id).filter((x): x is string => !!x))];
+    if (ids.length === 0) return [];
+    const [{ data: partners }, { data: profs }] = await Promise.all([
+      sb.from("partners").select("id, name, sector, website, contact_name, contact_email").in("id", ids),
+      sb.from("profiles").select("id, partner_id").in("partner_id", ids),
+    ]);
+    const userIds = (profs ?? []).map((p) => p.id);
+    const { data: stores } = userIds.length
+      ? await sb.from("storefronts").select("user_id, handle, display_name, published").in("user_id", userIds)
+      : { data: [] as { user_id: string; handle: string; display_name: string; published: boolean }[] };
+    return (partners ?? []).map((p) => {
+      const owners = new Set((profs ?? []).filter((x) => x.partner_id === p.id).map((x) => x.id));
+      return {
+        ...p,
+        role: rows.find((r) => r.partner_id === p.id)?.role ?? "",
+        stores: (stores ?? []).filter((s) => owners.has(s.user_id)).map(({ user_id: _u, ...s }) => s),
+      };
+    });
+  });
