@@ -24,17 +24,19 @@ export const recordPayout = createServerFn({ method: "POST" })
     const { payPeriod, summarise } = await import("./team-pay");
     const p = payPeriod(new Date(`${data.period_start}T12:00:00Z`));
     if (p.start !== data.period_start) throw new Error("Invalid pay period.");
-    const [{ data: shifts }, { data: m }, { data: profile, error: profileError }] = await Promise.all([
+    const [{ data: shifts, error: shiftsError }, { data: m }, { data: profile, error: profileError }, { data: additions, error: additionsError }] = await Promise.all([
       sb.from("team_shifts").select("work_date, active_seconds").eq("user_id", data.user_id).gte("work_date", p.start).lte("work_date", p.end),
       sb.from("client_team").select("name").eq("user_id", data.user_id).limit(1).maybeSingle(),
       sb.from("worker_profiles").select("payment_method, account_name, account_number, bank_name, bank_branch").eq("user_id", data.user_id).maybeSingle(),
+      context.supabase.from("team_pay_hours").select("work_date, hours").eq("user_id", data.user_id).gte("work_date", p.start).lte("work_date", p.end),
     ]);
     if (!m) throw new Error("Worker not found.");
     if (profileError) throw new Error("Could not read worker payment details.");
+    if (shiftsError || additionsError) throw new Error("Could not calculate worker pay.");
     const destination = profile && profile.payment_method === data.method ? {
       method: profile.payment_method, account_name: profile.account_name, account_number: profile.account_number, bank_name: profile.bank_name, bank_branch: profile.bank_branch,
     } : null;
-    const s = summarise(shifts ?? []);
+    const s = summarise(shifts ?? [], additions ?? []);
     const { error } = await sb.from("team_payouts").upsert({
       user_id: data.user_id, worker_name: m?.name ?? "", period_start: p.start, period_end: p.end,
       hours: s.hours, amount_ghs: s.ghs, method: data.method, reference: data.reference || null, note: data.note || null, paid_at: new Date().toISOString(), payment_destination: destination,

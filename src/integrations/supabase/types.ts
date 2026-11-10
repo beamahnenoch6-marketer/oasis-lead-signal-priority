@@ -4597,6 +4597,39 @@ export type Database = {
           },
         ]
       }
+      team_pay_hours: {
+        Row: {
+          created_at: string
+          hours: number
+          id: string
+          reason: string
+          recorded_by: string
+          updated_at: string
+          user_id: string
+          work_date: string
+        }
+        Insert: {
+          created_at?: string
+          hours: number
+          id?: string
+          reason: string
+          recorded_by: string
+          updated_at?: string
+          user_id: string
+          work_date: string
+        }
+        Update: {
+          created_at?: string
+          hours?: number
+          id?: string
+          reason?: string
+          recorded_by?: string
+          updated_at?: string
+          user_id?: string
+          work_date?: string
+        }
+        Relationships: []
+      }
       team_payouts: {
         Row: {
           amount_ghs: number

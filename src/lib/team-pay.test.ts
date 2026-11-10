@@ -12,3 +12,9 @@ test("caps per day, not per shift total", () => {
 test("pay periods are two weeks long", () => {
   assert.deepEqual(payPeriod(new Date("2026-01-20T10:00:00Z")), { start: "2026-01-19", end: "2026-02-01", payday: "2026-02-02" });
 });
+test("admin-added hours increase pay without changing the tracked daily cap", () => {
+  assert.deepEqual(summarise([{ work_date: "2026-11-10", active_seconds: 6 * 3600 }], [{ work_date: "2026-11-10", hours: 3 }]), { hours: 9, ghs: 15, days: 1 });
+});
+test("added paid hours count even without a tracked shift", () => {
+  assert.deepEqual(summarise([], [{ work_date: "2026-11-10", hours: 3 }]), { hours: 3, ghs: 5, days: 1 });
+});
