@@ -29,7 +29,7 @@ export const listSocialChannels = createServerFn({ method: "GET" })
           .eq("partner_id", scope.partnerId)
           .order("created_at", { ascending: false })
           .limit(50),
-        supabaseAdmin.from("social_channel_secrets").select("channel_id"),
+        supabaseAdmin.from("social_channel_secrets").select("channel_id, social_channels!inner(partner_id)").eq("social_channels.partner_id", scope.partnerId),
       ]);
 
       const withCreds = new Set(

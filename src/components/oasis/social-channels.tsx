@@ -180,6 +180,8 @@ export function SocialChannels({
         setDraft(null);
         onRefresh();
       }
+    } catch {
+      toast.error("Could not save this account. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -284,7 +286,8 @@ export function SocialChannels({
                   </span>
                 )}
                 <div className="ml-auto flex items-center gap-2">
-                  <button
+                  {c.connected_via === "oauth" && <Button size="sm" variant="outline" disabled={!!connecting || !available[c.platform]} onClick={() => void connectWith(c.platform)}>Reconnect</Button>}
+                  <Button size="sm" variant="ghost"
                     className="text-[11px] text-muted-foreground underline-offset-2 hover:underline"
                     onClick={() =>
                       setDraft({
@@ -305,8 +308,8 @@ export function SocialChannels({
                     }
                   >
                     Edit
-                  </button>
-                  <button
+                  </Button>
+                  <Button size="sm" variant="ghost"
                     className="text-[11px] text-muted-foreground hover:text-destructive"
                     onClick={() => {
                       if (!window.confirm(`Disconnect ${c.account_label}?`)) return;
@@ -318,7 +321,7 @@ export function SocialChannels({
                     }}
                   >
                     Disconnect
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
