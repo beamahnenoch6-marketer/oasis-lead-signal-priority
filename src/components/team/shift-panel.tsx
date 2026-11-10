@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { endShift, getMyShift, shiftBeat, startShift } from "@/lib/team-workspace.functions";
 import { getMyPayouts } from "@/lib/agency-ops.functions";
-import { DAILY_HOURS, DAILY_PAY_GHS, HOURLY_RATE_GHS, toUsd } from "@/lib/team-pay";
+import { DAILY_HOURS, DAILY_PAY_GHS, HOURLY_RATE_GHS, payFor, toUsd } from "@/lib/team-pay";
 import { cn } from "@/lib/utils";
 
 const lbl = "text-[10px] uppercase tracking-[0.16em] text-muted-foreground";
@@ -67,7 +67,7 @@ export function ShiftPanel() {
       </div>
       <p className="border-t border-border px-3 py-2 text-[11px] text-muted-foreground">Next payday: {data.period.payday}. Only active time counts — if you stop working for 10 minutes the admin is alerted and the clock stops counting.</p>
       <PayoutHistory />
-      {!!additions.length && <details className="border-t border-border"><summary className={cn(lbl, "cursor-pointer px-3 py-2")}>Hours added by admin ({additions.length})</summary><ul className="divide-y divide-border">{additions.map((a) => <li key={a.id} className="flex flex-wrap justify-between gap-2 px-3 py-2 text-sm"><div className="min-w-0"><p>{a.work_date}</p><p className="break-words text-xs text-muted-foreground">{a.reason}</p></div><span className="tabular">+{Number(a.hours).toFixed(2)} hrs</span></li>)}</ul></details>}
+      {!!additions.length && <details className="border-t border-border"><summary className={cn(lbl, "cursor-pointer px-3 py-2")}>Earnings added by admin ({additions.length})</summary><ul className="divide-y divide-border">{additions.map((a) => <li key={a.id} className="flex flex-wrap justify-between gap-2 px-3 py-2 text-sm"><div className="min-w-0"><p>{a.work_date}</p><p className="break-words text-xs text-muted-foreground">{a.reason}</p></div><span className="tabular">+GHS {Number(a.amount_ghs ?? payFor(Number(a.hours))).toFixed(2)}</span></li>)}</ul></details>}
     </section>
   );
 }
