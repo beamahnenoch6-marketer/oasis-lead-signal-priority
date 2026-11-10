@@ -30,8 +30,8 @@ export const postOwnContent = createServerFn({ method: "POST" })
       if (!scope.partnerId) throw new Error("No business is linked to your account yet.");
       partnerId = scope.partnerId;
     }
-    const { SITE_URL } = await import("@/lib/site");
-    const url = data.media_url ? (data.media_url.startsWith("http") ? data.media_url : `${SITE_URL}${data.media_url}`) : "";
+    const { publicMediaUrl } = await import("@/lib/media-origin");
+    const url = publicMediaUrl(data.media_url, process.env["PUBLIC_APP_URL"]) ?? "";
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin.from("content_items").insert({
       partner_id: partnerId,
