@@ -43,6 +43,7 @@ export function ShiftPanel() {
     try { await fn(); toast.success(ok); await qc.invalidateQueries({ queryKey: ["my-shift"] }); } catch (e) { toast.error(e instanceof Error ? e.message : "Something went wrong"); }
   }
   if (!data) return null;
+  const additions = data.additions ?? [];
 
   return (
     <section className="mb-6 border border-border">
@@ -66,7 +67,7 @@ export function ShiftPanel() {
       </div>
       <p className="border-t border-border px-3 py-2 text-[11px] text-muted-foreground">Next payday: {data.period.payday}. Only active time counts — if you stop working for 10 minutes the admin is alerted and the clock stops counting.</p>
       <PayoutHistory />
-      {!!data.additions.length && <details className="border-t border-border"><summary className={cn(lbl, "cursor-pointer px-3 py-2")}>Hours added by admin ({data.additions.length})</summary><ul className="divide-y divide-border">{data.additions.map((a) => <li key={a.id} className="flex flex-wrap justify-between gap-2 px-3 py-2 text-sm"><div className="min-w-0"><p>{a.work_date}</p><p className="break-words text-xs text-muted-foreground">{a.reason}</p></div><span className="tabular">+{Number(a.hours).toFixed(2)} hrs</span></li>)}</ul></details>}
+      {!!additions.length && <details className="border-t border-border"><summary className={cn(lbl, "cursor-pointer px-3 py-2")}>Hours added by admin ({additions.length})</summary><ul className="divide-y divide-border">{additions.map((a) => <li key={a.id} className="flex flex-wrap justify-between gap-2 px-3 py-2 text-sm"><div className="min-w-0"><p>{a.work_date}</p><p className="break-words text-xs text-muted-foreground">{a.reason}</p></div><span className="tabular">+{Number(a.hours).toFixed(2)} hrs</span></li>)}</ul></details>}
     </section>
   );
 }
