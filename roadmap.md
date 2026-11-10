@@ -1,9 +1,10 @@
 # SEO roadmap
 
 # Add worker paid hours
-- [ ] Add admin-only paid-hour entries with date and reason
-- [ ] Include additions in worker totals and payout calculations
-- [ ] Verify calculations, permissions and available preview checks
+- [x] Add admin-only paid-hour entries with date and reason
+- [x] Include additions in worker totals and payout calculations
+- [x] Verify calculation tests, applied permissions and preview build
+- [ ] Verify signed-in add/read-back flow (external Supabase session unavailable; browser reaches sign-in)
 
 # Worker account setup
 - [x] Add private worker contact and payment preferences with self-service editing
