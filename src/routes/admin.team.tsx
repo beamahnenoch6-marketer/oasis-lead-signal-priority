@@ -10,6 +10,7 @@ import { toUsd } from "@/lib/team-pay";
 import { PayoutDesk, ReviewQueue } from "@/components/team/admin-review-payouts";
 import { WorkerAccountDesk } from "@/components/team/worker-account";
 import { AssignWork, RegisterMember } from "@/components/team/assign-work";
+import { AddPayHours } from "@/components/team/add-pay-hours";
 import { deleteClientTask, deleteTeamPerson, setTeamMemberPassword } from "@/lib/client-projects.functions";
 
 export const Route = createFileRoute("/admin/team")({
@@ -152,6 +153,7 @@ function AdminTeam() {
         </div>
       </section>
 
+      <AddPayHours workers={workers} additions={hours.data?.additions ?? []} />
       <ReviewQueue />
       <PayoutDesk workers={workers} />
       <WorkerAccountDesk />
