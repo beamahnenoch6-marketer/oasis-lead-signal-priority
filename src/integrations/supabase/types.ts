@@ -4599,6 +4599,7 @@ export type Database = {
       }
       team_pay_hours: {
         Row: {
+          amount_ghs: number | null
           created_at: string
           hours: number
           id: string
@@ -4609,8 +4610,9 @@ export type Database = {
           work_date: string
         }
         Insert: {
+          amount_ghs?: number | null
           created_at?: string
-          hours: number
+          hours?: number
           id?: string
           reason: string
           recorded_by: string
@@ -4619,6 +4621,7 @@ export type Database = {
           work_date: string
         }
         Update: {
+          amount_ghs?: number | null
           created_at?: string
           hours?: number
           id?: string
