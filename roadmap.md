@@ -1,9 +1,9 @@
 # SEO roadmap
 
-# Add worker paid hours
-- [x] Add admin-only paid-hour entries with date and reason
-- [x] Include additions in worker totals and payout calculations
-- [x] Verify calculation tests, applied permissions and preview build
+# Add worker earnings
+- [x] Replace the hour-entry form with an earned amount in GHS, date and reason
+- [x] Include money additions in worker totals and payout calculations without adding hours
+- [ ] Verify calculation tests, applied permissions and preview build
 - [ ] Verify signed-in add/read-back flow (external Supabase session unavailable; browser reaches sign-in)
 
 # Worker account setup

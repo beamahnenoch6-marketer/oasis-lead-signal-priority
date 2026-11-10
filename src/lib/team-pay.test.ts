@@ -18,3 +18,9 @@ test("admin-added hours increase pay without changing the tracked daily cap", ()
 test("added paid hours count even without a tracked shift", () => {
   assert.deepEqual(summarise([], [{ work_date: "2026-11-10", hours: 3 }]), { hours: 3, ghs: 5, days: 1 });
 });
+test("entered earnings add money without inventing working hours", () => {
+  assert.deepEqual(summarise([{ work_date: "2026-11-10", active_seconds: 3 * 3600 }], [{ work_date: "2026-11-10", hours: 0, amount_ghs: 25.50 }]), { hours: 3, ghs: 30.50, days: 1 });
+});
+test("workers without a shift can have an earned amount", () => {
+  assert.deepEqual(summarise([], [{ work_date: "2026-11-10", hours: 0, amount_ghs: 100 }]), { hours: 0, ghs: 100, days: 1 });
+});
