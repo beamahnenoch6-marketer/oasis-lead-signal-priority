@@ -57,6 +57,25 @@ function AuthPage() {
 
   // Admins land on the admin console; partners land on the engine dashboard.
   async function homeFor(): Promise<string> {
+    // Team workers have their own login page; keep them off the client sign-in.
+    try {
+      const { data: u } = await supabase.auth.getUser();
+      if (u.user) {
+        const [{ data: seat }, { data: prof }, { data: roles }] = await Promise.all([
+          supabase.rpc("is_linked_worker", { _user_id: u.user.id }),
+          supabase.from("profiles").select("partner_id").eq("id", u.user.id).maybeSingle(),
+          supabase.from("user_roles").select("role").eq("user_id", u.user.id),
+        ]);
+        const admin = (roles ?? []).some((r: { role: string }) => r.role === "admin");
+        if (seat && !prof?.partner_id && !admin) {
+          await supabase.auth.signOut();
+          toast.error("This is the client login. Team members sign in on the Team login page.");
+          return "/team-login";
+        }
+      }
+    } catch {
+      /* fall through */
+    }
     // Team invites land in the team workspace.
     if (new URLSearchParams(window.location.search).get("next") === "team") sessionStorage.setItem("knl-next", "team");
     if (sessionStorage.getItem("knl-next") === "team") {
@@ -235,7 +254,9 @@ function AuthPage() {
               </button>
             ))}
           </div>
-
+          <p className="pt-4 text-center text-[11px] text-muted-foreground">
+            KnL team member? <Link to="/team-login" className="underline">Team login</Link>
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-5 py-3 text-[11px] text-muted-foreground">
