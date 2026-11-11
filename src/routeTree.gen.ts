@@ -26,6 +26,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as StudioInviteRouteImport } from './routes/studio-invite'
 import { Route as SupermarketRouteImport } from './routes/supermarket'
+import { Route as TeamLoginRouteImport } from './routes/team-login'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as WaitlistRouteImport } from './routes/waitlist'
@@ -183,6 +184,11 @@ const StudioInviteRoute = StudioInviteRouteImport.update({
 const SupermarketRoute = SupermarketRouteImport.update({
   id: '/supermarket',
   path: '/supermarket',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamLoginRoute = TeamLoginRouteImport.update({
+  id: '/team-login',
+  path: '/team-login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -586,6 +592,7 @@ export interface FileRoutesByFullPath {
   '/studio': typeof StudioRoute
   '/studio-invite': typeof StudioInviteRoute
   '/supermarket': typeof SupermarketRouteWithChildren
+  '/team-login': typeof TeamLoginRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/waitlist': typeof WaitlistRoute
@@ -676,6 +683,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/studio': typeof StudioRoute
   '/studio-invite': typeof StudioInviteRoute
+  '/team-login': typeof TeamLoginRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/waitlist': typeof WaitlistRoute
@@ -770,6 +778,7 @@ export interface FileRoutesById {
   '/studio': typeof StudioRoute
   '/studio-invite': typeof StudioInviteRoute
   '/supermarket': typeof SupermarketRouteWithChildren
+  '/team-login': typeof TeamLoginRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/waitlist': typeof WaitlistRoute
@@ -864,6 +873,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/studio-invite'
     | '/supermarket'
+    | '/team-login'
     | '/terms'
     | '/track'
     | '/waitlist'
@@ -954,6 +964,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/studio'
     | '/studio-invite'
+    | '/team-login'
     | '/terms'
     | '/track'
     | '/waitlist'
@@ -1047,6 +1058,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/studio-invite'
     | '/supermarket'
+    | '/team-login'
     | '/terms'
     | '/track'
     | '/waitlist'
@@ -1141,6 +1153,7 @@ export interface RootRouteChildren {
   StudioRoute: typeof StudioRoute
   StudioInviteRoute: typeof StudioInviteRoute
   SupermarketRoute: typeof SupermarketRouteWithChildren
+  TeamLoginRoute: typeof TeamLoginRoute
   TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
   WaitlistRoute: typeof WaitlistRoute
@@ -1289,6 +1302,13 @@ declare module '@tanstack/react-router' {
       path: '/supermarket'
       fullPath: '/supermarket'
       preLoaderRoute: typeof SupermarketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team-login': {
+      id: '/team-login'
+      path: '/team-login'
+      fullPath: '/team-login'
+      preLoaderRoute: typeof TeamLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1959,6 +1979,7 @@ const rootRouteChildren: RootRouteChildren = {
   StudioRoute: StudioRoute,
   StudioInviteRoute: StudioInviteRoute,
   SupermarketRoute: SupermarketRouteWithChildren,
+  TeamLoginRoute: TeamLoginRoute,
   TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
   WaitlistRoute: WaitlistRoute,

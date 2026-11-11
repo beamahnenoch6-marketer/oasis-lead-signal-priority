@@ -26,7 +26,7 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
     const { data: p } = m.partner_id ? await context.supabase.from("partners").select("name").eq("id", m.partner_id).maybeSingle() : { data: { name: "KnL" } };
     const { sendTemplateEmail } = await import("./email-templates/send-email");
     const res = await sendTemplateEmail("team-invite", email, {
-      templateData: { name: m.name, role: m.role.replace(/_/g, " "), clientName: p?.name ?? "a client", joinUrl: `${SITE}/auth?next=team` },
+      templateData: { name: m.name, role: m.role.replace(/_/g, " "), clientName: p?.name ?? "a client", joinUrl: `${SITE}/team-login` },
       idempotencyKey: `team-invite-${m.id}-${new Date().toISOString().slice(0, 16)}`,
     });
     if (!res.sent) throw new Error("This address has turned off emails from KnL, so the invite was not sent.");
