@@ -111,3 +111,25 @@ async function runAgent(ctx: string, history: { role: string; content: string }[
   const { runBusinessAgent } = await import("@/lib/business-agent.server");
   return runBusinessAgent(ctx, history);
 }
+
+export type ClientDeliverable = { id: string; title: string; category: string; done_at: string; note: string | null; files: { id: string; kind: string; name: string | null; url: string | null; note: string | null }[] };
+
+export const getClientDeliverables = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(tgt)
+  .handler(async ({ data, context }) => {
+    const t = await resolveTarget(context.supabase, context.userId, data);
+    const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
+    const { data: rows } = await sb.from("client_project_tasks").select("id,title,category,status,updated_at,review_note").eq("partner_id", t.partnerId).order("updated_at", { ascending: false }).limit(50);
+    const all = rows ?? [];
+    const doneRows = all.filter((r) => r.status === "done").slice(0, 12);
+    const inProgress = all.filter((r) => r.status !== "done").length;
+    const ids = doneRows.map((r) => r.id);
+    const { data: files } = ids.length ? await sb.from("team_task_files").select("id,task_id,kind,file_name,link_url,storage_path,note").in("task_id", ids) : { data: [] };
+    const signed = await Promise.all((files ?? []).map(async (f) => ({
+      id: f.id as string, task_id: f.task_id as string, kind: f.kind as string, name: f.file_name as string | null, note: f.note as string | null,
+      url: f.storage_path ? (await sb.storage.from("team-work").createSignedUrl(f.storage_path, 3600)).data?.signedUrl ?? null : (f.link_url as string | null),
+    })));
+    const items: ClientDeliverable[] = doneRows.map((r) => ({ id: r.id, title: r.title, category: r.category, done_at: r.updated_at, note: r.review_note, files: signed.filter((f) => f.task_id === r.id).map(({ task_id: _t, ...f }) => f) }));
+    return { items, inProgress };
+  });

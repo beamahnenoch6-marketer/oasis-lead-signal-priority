@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
-import { getAgentMessages, getOsHome, sendAgentMessage, toggleOsTask, type OsTask } from "@/lib/business-os.functions";
+import { getAgentMessages, getClientDeliverables, getOsHome, sendAgentMessage, toggleOsTask, type OsTask } from "@/lib/business-os.functions";
 import { osIndustries, osModules, osStages, osSteps, type OsModule } from "@/lib/business-os";
 import { analyseBusinessDoc, removeBusinessDoc, saveOsSetup } from "@/lib/os-setup.functions";
 import { BusinessDashboard, type BizTab } from "@/components/business/business-dashboard";
@@ -96,6 +96,7 @@ function HomeView({ home }: { home: Home }) {
   return (
     <div className="space-y-4">
       <DashboardGuide />
+      <CompletedWork />
       <div data-guide="overview" className="grid gap-4 lg:grid-cols-[1fr_1.05fr]">
         <div className="py-2">
           <h1 className="font-shop-display text-2xl font-bold md:text-3xl">Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}, {home.userName}! <span aria-hidden>👋</span></h1>
@@ -493,5 +494,34 @@ function AssistantsView({ home }: { home: Home }) {
         {agentTasks.length ? <TaskList tasks={agentTasks} /> : <p className="mt-3 text-sm text-shop-muted">No agent actions yet.</p>}
       </Card>
     </div>
+  );
+}
+
+function CompletedWork() {
+  const fn = useServerFn(getClientDeliverables);
+  const q = useQuery({ queryKey: ["os-deliverables"], queryFn: () => fn({ data: {} }) });
+  if (!q.data || (!q.data.items.length && !q.data.inProgress)) return null;
+  const { items, inProgress } = q.data;
+  return (
+    <section className="rounded-xl border border-shop-line bg-shop-canvas p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">Completed work by the KnL team</h2>
+        {inProgress > 0 && <span className="rounded-full bg-shop-coral/15 px-2.5 py-1 text-xs font-semibold">{inProgress} task{inProgress > 1 ? "s" : ""} in progress</span>}
+      </div>
+      {items.length === 0 ? <p className="mt-2 text-sm text-shop-muted">The team is working on your tasks. Finished work will appear here.</p> : (
+        <ul className="mt-3 divide-y divide-shop-line">
+          {items.map((it) => (
+            <li key={it.id} className="py-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-medium">{it.title}</p>
+                <p className="text-xs text-shop-muted"><span className="uppercase">{it.category.replace(/_/g, " ")}</span> · {new Date(it.done_at).toLocaleDateString()}</p>
+              </div>
+              {it.note && <p className="mt-1 text-sm text-shop-ink/80">{it.note}</p>}
+              {it.files.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{it.files.map((f) => f.url ? <a key={f.id} href={f.url} target="_blank" rel="noreferrer" className="rounded-md border border-shop-line px-2.5 py-1 text-xs font-medium hover:bg-shop-line/40">{f.name || f.note || (f.kind === "link" ? "Open link" : "View file")}</a> : null)}</div>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
