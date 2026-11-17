@@ -182,3 +182,8 @@
 - [x] Remove the two client entries created for workers; real clients untouched
 - [x] Land a worker's login on their workspace instead of a client dashboard
 - [x] Verify the live clients list, the worker sign-in path and the build
+
+# Approved task history
+- [x] Show older admin-approved tasks in a dedicated history on the Admin Team page
+- [x] Verify historical-task selection tests and preview build; database contains two approved tasks
+- [ ] Verify signed-in Admin Team history and proof display (external Supabase session unavailable)

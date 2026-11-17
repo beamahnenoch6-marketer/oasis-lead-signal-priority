@@ -38,3 +38,4 @@
 - Team workers are staff, never clients: ensureWorkspace in src/lib/workspace.server.ts refuses to create a business account for anyone on client_team, and only the store-approval flow forces one — the clients table stays free of worker rows.
 - Manual earnings live in team_pay_hours.amount_ghs, separate from shifts; shared team-pay summarise includes amounts in worker/admin totals and payout snapshots without inventing hours, while preserving legacy hour entries.
 - Social OAuth uses a validated PUBLIC_APP_URL or the current request origin; the exact callback is saved with single-use state and reused for token exchange so remixes never default to another project's domain.
+- Admin Team approved history derives from signed-off task records, independently of current team membership; this preserves historical work after staff changes.

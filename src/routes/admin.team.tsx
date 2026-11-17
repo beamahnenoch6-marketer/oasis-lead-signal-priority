@@ -12,6 +12,7 @@ import { WorkerAccountDesk } from "@/components/team/worker-account";
 import { AssignWork, RegisterMember } from "@/components/team/assign-work";
 import { AddPayHours } from "@/components/team/add-pay-hours";
 import { deleteClientTask, deleteTeamPerson, setTeamMemberPassword } from "@/lib/client-projects.functions";
+import { TaskFiles } from "@/components/team/task-files";
 
 export const Route = createFileRoute("/admin/team")({
   head: () => ({
@@ -108,6 +109,27 @@ function AdminTeam() {
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section className="min-w-0 border border-border" aria-label="Approved task history">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-2">
+          <h2 className={lbl}>Approved task history</h2>
+          <span className="text-xs tabular-nums text-muted-foreground">{(data?.approvedTasks ?? []).length} approved</span>
+        </header>
+        <div className="max-h-[480px] overflow-y-auto divide-y divide-border">
+          {isLoading ? <p className="p-3 text-sm text-muted-foreground">Loading approved tasks…</p> : (data?.approvedTasks ?? []).length === 0 ? <p className="p-3 text-sm text-muted-foreground">No admin-approved tasks yet.</p> : data?.approvedTasks?.map((t) => (
+            <details key={t.id} className="min-w-0 p-3">
+              <summary className="cursor-pointer text-sm">
+                <span className="break-words font-medium">{t.title}</span>
+                <span className="ml-2 text-xs text-tier1">Admin approved</span>
+                <span className="mt-1 block break-words text-xs text-muted-foreground">{t.assignee || "Unassigned"} · {t.client} · Approved {new Date(t.updated_at).toLocaleDateString()}</span>
+              </summary>
+              {t.notes && <p className="mt-3 whitespace-pre-wrap break-words text-sm">{t.notes}</p>}
+              {t.review_note && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted-foreground">{t.review_note}</p>}
+              <TaskFiles taskId={t.id} mode="admin" />
+            </details>
+          ))}
         </div>
       </section>
 

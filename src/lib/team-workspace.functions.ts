@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireAdminScope } from "@/lib/account-scope.server";
+import { approvedTaskHistory } from "@/lib/team-task-history";
 
 const SITE = "https://knlmall.knltechnologies.com";
 /** Statuses a team member may set themselves; client approval and sign-off stay with admins. */
@@ -123,7 +124,7 @@ export const getTeamOverview = createServerFn({ method: "POST" })
     const sb = context.supabase;
     const [{ data: team }, { data: tasks }, { data: activity }, { data: partners }] = await Promise.all([
       sb.from("client_team").select("id, name, email, role, partner_id, user_id, invited_at, joined_at, last_seen_at").order("name"),
-      sb.from("client_project_tasks").select("id, partner_id, title, status, assignee, due_date, updated_at"),
+      sb.from("client_project_tasks").select("id, partner_id, title, status, assignee, due_date, updated_at, notes, review_note"),
       sb.from("team_task_activity").select("*").order("created_at", { ascending: false }).limit(60),
       sb.from("partners").select("id, name, slug").order("name"),
     ]);
@@ -143,6 +144,7 @@ export const getTeamOverview = createServerFn({ method: "POST" })
       }),
       activity: (activity ?? []).map((a) => ({ ...a, client: pmap.get(a.partner_id)?.name ?? "" })),
       clients: (partners ?? []).map((p) => ({ id: p.id, name: p.name })),
+      approvedTasks: approvedTaskHistory(tasks ?? []).map((t) => ({ ...t, client: pmap.get(t.partner_id)?.name ?? "Client" })),
       tasks: (tasks ?? []).filter((t) => t.assignee && t.status !== "done").map((t) => ({ ...t, client: pmap.get(t.partner_id)?.name ?? "" })).sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
     };
   });
