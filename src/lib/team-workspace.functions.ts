@@ -400,3 +400,30 @@ export const getMyClients = createServerFn({ method: "POST" })
       };
     });
   });
+
+/** Admin: daily KnL Manager reports (newest first). */
+export const getManagerReports = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const { data, error } = await context.supabase.from("manager_reports" as never)
+      .select("id, report_date, data, created_at").order("report_date", { ascending: false }).limit(14);
+    if (error) throw new Error((error as { message: string }).message);
+    return (data ?? []) as unknown as { id: string; report_date: string; created_at: string; data: ManagerReportData }[];
+  });
+
+/** Admin: run the manager now (assign growth tasks + refresh today's report). */
+export const runManagerNow = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.rpc("manager_daily_run" as never);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export type ManagerReportData = {
+  auto_assigned: number; open: number; overdue: number; in_review: number; done_24h: number;
+  workers: { name: string; open: number; overdue: number; done_24h: number }[];
+};

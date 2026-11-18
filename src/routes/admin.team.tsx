@@ -13,6 +13,7 @@ import { AssignWork, RegisterMember } from "@/components/team/assign-work";
 import { AddPayHours } from "@/components/team/add-pay-hours";
 import { deleteClientTask, deleteTeamPerson, setTeamMemberPassword } from "@/lib/client-projects.functions";
 import { TaskFiles } from "@/components/team/task-files";
+import { ManagerReports } from "@/components/team/manager-reports";
 
 export const Route = createFileRoute("/admin/team")({
   head: () => ({
@@ -89,6 +90,7 @@ function AdminTeam() {
       </div>
 
       <RegisterMember />
+      <ManagerReports />
       <AssignWork team={team} clients={data?.clients ?? []} />
 
       <section className="min-w-0 border border-border">

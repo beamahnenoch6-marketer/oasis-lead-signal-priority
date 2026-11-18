@@ -2408,6 +2408,27 @@ export type Database = {
           },
         ]
       }
+      manager_reports: {
+        Row: {
+          created_at: string
+          data: Json
+          id: string
+          report_date: string
+        }
+        Insert: {
+          created_at?: string
+          data?: Json
+          id?: string
+          report_date: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          id?: string
+          report_date?: string
+        }
+        Relationships: []
+      }
       meta_platform_settings: {
         Row: {
           app_id: string
@@ -5145,6 +5166,7 @@ export type Database = {
       has_studio_access: { Args: { _user_id: string }; Returns: boolean }
       is_linked_worker: { Args: { _user_id: string }; Returns: boolean }
       is_supermarket_manager: { Args: never; Returns: boolean }
+      manager_daily_run: { Args: never; Returns: string }
       notify_admins: {
         Args: { _body: string; _link: string; _title: string }
         Returns: undefined

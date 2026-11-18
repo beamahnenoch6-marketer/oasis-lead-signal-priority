@@ -39,3 +39,4 @@
 - Manual earnings live in team_pay_hours.amount_ghs, separate from shifts; shared team-pay summarise includes amounts in worker/admin totals and payout snapshots without inventing hours, while preserving legacy hour entries.
 - Social OAuth uses a validated PUBLIC_APP_URL or the current request origin; the exact callback is saved with single-use state and reused for token exchange so remixes never default to another project's domain.
 - Admin Team approved history derives from signed-off task records, independently of current team membership; this preserves historical work after staff changes.
+- KnL Manager: daily growth-task assignment and reporting run entirely in SQL (`manager_daily_run()` via pg_cron, results in `manager_reports`) — no external callback or secret needed; the job skips clients that already have the same task open or recently done.
