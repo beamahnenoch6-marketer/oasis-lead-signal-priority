@@ -1,7 +1,7 @@
 import { osModules } from './business-os';
 
 export const moduleCatalogue = [
-  ...osModules.map(x => ({ ...x, essential: x.key === 'home' || x.key === 'setup' })),
+  ...osModules.map(x => ({ ...x, essential: x.key === 'home' || x.key === 'setup' || x.key === 'work' })),
   { key: 'store', label: 'My storefront', essential: false },
 ] as const;
 export type BusinessModule = (typeof moduleCatalogue)[number]['key'];

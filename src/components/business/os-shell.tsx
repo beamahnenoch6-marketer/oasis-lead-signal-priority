@@ -1,3 +1,4 @@
+import { Award } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -10,7 +11,7 @@ import { ChangePasswordDialog, KeyRound, LogOut, NotificationBell, useSignOut } 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ArrowRight, BarChart3, Bot, ChevronDown, ClipboardCheck, CreditCard, Headset, Home as HomeIcon, Megaphone, Menu, MessageSquareHeart, Package, PenSquare, Settings, Store, Truck, Users, Wallet, X, type LucideIcon } from "lucide-react";
 
-const icons: Record<string, LucideIcon> = { home: HomeIcon, setup: ClipboardCheck, agent: Bot, social: MessageSquareHeart, marketing: Megaphone, content: PenSquare, leads: Users, finance: Wallet, products: Package, orders: Truck, assistants: Headset, reports: BarChart3 };
+const icons: Record<string, LucideIcon> = { home: HomeIcon, work: Award, setup: ClipboardCheck, agent: Bot, social: MessageSquareHeart, marketing: Megaphone, content: PenSquare, leads: Users, finance: Wallet, products: Package, orders: Truck, assistants: Headset, reports: BarChart3 };
 
 // Former engine pages that still have no OS module of their own.
 const tools: { to: "/store" | "/billing" | "/account"; label: string; icon: LucideIcon }[] = [
@@ -88,7 +89,7 @@ export function OsShell({ active, children }: { active?: OsModule; children: Rea
          <aside id="os-navigation" className={cn("fixed inset-y-0 left-0 z-[60] w-64 max-w-[85vw] shrink-0 flex-col bg-shop-green text-shop-canvas lg:sticky lg:top-14 lg:z-40 lg:flex lg:h-[calc(100dvh-3.5rem)] lg:w-56", open ? "flex" : "hidden")}>
            <div className="grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center border-b border-shop-canvas/20 px-3 lg:hidden"><span className="font-shop-display font-bold">KnL Business OS</span><Button variant="ghost" size="icon" aria-label="Close menu" className="size-10 text-shop-canvas hover:bg-shop-canvas/10" onClick={() => setOpen(false)}><X /></Button></div>
           <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-3" aria-label="Business navigation">
-            {osModules.filter(x => x.key === "home" || x.key === "setup" || data?.modules?.enabled?.includes(x.key)).map((x) => { const I = icons[x.key] ?? HomeIcon; return (
+            {osModules.filter(x => x.key === "home" || x.key === "work" || x.key === "setup" || data?.modules?.enabled?.includes(x.key)).map((x) => { const I = icons[x.key] ?? HomeIcon; return (
               <Link key={x.key} to="/os" search={{ m: x.key }} onClick={() => setOpen(false)} className={item(pathname === "/os" && active === x.key)}>
                 <I className="size-[18px]" />{x.label}
               </Link>); })}

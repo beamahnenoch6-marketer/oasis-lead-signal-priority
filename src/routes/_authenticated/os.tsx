@@ -67,6 +67,7 @@ function Module({ m, home }: { m: OsModule; home: Home }) {
   const [tab, setTab] = useState<BizTab>(bizMap[m] ?? "overview");
   useEffect(() => setTab(bizMap[m] ?? "overview"), [m]);
   if (m === "home") return <HomeView home={home} />;
+  if (m === "work") return <WorkDelivered />;
   if (m === "setup") return <SetupView home={home} />;
   if (m === "agent") return <AgentView />;
   if (m === "content") return <ContentView businessType={home.profile?.business_type ?? null} />;
@@ -497,31 +498,100 @@ function AssistantsView({ home }: { home: Home }) {
   );
 }
 
+function catLabel(c: string) { return c.replace(/_/g, " "); }
+
 function CompletedWork() {
   const fn = useServerFn(getClientDeliverables);
   const q = useQuery({ queryKey: ["os-deliverables"], queryFn: () => fn({ data: {} }) });
   if (!q.data || (!q.data.items.length && !q.data.inProgress)) return null;
   const { items, inProgress } = q.data;
   return (
-    <section className="rounded-xl border border-shop-line bg-shop-canvas p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">Completed work by the KnL team</h2>
-        {inProgress > 0 && <span className="rounded-full bg-shop-coral/15 px-2.5 py-1 text-xs font-semibold">{inProgress} task{inProgress > 1 ? "s" : ""} in progress</span>}
+    <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-shop-line bg-shop-surface p-4">
+      <div className="flex items-center gap-3">
+        <IconBubble icon={Sparkles} />
+        <div>
+          <p className="font-semibold">{items.length} piece{items.length === 1 ? "" : "s"} of work delivered by the KnL team</p>
+          <p className="text-sm text-shop-muted">{inProgress > 0 ? `${inProgress} more in progress` : "Everything is up to date"}</p>
+        </div>
       </div>
-      {items.length === 0 ? <p className="mt-2 text-sm text-shop-muted">The team is working on your tasks. Finished work will appear here.</p> : (
-        <ul className="mt-3 divide-y divide-shop-line">
-          {items.map((it) => (
-            <li key={it.id} className="py-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-medium">{it.title}</p>
-                <p className="text-xs text-shop-muted"><span className="uppercase">{it.category.replace(/_/g, " ")}</span> · {new Date(it.done_at).toLocaleDateString()}</p>
-              </div>
-              {it.note && <p className="mt-1 text-sm text-shop-ink/80">{it.note}</p>}
-              {it.files.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{it.files.map((f) => f.url ? <a key={f.id} href={f.url} target="_blank" rel="noreferrer" className="rounded-md border border-shop-line px-2.5 py-1 text-xs font-medium hover:bg-shop-line/40">{f.name || f.note || (f.kind === "link" ? "Open link" : "View file")}</a> : null)}</div>}
+      <Link to="/os" search={{ m: "work" }} className="inline-flex items-center gap-2 rounded-full bg-shop-coral px-4 py-2 text-sm font-semibold text-shop-on-coral">See the work <ArrowRight className="size-4" /></Link>
+    </section>
+  );
+}
+
+function WorkDelivered() {
+  const fn = useServerFn(getClientDeliverables);
+  const q = useQuery({ queryKey: ["os-deliverables"], queryFn: () => fn({ data: {} }) });
+  const [filter, setFilter] = useState("all");
+  if (q.isLoading) return <p className="text-sm text-shop-muted">Loading your delivered work…</p>;
+  if (q.error) return <p className="text-sm text-destructive">Could not load your work. Please refresh.</p>;
+  const items = q.data?.items ?? [];
+  const inProgress = q.data?.inProgress ?? 0;
+  const cats = Array.from(new Set(items.map((i) => i.category)));
+  const shown = filter === "all" ? items : items.filter((i) => i.category === filter);
+  const files = items.reduce((n, i) => n + i.files.length, 0);
+  const isImg = (n: string | null) => !!n && /\.(png|jpe?g|webp|gif)$/i.test(n);
+  return (
+    <div className="space-y-5">
+      <section className="relative overflow-hidden rounded-2xl border border-shop-line bg-shop-surface p-5 sm:p-7">
+        <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-shop-coral/15 blur-2xl" />
+        <p className="text-xs font-semibold uppercase tracking-widest text-shop-muted">Work delivered</p>
+        <h1 className="mt-1 text-2xl font-bold sm:text-3xl">What the KnL team has done for you</h1>
+        <p className="mt-2 max-w-xl text-sm text-shop-muted">Every task here was finished by your team and checked by KnL before reaching you.</p>
+        <div className="mt-5 grid grid-cols-3 gap-2 sm:max-w-md">
+          {([["Delivered", items.length], ["In progress", inProgress], ["Files & links", files]] as const).map(([l, v]) => (
+            <div key={l} className="rounded-lg border border-shop-line bg-shop-canvas p-3"><p className="text-2xl font-bold tabular-nums">{v}</p><p className="text-[11px] uppercase tracking-wide text-shop-muted">{l}</p></div>
+          ))}
+        </div>
+      </section>
+
+      {cats.length > 1 && (
+        <div className="flex flex-wrap gap-2">
+          {["all", ...cats].map((c) => (
+            <button key={c} onClick={() => setFilter(c)} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold capitalize", filter === c ? "border-shop-coral bg-shop-coral text-shop-on-coral" : "border-shop-line bg-shop-surface")}>{c === "all" ? "All work" : catLabel(c)}</button>
+          ))}
+        </div>
+      )}
+
+      {shown.length === 0 ? (
+        <section className="rounded-2xl border border-dashed border-shop-line bg-shop-surface p-8 text-center">
+          <IconBubble icon={Rocket} />
+          <p className="mt-3 font-semibold">{inProgress > 0 ? "Your team is working on it" : "No delivered work yet"}</p>
+          <p className="mt-1 text-sm text-shop-muted">Finished work will show up here as soon as it is approved.</p>
+        </section>
+      ) : (
+        <ol className="relative space-y-4 border-l-2 border-shop-line pl-5">
+          {shown.map((it) => (
+            <li key={it.id} className="relative">
+              <span className="absolute -left-[31px] top-4 flex size-5 items-center justify-center rounded-full bg-shop-coral text-shop-on-coral"><Check className="size-3" /></span>
+              <article className="rounded-xl border border-shop-line bg-shop-surface p-4 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="rounded-full bg-shop-coral/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide">{catLabel(it.category)}</span>
+                  <span className="text-xs text-shop-muted">{new Date(it.done_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</span>
+                </div>
+                <h3 className="mt-2 text-lg font-semibold">{it.title}</h3>
+                {it.note && <p className="mt-2 rounded-lg bg-shop-canvas p-3 text-sm"><span className="font-semibold">Note from KnL: </span>{it.note}</p>}
+                {it.files.some((f) => f.url && isImg(f.name)) && (
+                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {it.files.filter((f) => f.url && isImg(f.name)).map((f) => (
+                      <a key={f.id} href={f.url!} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-lg border border-shop-line">
+                        <img src={f.url!} alt={f.name ?? "Delivered work"} loading="lazy" className="aspect-square w-full object-cover transition-transform group-hover:scale-105" />
+                      </a>
+                    ))}
+                  </div>
+                )}
+                {it.files.some((f) => f.url && !isImg(f.name)) && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {it.files.filter((f) => f.url && !isImg(f.name)).map((f) => (
+                      <a key={f.id} href={f.url!} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-shop-line px-3 py-1.5 text-xs font-medium hover:bg-shop-canvas">{f.kind === "link" ? "Open link" : "View file"}: {f.name || f.note || "work"} <ArrowRight className="size-3" /></a>
+                    ))}
+                  </div>
+                )}
+              </article>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
-    </section>
+    </div>
   );
 }

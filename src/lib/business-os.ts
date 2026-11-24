@@ -61,6 +61,7 @@ export function roadmapFor(s: OsSteps): TaskSeed[] {
 
 export const osModules = [
   { key: "home", label: "Home" },
+  { key: "work", label: "Work Delivered" },
   { key: "setup", label: "Business Setup" },
   { key: "agent", label: "AI Business Agent" },
   { key: "social", label: "Social Media" },
