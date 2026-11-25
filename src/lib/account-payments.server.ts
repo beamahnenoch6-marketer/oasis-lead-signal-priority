@@ -48,7 +48,7 @@ export async function startAccountCheckout(input: { kind: PaymentKind; id: strin
       const { getPaystackSecret } = await import("@/lib/paystack-keys.server");
       const secret = await getPaystackSecret();
       if (!secret) throw new Error("Paystack isn't connected yet. Choose Stripe or manual payment.");
-      const res = await fetch("https://api.paystack.co/transaction/initialize", { method: "POST", headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" }, body: JSON.stringify({ email: input.email, amount: Math.round(input.amount * 100), currency: input.currency, reference, callback_url: callback, metadata: { kind: input.kind, purchase_id: input.id } }) });
+      const res = await fetch("https://api.paystack.co/transaction/initialize", { method: "POST", headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" }, body: JSON.stringify({ email: input.email, amount: Math.round(input.amount * 100), currency: input.currency, reference, callback_url: callback, channels: ["mobile_money"], metadata: { kind: input.kind, purchase_id: input.id } }) });
       const body = await res.json() as { status?: boolean; data?: { authorization_url?: string } };
       if (!res.ok || !body.status || !body.data?.authorization_url) throw new Error(`Paystack couldn't open ${input.currency} checkout. Try Stripe or manual payment.`);
       url = body.data.authorization_url; providerRef = reference;

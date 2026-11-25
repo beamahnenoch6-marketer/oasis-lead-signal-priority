@@ -646,6 +646,7 @@ export const startComboCheckout = createServerFn({ method: "POST" })
             currency: row.currency,
             reference: orderId,
             callback_url: data.callback_url || undefined,
+            channels: ["mobile_money"],
             metadata: { order_id: orderId, combo: row.name },
           }),
         });
