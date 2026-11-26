@@ -252,15 +252,16 @@ function ListingPage() {
 
           </div>
 
-          <aside className="listing-buy-box space-y-4 border bg-[var(--retail-surface)] p-5 text-[var(--retail-ink)] lg:sticky lg:top-4">
+          <aside className="listing-buy-box luxury-buy-box space-y-5 border border-luxe-line bg-luxe-surface p-6 text-luxe-ink lg:sticky lg:top-4">
               <p className="text-xs font-semibold text-[var(--retail-muted)]">Purchase from {store.display_name}</p>
-              <p className="text-3xl font-bold">{listing.price > 0 ? money(listing.price, listing.currency) : "Price on request"}</p>
+              <p className="font-luxe-display text-3xl">{listing.price > 0 ? money(listing.price, listing.currency) : "Price on request"}</p>
               <p className="text-sm font-semibold text-[var(--retail-success)]">{listing.kind === "product" && listing.stock === 0 ? "Currently unavailable" : "Available now"}</p>
               <Button
                 type="button"
                 disabled={listing.kind === "product" && listing.stock === 0}
                 onClick={() => setRequesting({ id: listing.id, title: listing.title, kind: listing.kind, price: listing.price, currency: listing.currency })}
-                className="h-12 w-full rounded-[2px] bg-[var(--retail-yellow)] font-bold text-[var(--retail-ink)] shadow-none hover:bg-[var(--retail-yellow-strong)] disabled:bg-[var(--retail-soft)]"
+                variant="luxury"
+                className="min-h-12 w-full whitespace-normal"
               >
                 <span className="relative z-10">
                   {listing.kind === "product" ? (listing.stock === 0 ? "Out of stock" : "Request to purchase") : "Book this service"}

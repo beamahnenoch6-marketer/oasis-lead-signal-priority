@@ -9,6 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        luxury: "border border-luxe-accent bg-luxe-ink text-luxe-on-ink shadow-none hover:bg-luxe-accent hover:text-luxe-ink",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:

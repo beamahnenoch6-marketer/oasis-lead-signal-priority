@@ -40,3 +40,4 @@
 - Social OAuth uses a validated PUBLIC_APP_URL or the current request origin; the exact callback is saved with single-use state and reused for token exchange so remixes never default to another project's domain.
 - Admin Team approved history derives from signed-off task records, independently of current team membership; this preserves historical work after staff changes.
 - KnL Manager: daily growth-task assignment and reporting run entirely in SQL (`manager_daily_run()` via pg_cron, results in `manager_reports`) — no external callback or secret needed; the job skips clients that already have the same task open or recently done.
+- Shopping presentation shares global luxe tokens and the luxury Button variant across seller cards, listing cards, cart and request dialogs; keep checkout logic separate from appearance.

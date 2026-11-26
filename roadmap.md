@@ -1,5 +1,10 @@
 # SEO roadmap
 
+# Luxury shopping presentation
+- [x] Refine store and listing cards with editorial typography and polished image framing
+- [x] Restyle purchase requests and the cart with a coordinated luxury finish
+- [x] Verify public shopping controls and phone/tablet layouts; no live order or payment submitted
+
 # Client social connections
 - [x] Simplify platform connection controls, reconnect and account status
 - [x] Correct remix callbacks, LinkedIn member permissions and callback result handling

@@ -28,10 +28,10 @@ export function StoreRetailCard({
       className="shop-tile group flex h-full flex-col overflow-hidden text-left"
       style={{ animationDelay: `${index * 60}ms` }}
     >
-      <span className="shop-tile-cover relative block h-28 overflow-hidden">
-        {store.background_url ? (
+      <span className="shop-tile-cover relative block aspect-[16/9] overflow-hidden">
+        {store.background_url || store.avatar_url ? (
           <img
-            src={store.background_url}
+            src={store.background_url || store.avatar_url || ""}
             alt=""
             loading="lazy"
             className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -43,8 +43,8 @@ export function StoreRetailCard({
         )}
       </span>
 
-      <span className="relative -mt-8 block px-4">
-        <span className="shop-tile-avatar block size-16 overflow-hidden rounded-full">
+      <span className="relative -mt-7 block px-5">
+        <span className="shop-tile-avatar block size-14 overflow-hidden rounded-md">
           {store.avatar_url ? (
             <img
               src={store.avatar_url}
@@ -60,8 +60,8 @@ export function StoreRetailCard({
         </span>
       </span>
 
-      <span className="flex flex-1 flex-col px-4 pb-4 pt-3">
-        <span className="block truncate text-[15px] font-semibold leading-tight">
+      <span className="flex flex-1 flex-col px-5 pb-5 pt-4">
+        <span className="font-luxe-display block text-xl leading-tight">
           {store.display_name}
         </span>
         <span className="shop-tile-muted mt-1 flex min-w-0 items-center gap-1 text-xs">
@@ -87,7 +87,7 @@ export function StoreRetailCard({
           </span>
         ) : null}
 
-        <span className="mt-auto flex items-end justify-between gap-3 pt-4">
+        <span className="mt-auto flex items-end justify-between gap-3 border-t border-luxe-line pt-4 mt-5">
           <span className="block min-w-0">
             <span className="shop-tile-muted block text-[11px]">
               {serviceCount} {serviceCount === 1 ? "listing" : "listings"}
@@ -97,7 +97,7 @@ export function StoreRetailCard({
             </span>
           </span>
           <span className="shop-tile-cta flex items-center gap-1 whitespace-nowrap">
-            Visit
+            Explore
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
           </span>
         </span>

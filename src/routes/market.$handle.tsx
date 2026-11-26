@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { canonical } from "@/lib/site";
 import logoAsset from "@/assets/knl-mall-full.png.asset.json";
-import { Search, Store } from "lucide-react";
+import { ArrowUpRight, Search, Store } from "lucide-react";
 
 
 export const Route = createFileRoute("/market/$handle")({
@@ -363,7 +363,7 @@ function StorePage() {
         <div className="store-shelf-heading grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 border-b pb-4">
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase text-[var(--retail-muted)]">Shop this store</p>
-            <h2 className="mt-1 text-2xl font-black leading-tight sm:text-3xl">Featured products & services</h2>
+            <h2 className="mt-2 font-luxe-display text-3xl leading-tight sm:text-4xl">The collection</h2>
           </div>
           <span className="shrink-0 text-sm font-semibold text-[var(--retail-muted)]">{visible.length} items</span>
         </div>
@@ -432,7 +432,7 @@ function StorePage() {
                 className="store-listing-card group relative flex flex-col transition-all rise-in"
                 style={{ animationDelay: `${300 + i * 50}ms` }}
               >
-                <button type="button" onClick={() => openDetail(s.id)} className="relative aspect-square w-full overflow-hidden bg-[var(--retail-soft)] text-left" aria-label={`View ${s.title}`}>
+                <Button variant="ghost" type="button" onClick={() => openDetail(s.id)} className="luxury-product-image relative h-auto aspect-[4/5] w-full overflow-hidden rounded-none p-0 text-left" aria-label={`View ${s.title}`}>
                   {(s.images?.length ? s.images : s.image_url ? [s.image_url] : []).length ? (
                     <div className="flex size-full snap-x overflow-x-auto overflow-y-hidden scrollbar-none">
                       {(s.images?.length ? s.images : s.image_url ? [s.image_url] : []).map((src, n) => (
@@ -441,7 +441,7 @@ function StorePage() {
                           src={src}
                           alt={`${s.title} ${n + 1}`}
                           loading="lazy"
-                          className="size-full shrink-0 snap-center object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03]"
+                          className="size-full shrink-0 snap-center object-contain p-4 transition-transform duration-500 group-hover:scale-[1.04]"
                         />
                       ))}
                     </div>
@@ -450,14 +450,14 @@ function StorePage() {
                       Photo coming soon
                     </div>
                   )}
-                </button>
+                </Button>
 
                 <div className="flex flex-1 flex-col pt-3">
                   <div className="flex min-h-7 items-center gap-2">
                     <span className="store-deal-badge">{s.available_today === false || s.stock === 0 ? "Sold out" : s.made_to_order ? "Made to measure" : s.kind === "service" ? "Book now" : "Available"}</span>
                     <span className="truncate text-xs font-bold text-[var(--retail-deal)]">{s.condition || s.category || "Featured"}</span>
                   </div>
-                  <button type="button" onClick={() => openDetail(s.id)} className="mt-2 line-clamp-2 min-h-10 text-left text-sm font-semibold leading-5 hover:underline">{s.title}</button>
+                  <Button variant="ghost" type="button" onClick={() => openDetail(s.id)} className="luxury-product-title mt-2 h-auto min-h-12 justify-start whitespace-normal rounded-none px-0 text-left font-luxe-display text-xl leading-6 hover:bg-transparent">{s.title}</Button>
                   <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                     <span className="text-base font-black sm:text-xl">{s.price > 0 ? money(s.price, s.currency) : "Price on request"}</span>
                     {s.price > 0 && usdEstimate(s.price, s.currency) ? <span className="whitespace-nowrap text-xs text-[var(--retail-muted)]">{usdEstimate(s.price, s.currency)}</span> : null}
@@ -465,11 +465,13 @@ function StorePage() {
                   {(s.sizes?.length || s.colours?.length) ? <p className="mt-1 text-xs text-[var(--retail-muted)]">{[s.sizes?.length ? `Sizes: ${s.sizes.join(", ")}` : "", s.colours?.length ? `Colours: ${s.colours.join(", ")}` : ""].filter(Boolean).join(" · ")}</p> : null}
                   {s.kind === "product" && s.stock != null ? <p className="mt-1 text-xs font-medium text-[var(--retail-muted)]">{s.stock > 0 ? `${s.stock} in stock` : "Currently unavailable"}</p> : <p className="mt-1 text-xs font-medium text-[var(--retail-muted)]">Offered by {store.display_name}</p>}
                   <Button
+                    variant="luxury"
                     onClick={() => setRequesting({ id: s.id, title: s.title, kind: s.kind, price: s.price, currency: s.currency })}
                     disabled={(s.kind === "product" && s.stock === 0) || s.available_today === false}
-                    className="mt-3 h-9 w-full rounded-[2px] bg-[var(--retail-yellow)] text-xs font-black text-[var(--retail-ink)] shadow-none hover:bg-[var(--retail-yellow-strong)]"
+                    className="mt-auto min-h-11 w-full rounded-[3px] px-3 py-2 text-xs whitespace-normal"
                   >
                     {s.available_today === false ? "Sold out today" : s.made_to_order ? "Request custom order" : cat === "food" ? "Order now" : s.kind === "service" ? "Book service" : s.stock === 0 ? "Out of stock" : "Request to buy"}
+                    <ArrowUpRight className="ml-auto size-4" />
                   </Button>
                 </div>
               </article>

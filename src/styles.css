@@ -2146,3 +2146,92 @@
   30% { transform: scale(1.15); opacity: 1; }
   100% { transform: scale(1) translateY(-40px); opacity: 0; }
 }
+
+/* Luxury shopping: porcelain, ink, restrained brass and editorial type. */
+:root {
+  --luxe-surface: oklch(0.995 0.001 95);
+  --luxe-soft: oklch(0.965 0.004 95);
+  --luxe-ink: oklch(0.23 0.014 160);
+  --luxe-on-ink: oklch(0.98 0.004 95);
+  --luxe-muted: oklch(0.51 0.012 160);
+  --luxe-accent: oklch(0.64 0.085 83);
+  --luxe-line: oklch(0.88 0.013 85);
+  --luxe-overlay: oklch(0.15 0.012 160 / 0.66);
+  --luxe-shadow: 0 16px 42px oklch(0.23 0.014 160 / 0.09);
+}
+.dark {
+  --luxe-surface: oklch(0.22 0.012 160);
+  --luxe-soft: oklch(0.26 0.013 160);
+  --luxe-ink: oklch(0.94 0.008 95);
+  --luxe-on-ink: oklch(0.19 0.013 160);
+  --luxe-muted: oklch(0.73 0.01 95);
+  --luxe-accent: oklch(0.75 0.09 83);
+  --luxe-line: oklch(0.37 0.018 85);
+  --luxe-shadow: 0 16px 42px oklch(0.08 0.01 160 / 0.3);
+}
+@theme inline {
+  --color-luxe-surface: var(--luxe-surface);
+  --color-luxe-soft: var(--luxe-soft);
+  --color-luxe-ink: var(--luxe-ink);
+  --color-luxe-on-ink: var(--luxe-on-ink);
+  --color-luxe-muted: var(--luxe-muted);
+  --color-luxe-accent: var(--luxe-accent);
+  --color-luxe-line: var(--luxe-line);
+  --font-luxe-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+.luxury-overlay { background: var(--luxe-overlay); backdrop-filter: blur(7px); }
+.luxury-order, .luxury-cart { box-shadow: var(--luxe-shadow); letter-spacing: 0; }
+.luxury-field {
+  display: block;
+  min-height: 46px;
+  border: 1px solid var(--luxe-line);
+  border-radius: 3px;
+  background: var(--luxe-soft);
+  padding: 11px 13px;
+  color: var(--luxe-ink);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+.luxury-field:focus { border-color: var(--luxe-accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--luxe-accent) 18%, transparent); }
+.luxury-field::placeholder { color: var(--luxe-muted); }
+.market-retail .shop-tile, .shop-tile {
+  min-width: 0;
+  border-color: var(--luxe-line);
+  border-radius: 6px;
+  background: var(--luxe-surface);
+  color: var(--luxe-ink);
+  box-shadow: none;
+}
+.shop-tile:hover { border-color: var(--luxe-accent); box-shadow: var(--luxe-shadow); transform: translateY(-4px); }
+.shop-tile-cover { background: var(--luxe-soft); color: var(--luxe-muted); border-bottom: 1px solid var(--luxe-line); }
+.shop-tile-avatar { border: 3px solid var(--luxe-surface); background: var(--luxe-soft); color: var(--luxe-ink); box-shadow: var(--luxe-shadow); }
+.shop-tile-muted { color: var(--luxe-muted); }
+.shop-chip { border: 1px solid var(--luxe-line); border-radius: 3px; background: transparent; color: var(--luxe-muted); letter-spacing: 0; font-weight: 400; }
+.shop-tile-cta { border: 1px solid var(--luxe-line); border-radius: 3px; background: var(--luxe-ink); color: var(--luxe-on-ink); padding: 0.55rem 0.65rem; font-weight: 500; }
+.shop-tile:hover .shop-tile-cta { border-color: var(--luxe-accent); }
+.store-product-shelf { background: var(--luxe-surface); color: var(--luxe-ink); }
+.store-shelf-heading { border-color: var(--luxe-line); padding-bottom: 1.5rem; }
+.store-retail-filters { background: var(--luxe-soft); border-color: var(--luxe-line); }
+.store-retail-grid { gap: 1.5rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.store-retail-grid .store-listing-card { background: var(--luxe-surface); color: var(--luxe-ink); border-radius: 5px; overflow: hidden; }
+.store-retail-grid .store-listing-card > div:last-child { padding: 1rem 0.25rem 0.25rem; gap: 0.35rem; }
+.luxury-product-image { background: var(--luxe-soft); border: 1px solid var(--luxe-line); }
+.luxury-product-image:hover { background: var(--luxe-soft); }
+.store-retail-grid .store-listing-card .store-deal-badge { background: var(--luxe-soft); color: var(--luxe-muted) !important; border: 1px solid var(--luxe-line); border-radius: 3px; font-weight: 500; font-size: 10px; }
+.store-retail-grid .store-listing-card p { color: var(--luxe-muted); }
+.store-retail-grid .store-listing-card button[data-slot] { letter-spacing: 0; }
+.luxury-buy-box { border-top: 3px solid var(--luxe-accent); border-radius: 5px; box-shadow: var(--luxe-shadow); }
+.luxury-cart { color: var(--luxe-ink); }
+.luxury-cart > div:first-child { padding-bottom: 1.5rem; border-bottom: 1px solid var(--luxe-line); }
+@media (max-width: 1023px) { .store-retail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
+@media (max-width: 639px) {
+  .store-retail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .luxury-product-title { font-size: 18px; }
+  .luxury-cart li { flex-wrap: wrap; align-items: flex-start; }
+  .luxury-cart li > div:last-child { flex-direction: row; width: 100%; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-tile, .shop-tile img, .luxury-product-image img { animation: none; transition: none; }
+  .shop-tile:hover { transform: none; }
+}

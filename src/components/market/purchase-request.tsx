@@ -1,4 +1,7 @@
 import { useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { ArrowRight, CircleCheck, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useServerFn } from "@tanstack/react-start";
 import { submitPurchaseRequest } from "@/lib/market-orders.functions";
 import { money } from "@/lib/market-embed";
@@ -67,164 +70,51 @@ export function PurchaseRequestDialog({
     }
   }
 
-  const field =
-    "w-full border bg-transparent px-3 py-2 text-sm outline-none placeholder:opacity-40";
-  const label = "text-[10px] uppercase tracking-[0.16em] opacity-60";
+  const field = "luxury-field w-full";
+  const label = "mb-2 block text-xs font-medium text-luxe-muted";
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 celestial"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Request ${target.title}`}
-      onClick={onClose}
-    >
-      <div
-        className="glass-card w-full max-w-[460px] max-h-[88vh] overflow-y-auto p-6"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.24em]" style={{ color: "var(--cel-muted)" }}>
-              {isProduct ? "Purchase request" : "Service request"}
-            </p>
-            <h2 className="mt-1 text-base font-semibold">{target.title}</h2>
-            <p className="mt-1 font-mono text-xs tabular" style={{ color: "var(--halo-a)" }}>
-              {target.price > 0 ? money(target.price, target.currency) : "Price on request"}
-            </p>
+    <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="luxury-overlay fixed inset-0 z-[70]" />
+        <Dialog.Content className="luxury-order fixed left-1/2 top-1/2 z-[71] max-h-[90dvh] w-[calc(100%-2rem)] max-w-[540px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-md border border-luxe-line bg-luxe-surface p-6 text-luxe-ink sm:p-9">
+          <div className="flex items-start justify-between gap-4 border-b border-luxe-line pb-6">
+            <div className="min-w-0">
+              <p className="mb-3 text-xs font-medium uppercase text-luxe-accent">KnL Mall · {isProduct ? "Your order" : "Your booking"}</p>
+              <Dialog.Title className="font-luxe-display text-3xl leading-tight">{target.title}</Dialog.Title>
+              <Dialog.Description className="mt-3 text-sm text-luxe-muted">{target.price > 0 ? money(target.price, target.currency) : "Price on request"}{target.price > 0 ? " per unit" : ""}</Dialog.Description>
+            </div>
+            <Dialog.Close asChild><Button variant="ghost" size="icon" aria-label="Close request" className="shrink-0 text-luxe-muted hover:bg-luxe-soft"><X /></Button></Dialog.Close>
           </div>
-          <button type="button" onClick={onClose} className="text-xs uppercase tracking-[0.16em] opacity-60">
-            Close
-          </button>
-        </div>
-
-        {done ? (
-          <div className="mt-6 space-y-3">
-            <p className="text-sm">Request sent. The seller and our automated pipeline have it now.</p>
-            <button
-              type="button"
-              onClick={onClose}
-              className="border px-4 py-2 text-[11px] uppercase tracking-[0.16em]"
-              style={{ borderColor: "var(--cel-line)" }}
-            >
-              Done
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={onSubmit} className="mt-5 space-y-3">
-            {error ? (
-              <p className="border px-3 py-2 text-xs" style={{ borderColor: "var(--tier2, #b45309)" }}>
-                {error}
-              </p>
-            ) : null}
-            <div>
-              <span className={label}>Your name</span>
-              <input
-                required
-                minLength={2}
-                maxLength={120}
-                className={field}
-                style={{ borderColor: "var(--cel-line)" }}
-                value={form.buyer_name}
-                onChange={(e) => set("buyer_name", e.target.value)}
-              />
+          {done ? (
+            <div className="py-10 text-center">
+              <CircleCheck className="mx-auto mb-5 size-10 text-luxe-accent" />
+              <h3 className="font-luxe-display text-3xl">Beautifully taken care of.</h3>
+              <p className="mt-3 text-sm leading-6 text-luxe-muted">Your request has been sent. The seller will be in touch to confirm the details.</p>
+              <Button variant="luxury" onClick={onClose} className="mt-7 h-12 w-full">Continue browsing <ArrowRight /></Button>
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <span className={label}>Email</span>
-                <input
-                  required
-                  type="email"
-                  maxLength={200}
-                  className={field}
-                  style={{ borderColor: "var(--cel-line)" }}
-                  value={form.email}
-                  onChange={(e) => set("email", e.target.value)}
-                />
+          ) : (
+            <form onSubmit={onSubmit} className="mt-6 space-y-5">
+              {error ? <p role="alert" className="border border-destructive p-3 text-sm text-destructive">{error}</p> : null}
+              <p className="font-luxe-display text-xl">Your details</p>
+              <label className="block"><span className={label}>Your name</span><input required minLength={2} maxLength={120} autoComplete="name" className={field} value={form.buyer_name} onChange={(e) => set("buyer_name", e.target.value)} /></label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label><span className={label}>Email</span><input required type="email" maxLength={200} autoComplete="email" className={field} value={form.email} onChange={(e) => set("email", e.target.value)} /></label>
+                <label><span className={label}>Phone (optional)</span><input type="tel" maxLength={60} autoComplete="tel" className={field} value={form.phone} onChange={(e) => set("phone", e.target.value)} /></label>
               </div>
-              <div>
-                <span className={label}>Phone (optional)</span>
-                <input
-                  maxLength={60}
-                  className={field}
-                  style={{ borderColor: "var(--cel-line)" }}
-                  value={form.phone}
-                  onChange={(e) => set("phone", e.target.value)}
-                />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label><span className={label}>Company (optional)</span><input maxLength={160} className={field} value={form.company} onChange={(e) => set("company", e.target.value)} /></label>
+                <label><span className={label}>{isProduct ? "Quantity" : "Units / sessions"}</span><input type="number" min={1} max={999} className={field} value={form.quantity} onChange={(e) => set("quantity", Number(e.target.value) || 1)} /></label>
               </div>
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <span className={label}>Company (optional)</span>
-                <input
-                  maxLength={160}
-                  className={field}
-                  style={{ borderColor: "var(--cel-line)" }}
-                  value={form.company}
-                  onChange={(e) => set("company", e.target.value)}
-                />
-              </div>
-              <div>
-                <span className={label}>{isProduct ? "Quantity" : "Units / sessions"}</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={999}
-                  className={field}
-                  style={{ borderColor: "var(--cel-line)" }}
-                  value={form.quantity}
-                  onChange={(e) => set("quantity", Number(e.target.value) || 1)}
-                />
-              </div>
-            </div>
-            <div>
-              <span className={label}>
-                Your budget ({target.currency}) — optional
-              </span>
-              <input
-                type="number"
-                min={0}
-                step="any"
-                max={100000000}
-                placeholder={target.price > 0 ? String(target.price * form.quantity) : "e.g. 500"}
-                className={field}
-                style={{ borderColor: "var(--cel-line)" }}
-                value={form.budget}
-                onChange={(e) => set("budget", e.target.value)}
-              />
-              <p className="mt-1 text-[10px] opacity-50">
-                {target.price > 0
-                  ? "Leave blank to use the estimated total below."
-                  : "Tell the seller what you're willing to spend."}
-              </p>
-            </div>
-            <div>
-              <span className={label}>{isProduct ? "Delivery details / notes" : "What do you need?"}</span>
-              <textarea
-                rows={4}
-                maxLength={1500}
-                className={field}
-                style={{ borderColor: "var(--cel-line)" }}
-                value={form.message}
-                onChange={(e) => set("message", e.target.value)}
-              />
-            </div>
-            {target.price > 0 ? (
-              <p className="font-mono text-xs tabular" style={{ color: "var(--cel-muted)" }}>
-                Estimated total {money(target.price * form.quantity, target.currency)}
-              </p>
-            ) : null}
-            <button
-              type="submit"
-              disabled={sending}
-              className="w-full border px-4 py-2.5 text-[11px] uppercase tracking-[0.2em] disabled:opacity-50"
-              style={{ borderColor: "var(--halo-a)" }}
-            >
-              {sending ? "Sending…" : isProduct ? "Send purchase request" : "Send service request"}
-            </button>
-          </form>
-        )}
-      </div>
-    </div>
+              <label className="block"><span className={label}>Your budget ({target.currency}) · optional</span><input type="number" min={0} step="any" max={100000000} placeholder={target.price > 0 ? String(target.price * form.quantity) : "e.g. 500"} className={field} value={form.budget} onChange={(e) => set("budget", e.target.value)} /></label>
+              <label className="block"><span className={label}>{isProduct ? "Delivery details / notes" : "What do you need?"}</span><textarea rows={3} maxLength={1500} className={field} value={form.message} onChange={(e) => set("message", e.target.value)} /></label>
+              {target.price > 0 ? <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-luxe-line pt-5"><span className="text-sm text-luxe-muted">Estimated total</span><span className="font-luxe-display text-3xl">{money(target.price * form.quantity, target.currency)}</span></div> : null}
+              <Button variant="luxury" type="submit" disabled={sending} className="h-12 w-full">{sending ? "Sending…" : isProduct ? "Send purchase request" : "Send service request"}<ArrowRight /></Button>
+              <p className="text-center text-xs leading-5 text-luxe-muted">The seller confirms availability and final details before payment.</p>
+            </form>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
