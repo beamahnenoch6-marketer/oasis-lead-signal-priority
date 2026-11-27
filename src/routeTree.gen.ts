@@ -51,6 +51,7 @@ import { Route as AdminAffiliateRouteImport } from './routes/admin.affiliate'
 import { Route as AdminAffiliateEngineRouteImport } from './routes/admin.affiliate-engine'
 import { Route as AdminAiRouteImport } from './routes/admin.ai'
 import { Route as AdminBusinessRouteImport } from './routes/admin.business'
+import { Route as AdminCallsRouteImport } from './routes/admin.calls'
 import { Route as AdminChannelsRouteImport } from './routes/admin.channels'
 import { Route as AdminCombosRouteImport } from './routes/admin.combos'
 import { Route as AdminCreditsRouteImport } from './routes/admin.credits'
@@ -311,6 +312,11 @@ const AdminAiRoute = AdminAiRouteImport.update({
 const AdminBusinessRoute = AdminBusinessRouteImport.update({
   id: '/business',
   path: '/business',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCallsRoute = AdminCallsRouteImport.update({
+  id: '/calls',
+  path: '/calls',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminChannelsRoute = AdminChannelsRouteImport.update({
@@ -616,6 +622,7 @@ export interface FileRoutesByFullPath {
   '/admin/affiliate-engine': typeof AdminAffiliateEngineRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/business': typeof AdminBusinessRoute
+  '/admin/calls': typeof AdminCallsRoute
   '/admin/channels': typeof AdminChannelsRoute
   '/admin/combos': typeof AdminCombosRoute
   '/admin/credits': typeof AdminCreditsRoute
@@ -707,6 +714,7 @@ export interface FileRoutesByTo {
   '/admin/affiliate-engine': typeof AdminAffiliateEngineRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/business': typeof AdminBusinessRoute
+  '/admin/calls': typeof AdminCallsRoute
   '/admin/channels': typeof AdminChannelsRoute
   '/admin/combos': typeof AdminCombosRoute
   '/admin/credits': typeof AdminCreditsRoute
@@ -802,6 +810,7 @@ export interface FileRoutesById {
   '/admin/affiliate-engine': typeof AdminAffiliateEngineRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/business': typeof AdminBusinessRoute
+  '/admin/calls': typeof AdminCallsRoute
   '/admin/channels': typeof AdminChannelsRoute
   '/admin/combos': typeof AdminCombosRoute
   '/admin/credits': typeof AdminCreditsRoute
@@ -897,6 +906,7 @@ export interface FileRouteTypes {
     | '/admin/affiliate-engine'
     | '/admin/ai'
     | '/admin/business'
+    | '/admin/calls'
     | '/admin/channels'
     | '/admin/combos'
     | '/admin/credits'
@@ -988,6 +998,7 @@ export interface FileRouteTypes {
     | '/admin/affiliate-engine'
     | '/admin/ai'
     | '/admin/business'
+    | '/admin/calls'
     | '/admin/channels'
     | '/admin/combos'
     | '/admin/credits'
@@ -1082,6 +1093,7 @@ export interface FileRouteTypes {
     | '/admin/affiliate-engine'
     | '/admin/ai'
     | '/admin/business'
+    | '/admin/calls'
     | '/admin/channels'
     | '/admin/combos'
     | '/admin/credits'
@@ -1477,6 +1489,13 @@ declare module '@tanstack/react-router' {
       path: '/business'
       fullPath: '/admin/business'
       preLoaderRoute: typeof AdminBusinessRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/calls': {
+      id: '/admin/calls'
+      path: '/calls'
+      fullPath: '/admin/calls'
+      preLoaderRoute: typeof AdminCallsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/channels': {
@@ -1875,6 +1894,7 @@ interface AdminRouteChildren {
   AdminAffiliateEngineRoute: typeof AdminAffiliateEngineRoute
   AdminAiRoute: typeof AdminAiRoute
   AdminBusinessRoute: typeof AdminBusinessRoute
+  AdminCallsRoute: typeof AdminCallsRoute
   AdminChannelsRoute: typeof AdminChannelsRoute
   AdminCombosRoute: typeof AdminCombosRoute
   AdminCreditsRoute: typeof AdminCreditsRoute
@@ -1907,6 +1927,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAffiliateEngineRoute: AdminAffiliateEngineRoute,
   AdminAiRoute: AdminAiRoute,
   AdminBusinessRoute: AdminBusinessRoute,
+  AdminCallsRoute: AdminCallsRoute,
   AdminChannelsRoute: AdminChannelsRoute,
   AdminCombosRoute: AdminCombosRoute,
   AdminCreditsRoute: AdminCreditsRoute,

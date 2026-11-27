@@ -4953,6 +4953,59 @@ export type Database = {
           },
         ]
       }
+      voice_calls: {
+        Row: {
+          contact_name: string
+          created_at: string
+          created_by: string
+          id: string
+          notes: string | null
+          partner_id: string | null
+          phone: string
+          purpose: string
+          status: string
+          summary: string | null
+          updated_at: string
+          vapi_call_id: string | null
+        }
+        Insert: {
+          contact_name: string
+          created_at?: string
+          created_by: string
+          id?: string
+          notes?: string | null
+          partner_id?: string | null
+          phone: string
+          purpose: string
+          status?: string
+          summary?: string | null
+          updated_at?: string
+          vapi_call_id?: string | null
+        }
+        Update: {
+          contact_name?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          partner_id?: string | null
+          phone?: string
+          purpose?: string
+          status?: string
+          summary?: string | null
+          updated_at?: string
+          vapi_call_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voice_calls_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       waitlist_signups: {
         Row: {
           company: string | null
