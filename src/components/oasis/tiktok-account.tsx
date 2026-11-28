@@ -69,7 +69,7 @@ export function TikTokAccount() {
     <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <h2 className="min-w-0 break-words text-sm font-semibold">TikTok {creator ? `· ${creator.nickname || creator.username}` : ''}</h2>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" disabled={busy || !account?.configured} onClick={() => void connect()}>{busy ? 'Please wait…' : account?.connected || account?.reconnectRequired ? 'Reconnect TikTok' : 'Connect TikTok'}</Button>
+        <Button size="sm" disabled={busy || (!!account && !account.configured)} onClick={() => void connect()}>{busy ? 'Please wait…' : account?.connected || account?.reconnectRequired ? 'Reconnect TikTok' : 'Connect TikTok'}</Button>
         {account?.connected && <Button size="sm" variant="outline" disabled={busy} onClick={() => { if (!window.confirm('Disconnect your TikTok account?')) return; setBusy(true); void disconnect().then(refresh).catch((e: Error) => toast.error(e.message)).finally(() => setBusy(false)); }}>Disconnect</Button>}
       </div>
     </div>

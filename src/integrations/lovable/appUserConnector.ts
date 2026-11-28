@@ -46,8 +46,10 @@ export async function callAsAppUser(p: CallAsAppUserParams) {
 }
 export async function appUserReconnectRequired(res: Response) {
   if (res.status !== 401) return false;
-  const body = await res.clone().json().catch(() => null) as { type?: unknown } | null;
-  return typeof body?.type === 'string' && body.type.startsWith('credential_');
+  const body = await res.clone().json().catch(() => null) as { type?: unknown; title?: unknown } | null;
+  if (typeof body?.type === 'string' && body.type.startsWith('credential_')) return true;
+  // The stored per-user key no longer exists on the gateway: the user must connect again.
+  return typeof body?.title === 'string' && /credential not found/i.test(body.title);
 }
 export async function disconnectAppUser(p: { gatewayBaseUrl: string; connectionAPIKey: string; connectorId: string }) {
   await checked(await fetch(`${p.gatewayBaseUrl}/api/v1/app-users/connection`, {
