@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { startTikTokConnect, completeTikTokConnect, getTikTokAccount, disconnectTikTok, publishTikTokVideo, checkTikTokVideo } from '@/lib/tiktok.functions';
+import { startTikTokConnect, completeTikTokConnect, getTikTokAccount, disconnectTikTok, publishTikTokVideo, publishTikTokPhotos, checkTikTokVideo } from '@/lib/tiktok.functions';
 
 export function TikTokAccount() {
   const start = useServerFn(startTikTokConnect);
@@ -13,6 +13,10 @@ export function TikTokAccount() {
   const disconnect = useServerFn(disconnectTikTok);
   const publish = useServerFn(publishTikTokVideo);
   const check = useServerFn(checkTikTokVideo);
+  const publishPhotos = useServerFn(publishTikTokPhotos);
+  const [kind, setKind] = useState<'video' | 'photo'>('video');
+  const [imageText, setImageText] = useState('');
+  const imageUrls = imageText.split(/\s+/).map((u) => u.trim()).filter((u) => u.startsWith('https://'));
   const [account, setAccount] = useState<Awaited<ReturnType<typeof getTikTokAccount>> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -57,9 +61,11 @@ export function TikTokAccount() {
   const send = async () => {
     setBusy(true);
     try {
-      const result = await publish({ data: { videoUrl, caption, privacy, consent: true, allowComment: comment, allowDuet: duet, allowStitch: stitch, branded, ownBrand } });
+      const result = kind === 'photo'
+        ? await publishPhotos({ data: { imageUrls, title: caption.slice(0, 90), caption, privacy, consent: true, allowComment: comment, branded, ownBrand } })
+        : await publish({ data: { videoUrl, caption, privacy, consent: true, allowComment: comment, allowDuet: duet, allowStitch: stitch, branded, ownBrand } });
       if (result.reconnectRequired) toast.error('Your TikTok access needs to be renewed.');
-      else if (result.ok) { toast.success('Video sent to TikTok for processing'); setConsent(false); }
+      else if (result.ok) { toast.success(kind === 'photo' ? 'Photos sent to TikTok for processing' : 'Video sent to TikTok for processing'); setConsent(false); }
       await refresh();
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not publish video.'); }
     finally { setBusy(false); }
@@ -80,8 +86,17 @@ export function TikTokAccount() {
     {account?.reconnectRequired && <p className="mt-2 text-xs text-destructive">Your TikTok access needs to be renewed.</p>}
     {creator && <div className="mt-3 grid gap-3">
       {creator.username && <p className="text-xs text-muted-foreground">@{creator.username}</p>}
+      <div className="flex gap-2 text-xs" role="group" aria-label="Post type">
+        <Button size="sm" variant={kind === 'video' ? 'default' : 'outline'} onClick={() => { setKind('video'); setConsent(false); }}>Video</Button>
+        <Button size="sm" variant={kind === 'photo' ? 'default' : 'outline'} onClick={() => { setKind('photo'); setConsent(false); }}>Photos</Button>
+      </div>
+      {kind === 'video' ? <>
       <label className="grid gap-1 text-xs">Video URL<Input type="url" value={videoUrl} onChange={(e) => { setVideoUrl(e.target.value); setConsent(false); }} placeholder="https://…/video.mp4" /></label>
       {videoUrl.startsWith('https://') && <video controls src={videoUrl} className="max-h-64 w-full bg-background" />}
+      </> : <>
+      <label className="grid gap-1 text-xs">Image links (one per line, up to 35, JPG or WEBP)<Textarea value={imageText} onChange={(e) => { setImageText(e.target.value); setConsent(false); }} placeholder="https://…/photo1.jpg" /></label>
+      {imageUrls.length > 0 && <div className="grid grid-cols-4 gap-2">{imageUrls.slice(0, 8).map((u) => <img key={u} src={u} alt="" className="aspect-square w-full object-cover" />)}</div>}
+      </>}
       <label className="grid gap-1 text-xs">Caption<Textarea value={caption} maxLength={2200} onChange={(e) => { setCaption(e.target.value); setConsent(false); }} /></label>
       <label className="grid gap-1 text-xs">Audience<select className="h-9 border border-border bg-background px-2" value={privacy} onChange={(e) => { setPrivacy(e.target.value); setConsent(false); }}><option value="">Choose audience</option>{creator.privacyOptions.map((p) => <option key={p} value={p}>{({ SELF_ONLY: 'Only me', PUBLIC_TO_EVERYONE: 'Everyone', MUTUAL_FOLLOW_FRIENDS: 'Friends', FOLLOWER_OF_CREATOR: 'Followers' } as Record<string, string>)[p] ?? p}</option>)}</select></label>
       <div className="flex flex-wrap gap-3 text-xs">
@@ -91,8 +106,8 @@ export function TikTokAccount() {
       </div>
       <div className="flex flex-wrap gap-3 text-xs"><label><input type="checkbox" checked={ownBrand} onChange={(e) => setOwnBrand(e.target.checked)} /> Promoting my own brand</label><label><input type="checkbox" checked={branded} onChange={(e) => setBranded(e.target.checked)} /> Paid partnership / branded content</label></div>
       {creator.maxDuration > 0 && <p className="text-xs text-muted-foreground">Maximum video length: {creator.maxDuration} seconds</p>}
-      <label className="text-xs"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> I consent to send this video to TikTok and agree to TikTok’s <a className="underline" href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noreferrer">Music Usage Confirmation</a>{branded && <> and <a className="underline" href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noreferrer">Branded Content Policy</a></>}.</label>
-      <Button className="justify-self-start" disabled={busy || !consent || !videoUrl || !privacy || (branded && privacy === 'SELF_ONLY')} onClick={() => void send()}>Publish video to TikTok</Button>
+      <label className="text-xs"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> I consent to send this {kind === 'photo' ? 'post' : 'video'} to TikTok and agree to TikTok’s <a className="underline" href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noreferrer">Music Usage Confirmation</a>{branded && <> and <a className="underline" href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noreferrer">Branded Content Policy</a></>}.</label>
+      <Button className="justify-self-start" disabled={busy || !consent || (kind === 'video' ? !videoUrl : imageUrls.length === 0) || !privacy || (branded && privacy === 'SELF_ONLY')} onClick={() => void send()}>{kind === 'photo' ? 'Publish photos to TikTok' : 'Publish video to TikTok'}</Button>
     </div>}
     {!!account?.jobs?.length && <div className="mt-4 border-t border-border pt-2"><h3 className="text-xs font-medium">Recent TikTok videos</h3>{account.jobs.map((job) => <div key={job.id} className="flex flex-wrap items-center gap-2 border-b border-border py-2 text-xs"><span>{new Date(job.created_at).toLocaleString()}</span><span>{job.status.replaceAll('_', ' ')}</span>{job.detail && <span className="text-destructive">{job.detail}</span>}<Button className="ml-auto" size="sm" variant="outline" disabled={busy} onClick={() => { setBusy(true); void check({ data: { id: job.id } }).then(refresh).catch((e: Error) => toast.error(e.message)).finally(() => setBusy(false)); }}>Check status</Button></div>)}</div>}
   </section>;

@@ -110,3 +110,32 @@ export const checkTikTokVideo = createServerFn({ method: 'POST' }).middleware([r
     if (updateError) throw updateError;
     return { status };
   });
+export const publishTikTokPhotos = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ imageUrls: z.array(z.string().url().max(2048)).min(1).max(35), title: z.string().max(90), caption: z.string().max(4000), privacy: z.string().min(1), consent: z.literal(true), allowComment: z.boolean(), branded: z.boolean(), ownBrand: z.boolean() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { assertUserModule } = await import('./business-modules.server');
+    await assertUserModule(context.supabase, context.userId, 'social');
+    const { requireScope } = await import('./account-scope.server');
+    const scope = await requireScope(context.supabase, context.userId);
+    if (!scope.partnerId) throw new Error('No business account linked.');
+    const { getConnectionKeyForUser } = await import('./app-user-connections.server');
+    const key = await getConnectionKeyForUser(context.userId, 'tiktok');
+    if (!key) throw new Error('Connect your TikTok account first.');
+    const { creatorInfo, tiktokCall } = await import('./tiktok.server');
+    const creator = await creatorInfo(key);
+    if (!creator) return { ok: false, reconnectRequired: true };
+    for (const u of data.imageUrls) validateTikTokPost(u, data.privacy, data.consent, creator.privacyOptions);
+    if (data.branded && data.privacy === 'SELF_ONLY') throw new Error('Branded content cannot be private on TikTok.');
+    const body = await tiktokCall(key, '/post/publish/content/init/', {
+      media_type: 'PHOTO', post_mode: 'DIRECT_POST',
+      post_info: { title: data.title, description: data.caption, privacy_level: data.privacy, disable_comment: creator.commentDisabled || !data.allowComment, auto_add_music: true, brand_content_toggle: data.branded, brand_organic_toggle: data.ownBrand },
+      source_info: { source: 'PULL_FROM_URL', photo_cover_index: 0, photo_images: data.imageUrls },
+    });
+    if (!body) return { ok: false, reconnectRequired: true };
+    const publishId = body['publish_id'];
+    if (typeof publishId !== 'string') throw new Error('TikTok did not accept the photos.');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { error } = await supabaseAdmin.from('tiktok_publish_jobs').insert({ user_id: context.userId, partner_id: scope.partnerId, publish_id: publishId, status: 'PROCESSING' });
+    if (error) throw error;
+    return { ok: true };
+  });
