@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { StoreRetailCard } from "@/components/market/store-retail-card";
+import { StoreSpotlight } from "@/components/market/store-spotlight";
 import type { MarketDeal, listStorefronts } from "@/lib/market.functions";
 import type { SupermarketProduct } from "@/lib/supermarket.functions";
 import logoAsset from "@/assets/knl-mall-full.png.asset.json";
@@ -249,6 +250,8 @@ export function MarketPage({
       </section>
 
       {/* Shop by category */}
+      <StoreSpotlight deals={deals} />
+
       <section className="mx-auto w-full max-w-[1440px] px-4 pt-8 sm:px-6">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-extrabold text-[var(--retail-ink)]">Shop by Category</h2>
