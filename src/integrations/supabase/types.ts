@@ -2429,6 +2429,63 @@ export type Database = {
         }
         Relationships: []
       }
+      meta_ads_drafts: {
+        Row: {
+          brief: Json
+          created_at: string
+          created_by: string
+          id: string
+          last_error: string | null
+          remote_ids: Json
+          state: string
+          updated_at: string
+        }
+        Insert: {
+          brief?: Json
+          created_at?: string
+          created_by: string
+          id?: string
+          last_error?: string | null
+          remote_ids?: Json
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          brief?: Json
+          created_at?: string
+          created_by?: string
+          id?: string
+          last_error?: string | null
+          remote_ids?: Json
+          state?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      meta_ads_report_cache: {
+        Row: {
+          cache_key: string
+          created_at: string
+          expires_at: string
+          response: Json
+          updated_at: string
+        }
+        Insert: {
+          cache_key: string
+          created_at?: string
+          expires_at: string
+          response: Json
+          updated_at?: string
+        }
+        Update: {
+          cache_key?: string
+          created_at?: string
+          expires_at?: string
+          response?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       meta_platform_settings: {
         Row: {
           app_id: string
