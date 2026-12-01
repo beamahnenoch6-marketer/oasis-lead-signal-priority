@@ -41,3 +41,4 @@
 - Admin Team approved history derives from signed-off task records, independently of current team membership; this preserves historical work after staff changes.
 - KnL Manager: daily growth-task assignment and reporting run entirely in SQL (`manager_daily_run()` via pg_cron, results in `manager_reports`) — no external callback or secret needed; the job skips clients that already have the same task open or recently done.
 - Shopping presentation shares global luxe tokens and the luxury Button variant across seller cards, listing cards, cart and request dialogs; keep checkout logic separate from appearance.
+- Paid Meta ads use the linked connector only, separate from organic social tokens; admin-scoped drafts retain each remote ID, claim creation once, create paused and require separate activation so partial writes cannot be blindly replayed. Cache scoped Insights for 15 minutes.

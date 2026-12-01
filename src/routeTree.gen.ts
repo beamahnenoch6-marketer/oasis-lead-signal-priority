@@ -47,6 +47,7 @@ import { Route as AuthenticatedTeamRouteImport } from './routes/_authenticated/t
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminActivationsRouteImport } from './routes/admin.activations'
+import { Route as AdminAdsRouteImport } from './routes/admin.ads'
 import { Route as AdminAffiliateRouteImport } from './routes/admin.affiliate'
 import { Route as AdminAffiliateEngineRouteImport } from './routes/admin.affiliate-engine'
 import { Route as AdminAiRouteImport } from './routes/admin.ai'
@@ -292,6 +293,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminActivationsRoute = AdminActivationsRouteImport.update({
   id: '/activations',
   path: '/activations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdsRoute = AdminAdsRouteImport.update({
+  id: '/ads',
+  path: '/ads',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAffiliateRoute = AdminAffiliateRouteImport.update({
@@ -618,6 +624,7 @@ export interface FileRoutesByFullPath {
   '/team': typeof AuthenticatedTeamRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/admin/activations': typeof AdminActivationsRoute
+  '/admin/ads': typeof AdminAdsRoute
   '/admin/affiliate': typeof AdminAffiliateRoute
   '/admin/affiliate-engine': typeof AdminAffiliateEngineRoute
   '/admin/ai': typeof AdminAiRoute
@@ -710,6 +717,7 @@ export interface FileRoutesByTo {
   '/team': typeof AuthenticatedTeamRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/admin/activations': typeof AdminActivationsRoute
+  '/admin/ads': typeof AdminAdsRoute
   '/admin/affiliate': typeof AdminAffiliateRoute
   '/admin/affiliate-engine': typeof AdminAffiliateEngineRoute
   '/admin/ai': typeof AdminAiRoute
@@ -806,6 +814,7 @@ export interface FileRoutesById {
   '/_authenticated/team': typeof AuthenticatedTeamRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/admin/activations': typeof AdminActivationsRoute
+  '/admin/ads': typeof AdminAdsRoute
   '/admin/affiliate': typeof AdminAffiliateRoute
   '/admin/affiliate-engine': typeof AdminAffiliateEngineRoute
   '/admin/ai': typeof AdminAiRoute
@@ -902,6 +911,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/welcome'
     | '/admin/activations'
+    | '/admin/ads'
     | '/admin/affiliate'
     | '/admin/affiliate-engine'
     | '/admin/ai'
@@ -994,6 +1004,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/welcome'
     | '/admin/activations'
+    | '/admin/ads'
     | '/admin/affiliate'
     | '/admin/affiliate-engine'
     | '/admin/ai'
@@ -1089,6 +1100,7 @@ export interface FileRouteTypes {
     | '/_authenticated/team'
     | '/_authenticated/welcome'
     | '/admin/activations'
+    | '/admin/ads'
     | '/admin/affiliate'
     | '/admin/affiliate-engine'
     | '/admin/ai'
@@ -1461,6 +1473,13 @@ declare module '@tanstack/react-router' {
       path: '/activations'
       fullPath: '/admin/activations'
       preLoaderRoute: typeof AdminActivationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/ads': {
+      id: '/admin/ads'
+      path: '/ads'
+      fullPath: '/admin/ads'
+      preLoaderRoute: typeof AdminAdsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/affiliate': {
@@ -1890,6 +1909,7 @@ const AuthenticatedRouteRouteWithChildren =
 
 interface AdminRouteChildren {
   AdminActivationsRoute: typeof AdminActivationsRoute
+  AdminAdsRoute: typeof AdminAdsRoute
   AdminAffiliateRoute: typeof AdminAffiliateRoute
   AdminAffiliateEngineRoute: typeof AdminAffiliateEngineRoute
   AdminAiRoute: typeof AdminAiRoute
@@ -1923,6 +1943,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminActivationsRoute: AdminActivationsRoute,
+  AdminAdsRoute: AdminAdsRoute,
   AdminAffiliateRoute: AdminAffiliateRoute,
   AdminAffiliateEngineRoute: AdminAffiliateEngineRoute,
   AdminAiRoute: AdminAiRoute,

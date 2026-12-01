@@ -110,6 +110,7 @@ const navSections: NavSection[] = [
     icon: Megaphone,
     items: [
       { title: "Marketing", url: "/admin/marketing" },
+      { title: "Meta Ads", url: "/admin/ads" },
       { title: "Videos & reels", url: "/admin/videos" },
       { title: "Email marketing", url: "/admin/email" },
       { title: "Home & Style", url: "/admin/home-style-automation" },
