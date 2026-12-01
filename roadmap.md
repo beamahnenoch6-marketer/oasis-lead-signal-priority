@@ -1,5 +1,10 @@
 # SEO roadmap
 
+# Admin Meta Ads dashboard
+- [ ] Build saved campaign drafts, product selection, review and paused campaign creation
+- [ ] Add campaign controls, account-currency performance and Meta billing access
+- [ ] Verify tests and app errors; signed-in verification unavailable with external Supabase
+
 # Luxury shopping presentation
 - [x] Refine store and listing cards with editorial typography and polished image framing
 - [x] Restyle purchase requests and the cart with a coordinated luxury finish
