@@ -70,7 +70,7 @@ export async function readReports(account: AdAccount, days: number) {
     // Retain partial results and cache the failure; never loop on provider quotas.
     result = { insights, daily: [], complete: false, error: error instanceof Error ? error.message : 'Reports are temporarily unavailable.' };
   }
-  await sb.from('meta_ads_report_cache').upsert({ cache_key: cacheKey, response: result, expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString() });
+  await sb.from('meta_ads_report_cache').upsert({ cache_key: cacheKey, response: JSON.parse(JSON.stringify(result)), expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString() });
   return { ...result, at };
 }
 

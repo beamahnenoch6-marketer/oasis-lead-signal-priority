@@ -1,9 +1,12 @@
 # SEO roadmap
 
 # Admin Meta Ads dashboard
-- [ ] Build saved campaign drafts, product selection, review and paused campaign creation
-- [ ] Add campaign controls, account-currency performance and Meta billing access
-- [ ] Verify tests and app errors; signed-in verification unavailable with external Supabase
+- [x] Build saved campaign drafts, product selection, review and paused campaign creation
+- [x] Add campaign controls, account-currency performance and Meta billing access
+- [ ] Add client ad requests with own-listing selection, GHS budgets and status tracking
+- [ ] Hand reviewed requests into the admin composer without creating or activating ads
+- [ ] Show clients only their own campaign performance; hold vendor charging for the payment decision
+- [ ] Verify request permissions, tests, app errors and signed-out safe states
 
 # Luxury shopping presentation
 - [x] Refine store and listing cards with editorial typography and polished image framing
