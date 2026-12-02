@@ -2479,6 +2479,101 @@ export type Database = {
         }
         Relationships: []
       }
+      meta_ad_requests: {
+        Row: {
+          age_max: number
+          age_min: number
+          budget_ghs: number
+          country: string
+          created_at: string
+          created_by: string
+          description: string
+          destination: string
+          draft_id: string | null
+          duration_days: number
+          headline: string
+          id: string
+          image_url: string
+          listing_id: string | null
+          message: string
+          notes: string
+          partner_id: string
+          product_title: string
+          status: string
+          store_name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          age_max?: number
+          age_min?: number
+          budget_ghs: number
+          country?: string
+          created_at?: string
+          created_by: string
+          description?: string
+          destination: string
+          draft_id?: string | null
+          duration_days: number
+          headline: string
+          id?: string
+          image_url: string
+          listing_id?: string | null
+          message: string
+          notes?: string
+          partner_id: string
+          product_title: string
+          status?: string
+          store_name: string
+          updated_at?: string
+        }
+        Update: {
+          age_max?: number
+          age_min?: number
+          budget_ghs?: number
+          country?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          destination?: string
+          draft_id?: string | null
+          duration_days?: number
+          headline?: string
+          id?: string
+          image_url?: string
+          listing_id?: string | null
+          message?: string
+          notes?: string
+          partner_id?: string
+          product_title?: string
+          status?: string
+          store_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meta_ad_requests_draft_id_fkey"
+            columns: ["draft_id"]
+            isOneToOne: false
+            referencedRelation: "meta_ads_drafts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_ad_requests_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "store_services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meta_ad_requests_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meta_ads_drafts: {
         Row: {
           brief: NonNullable<Json>
