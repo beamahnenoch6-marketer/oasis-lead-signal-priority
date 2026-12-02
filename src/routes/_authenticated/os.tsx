@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { getMyModules } from "@/lib/business-modules.functions";
 import { OsShell, useOsHome } from "@/components/business/os-shell";
 import { ContentView } from "@/components/business/os-content";
+import { MetaAdRequests } from "@/components/business/meta-ad-requests";
 import { OwnPostComposer } from "@/components/oasis/own-post-composer";
 import { businessImagery } from "@/lib/business-imagery";
 import { DashboardGuide } from "@/components/business/dashboard-guide";
@@ -444,6 +445,7 @@ function ChannelsView({ home, marketing }: { home: Home; marketing: boolean }) {
       </Card>
       {home.modules.enabled.includes("social") && <ChannelList home={home} />}
       {!marketing && home.modules.enabled.includes("social") && <div className="lg:col-span-2"><ConnectChannels /></div>}
+      {marketing && <div className="lg:col-span-2"><MetaAdRequests /></div>}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { requireAdminScope } from '@/lib/account-scope.server';
 import { adBriefSchema, campaignBody, adsetBody, metaAdsAccount, moneyMinor, type AdDraft, type AdIds, type AdsOverview, type AdBrief } from './meta-ads';
+import type { AdminAdRequest } from './meta-ad-requests';
 
 export const getAdsOverview = createServerFn({ method: 'GET' })
   .middleware([requireSupabaseAuth])
@@ -11,16 +12,20 @@ export const getAdsOverview = createServerFn({ method: 'GET' })
     await requireAdminScope(context.supabase, context.userId);
     const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
     const api = await import('./meta-ads.server');
-    const [drafts, products, stores] = await Promise.all([
+    const [drafts, products, stores, requests, partners] = await Promise.all([
       context.supabase.from('meta_ads_drafts').select('*').order('updated_at', { ascending: false }).limit(100),
       sb.from('store_services').select('id,store_id,title,description,image_url,price,currency').eq('active', true).order('title').limit(500),
       sb.from('storefronts').select('id,handle,display_name').eq('published', true).order('display_name').limit(500),
+      context.supabase.from('meta_ad_requests').select('*').order('created_at', { ascending: false }).limit(200),
+      context.supabase.from('partners').select('id,name').order('name').limit(500),
     ]);
     const errors: string[] = [];
     if (drafts.error) throw new Error(drafts.error.message);
+    if (requests.error) throw new Error(requests.error.message);
     if (products.error) errors.push('Product library is unavailable.');
     if (stores.error) errors.push('Store library is unavailable.');
     const storeMap = new Map((stores.data ?? []).map(s => [s.id, s]));
+    const partnerMap = new Map((partners.data ?? []).map(partner => [partner.id, partner.name]));
     let account: AdsOverview['account'] = null;
     let campaigns: AdsOverview['campaigns'] = [];
     let insights: AdsOverview['insights'] = [];
@@ -40,6 +45,7 @@ export const getAdsOverview = createServerFn({ method: 'GET' })
     return {
       account, campaigns, insights, daily, errors, complete, reportAt,
       drafts: (drafts.data ?? []) as unknown as AdDraft[],
+      requests: (requests.data ?? []).map(request => ({ ...request, budget_ghs: Number(request.budget_ghs), partner_name: partnerMap.get(request.partner_id) ?? 'Client account' })) as unknown as AdminAdRequest[],
       products: (products.data ?? []).flatMap(p => {
         const store = storeMap.get(p.store_id);
         return store ? [{ id: p.id, title: p.title, description: p.description, image_url: p.image_url, price: Number(p.price), currency: p.currency ?? 'GHS', store: store.display_name,
@@ -50,16 +56,25 @@ export const getAdsOverview = createServerFn({ method: 'GET' })
 
 export const saveAdDraft = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid().nullable(), brief: adBriefSchema }).parse(input))
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid().nullable(), brief: adBriefSchema, requestId: z.string().uuid().nullable().default(null) }).parse(input))
   .handler(async ({ data, context }) => {
     await requireAdminScope(context.supabase, context.userId);
     const { trustedImageUrl } = await import('./meta-ads.server');
     trustedImageUrl(data.brief.imageUrl);
+    if (data.requestId) {
+      const linked = await context.supabase.from('meta_ad_requests').select('id,draft_id,status').eq('id', data.requestId).single();
+      if (!linked.data || ['declined', 'cancelled'].includes(linked.data.status)) throw new Error('Reopen or review this request before preparing a campaign.');
+      if (linked.data.draft_id && linked.data.draft_id !== data.id) throw new Error('This request already has a linked campaign draft. Open that draft instead.');
+    }
     const brief = JSON.parse(JSON.stringify(data.brief));
     const result = data.id
       ? await context.supabase.from('meta_ads_drafts').update({ brief }).eq('id', data.id).eq('state', 'draft').select('id').single()
       : await context.supabase.from('meta_ads_drafts').insert({ created_by: context.userId, brief }).select('id').single();
     if (result.error) throw new Error('The draft could not be saved; prepared campaigns cannot be edited.');
+    if (data.requestId) {
+      const linked = await context.supabase.from('meta_ad_requests').update({ draft_id: result.data.id, status: 'in_preparation' }).eq('id', data.requestId);
+      if (linked.error) throw new Error('The draft was saved, but the request could not be linked. Refresh before continuing.');
+    }
     return result.data;
   });
 
@@ -103,6 +118,8 @@ export const prepareAdCampaign = createServerFn({ method: 'POST' })
       if (ad.status !== 'PAUSED' || ad.creative.id !== ids.creative || adset.status !== 'PAUSED' || new Date(adset.end_time).getTime() !== new Date(brief.endTime).getTime() || adset.optimization_goal !== 'LINK_CLICKS' || adset.targeting.geo_locations?.countries?.[0] !== brief.country || adset.targeting.publisher_platforms?.join(',') !== 'facebook') throw new Error('Meta settings need review before activation.');
       const saved = await context.supabase.from('meta_ads_drafts').update({ state: 'ready' }).eq('id', data.id);
       if (saved.error) throw new Error('The prepared campaign could not be marked ready. Review it in Meta.');
+      const linked = await context.supabase.from('meta_ad_requests').update({ status: 'ready' }).eq('draft_id', data.id);
+      if (linked.error) console.error('Prepared campaign request status could not be updated:', linked.error.message);
       return { ok: true, error: null };
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Preparation stopped. Review Meta before retrying.';
@@ -136,6 +153,8 @@ export const changeAdCampaign = createServerFn({ method: 'POST' })
       await api.metaGraph(ids.campaign, { status: 'PAUSED' }, 'POST');
       const verified = await api.metaGraph<{ status: string }>(ids.campaign, { fields: 'status' });
       if (verified.status !== 'PAUSED') throw new Error('Pause could not be verified. Refresh before retrying.');
+      const linked = await context.supabase.from('meta_ad_requests').update({ status: 'ready' }).eq('draft_id', data.draftId);
+      if (linked.error) console.error('Paused campaign request status could not be updated:', linked.error.message);
     } else {
       if (account.account_status !== 1 || !account.funding_source_details?.id) throw new Error('Meta billing is not ready.');
       const adset = await api.metaGraph<{ campaign_id: string; end_time: string }>(ids.adset, { fields: 'campaign_id,status,end_time' });
@@ -147,6 +166,8 @@ export const changeAdCampaign = createServerFn({ method: 'POST' })
         const check = await api.metaGraph<{ status: string }>(id, { fields: 'status' });
         if (check.status !== 'ACTIVE') throw new Error('Activation is partial. Refresh and review the campaign in Meta.');
       }
+      const linked = await context.supabase.from('meta_ad_requests').update({ status: 'active' }).eq('draft_id', data.draftId);
+      if (linked.error) console.error('Activated campaign request status could not be updated:', linked.error.message);
     }
     return { ok: true };
   });

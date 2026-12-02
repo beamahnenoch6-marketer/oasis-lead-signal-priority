@@ -3,10 +3,12 @@
 # Admin Meta Ads dashboard
 - [x] Build saved campaign drafts, product selection, review and paused campaign creation
 - [x] Add campaign controls, account-currency performance and Meta billing access
-- [ ] Add client ad requests with own-listing selection, GHS budgets and status tracking
-- [ ] Hand reviewed requests into the admin composer without creating or activating ads
-- [ ] Show clients only their own campaign performance; hold vendor charging for the payment decision
-- [ ] Verify request permissions, tests, app errors and signed-out safe states
+- [x] Add client ad requests with own-listing selection, GHS budgets and status tracking
+- [x] Hand reviewed requests into the admin composer without creating or activating ads
+- [x] Show clients only their own campaign performance; hold vendor charging for the payment decision
+- [x] Verify 47 regression tests, green preview build and signed-out protection
+- [ ] Verify signed-in request submission and admin handoff (external Supabase session unavailable)
+- [ ] Add vendor MoMo/wallet charging only after the payment approach is chosen
 
 # Luxury shopping presentation
 - [x] Refine store and listing cards with editorial typography and polished image framing

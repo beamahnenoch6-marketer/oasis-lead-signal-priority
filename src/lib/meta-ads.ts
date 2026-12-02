@@ -38,7 +38,7 @@ export interface AdProduct { id: string; title: string; description: string | nu
 export interface AdCampaign { id: string; name: string; objective: string; status: string; effective_status: string; daily_budget?: string }
 export interface AdInsight { campaign_id?: string; date_start?: string; spend?: string; impressions?: string; reach?: string; inline_link_clicks?: string; ctr?: string; cpc?: string }
 export interface AdAccount { name: string; currency: string; timezone_name: string; account_status: number; balance?: string; amount_spent?: string; spend_cap?: string; funding_source_details?: { id?: string; display_string?: string } }
-export interface AdsOverview { account: AdAccount | null; campaigns: AdCampaign[]; insights: AdInsight[]; daily: AdInsight[]; drafts: AdDraft[]; products: AdProduct[]; errors: string[]; complete: boolean; reportAt: string | null }
+export interface AdsOverview { account: AdAccount | null; campaigns: AdCampaign[]; insights: AdInsight[]; daily: AdInsight[]; drafts: AdDraft[]; products: AdProduct[]; requests: import('./meta-ad-requests').AdminAdRequest[]; errors: string[]; complete: boolean; reportAt: string | null }
 
 export function moneyMinor(amount: number, currency: string) {
   const decimals = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
