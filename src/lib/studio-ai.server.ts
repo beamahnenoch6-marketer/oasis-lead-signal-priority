@@ -222,6 +222,7 @@ export async function createStudioFrame(input: {
   speaker?: string | undefined;
   dialogue?: string | undefined;
   previousFrame?: string | undefined;
+  characterImage?: string | undefined;
 }, ai: StudioAI): Promise<string> {
   const prompt = [
     "Create one cinematic 16:9 storyboard keyframe, with no text, captions, logos or borders.",
@@ -238,19 +239,23 @@ export async function createStudioFrame(input: {
     input.previousFrame
       ? "Use the supplied previous frame as the identity and continuity reference. Preserve the same character face, hair, body, skin tone, wardrobe, props, palette and lighting; change only the camera view and story action described above."
       : "Establish the lead character exactly from the locked character bible so all later frames can preserve this identity.",
-  ].join("\n");
+    !input.previousFrame && input.characterImage
+      ? "The supplied photo is the user's own lead character. Keep that exact person's face, skin tone, hair and body; place them into this shot."
+      : "",
+  ].filter(Boolean).join("\n");
+  const reference = input.previousFrame ?? input.characterImage;
 
-  if (ai.kind === "own") return ownImage(ai, prompt, input.previousFrame);
+  if (ai.kind === "own") return ownImage(ai, prompt, reference);
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) throw new Error("The AI service is not configured.");
   let response: Response;
-  if (input.previousFrame) {
-    const reference = await fetchReference(input.previousFrame);
-    if (!reference) throw new Error("The previous approved frame could not be read.");
+  if (reference) {
+    const file = await fetchReference(reference);
+    if (!file) throw new Error("The reference picture could not be read.");
     const form = new FormData();
     form.append("model", IMAGE_MODEL);
     form.append("prompt", prompt);
-    form.append("image", reference);
+    form.append("image", file);
     form.append("output_format", "png");
     response = await fetch(`${GATEWAY}/images/edits`, {
       method: "POST",

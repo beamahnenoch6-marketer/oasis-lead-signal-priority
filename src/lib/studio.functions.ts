@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { productionById, productionContext } from "@/lib/studio-productions";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { FilmOutline, GeneratedStudioStory } from "@/lib/studio-ai.server";
@@ -49,12 +50,15 @@ export const generateStudioPlan = createServerFn({ method: "POST" })
     idea: z.string().min(10).max(2000),
     scenes: z.number().int().min(1).max(12).optional(),
     context: z.string().max(6000).optional(),
+    production: z.string().max(40).optional(),
+    lyrics: z.string().max(3000).optional(),
+    ownCharacter: z.boolean().optional(),
   }).parse(input))
   .handler(async ({ data, context }): Promise<{ ok: true; plan: GeneratedStudioStory } | { ok: false; error: string }> => {
     try {
       const ai = await aiFor(context);
       const { planStudioStory } = await import("@/lib/studio-ai.server");
-      const plan = await billed(ai, "text", () => planStudioStory(data.idea, ai, { scenes: data.scenes, context: data.context }));
+      const plan = await billed(ai, "text", () => planStudioStory(data.idea, ai, { scenes: data.scenes, context: [productionContext(data.production, { lyrics: data.lyrics, ownCharacter: data.ownCharacter }), data.context].filter(Boolean).join("\n\n") }));
       await log(context, ai, "plan", "ok");
       return { ok: true, plan };
     } catch (error) {
@@ -94,6 +98,7 @@ export const generateStudioFrame = createServerFn({ method: "POST" })
     speaker: z.string().max(120).optional(),
     dialogue: z.string().max(300).optional(),
     previousFrame: z.string().max(2000).optional(),
+    characterImage: z.string().max(2000).optional(),
   }).parse(input))
   .handler(async ({ data, context }) => {
     const ai = await aiFor(context, "image");
@@ -130,18 +135,20 @@ export const startStudioShot = createServerFn({ method: "POST" })
         continuity: z.string().max(1500).default(""),
         action: z.string().max(1000).default(""),
         camera: z.string().max(500).default(""),
+        production: z.string().max(40).default("film"),
       })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
     let ai;
     try { ai = await aiFor(context, "video"); } catch (e) { return { ok: false, job_id: null, error: fail(e, "No access.") }; }
+    const sings = productionById(data.production).voice === "sings";
     const sound = [
       data.dialogue
-        ? `On-camera dialogue: ${data.speaker || "the visible speaking character"} speaks exactly this line: "${data.dialogue}". Only this named person speaks. Delivery is ${data.delivery || "natural and conversational"}. Their facial expression, breathing, jaw and mouth movements must feel human and match every spoken word with convincing lip synchronization. The voice comes from this visible person in the scene. Other characters listen and keep their mouths still. No narrator, no voice-over, no off-screen speaker, and no subtitles or captions.`
+        ? `On-camera dialogue: ${data.speaker || "the visible speaking character"} ${sings ? "sings and lip-syncs exactly this lyric on the beat of the song" : "speaks exactly this line"}: "${data.dialogue}". Only this named person ${sings ? "sings" : "speaks"}. Delivery is ${sings ? "a heartfelt musical performance" : data.delivery || "natural and conversational"}. Their facial expression, breathing, jaw and mouth movements must feel human and match every spoken word with convincing lip synchronization. The voice comes from this visible person in the scene. Other characters listen and keep their mouths still. No narrator, no voice-over, no off-screen speaker, and no subtitles or captions.`
         : "No spoken dialogue and no narrator.",
       data.music
-        ? `Background music: ${data.music}, mixed softly beneath${data.dialogue ? " the character's speech" : " natural ambient sound"}.`
+        ? sings ? `The song: ${data.music}, mixed prominently with the performer's vocal.` : `Background music: ${data.music}, mixed softly beneath${data.dialogue ? " the character's speech" : " natural ambient sound"}.`
         : "Ambient sound only, no music.",
     ].join(" ");
     const prompt = [

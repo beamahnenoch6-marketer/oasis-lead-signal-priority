@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { studioProductions } from "@/lib/studio-productions";
 import { checkStudioShot, generateFilmOutline, generateStudioFrame, generateStudioPlan, startStudioShot } from "@/lib/studio.functions";
 import { useQuery } from "@tanstack/react-query";
 import { deleteStudioProject, getStudioAccess, listStudioProjects, requestStudioAccess, saveStudioProject } from "@/lib/studio-access.functions";
@@ -74,7 +75,7 @@ const sections: { id: Section; label: string; icon: typeof Film }[] = [
   { id: "settings", label: "Settings", icon: Settings },
   { id: "account", label: "Account", icon: UserRound },
 ];
-interface SavedProject { name: string; prompt: string; title?: string; logline?: string; characterBible?: string; visualBible?: string; scriptState?: StudioScriptState; scenes: Scene[]; edit: StudioEdit; updated: number; minutes?: number; filmIdea?: string; outline?: FilmOutlineState | null }
+interface SavedProject { name: string; prompt: string; title?: string; logline?: string; characterBible?: string; visualBible?: string; scriptState?: StudioScriptState; scenes: Scene[]; edit: StudioEdit; updated: number; minutes?: number; filmIdea?: string; outline?: FilmOutlineState | null; production?: string; lyrics?: string; characterImage?: string }
 const isUuid = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
 const emptyEdit: StudioEdit = { clips: [], musicVolume: 0.5 };
 const characterDialogue = (idea: string) => [
@@ -273,6 +274,10 @@ function StudioWorkspace({ isAdmin }: { isAdmin: boolean }) {
   const [minutes, setMinutes] = useState(5);
   const [filmIdea, setFilmIdea] = useState("");
   const [outline, setOutline] = useState<FilmOutlineState | null>(null);
+  const [production, setProduction] = useState<string>("film");
+  const [lyrics, setLyrics] = useState("");
+  const [characterImage, setCharacterImage] = useState("");
+  const [uploadingCharacter, setUploadingCharacter] = useState(false);
   const listCloud = useServerFn(listStudioProjects);
   const saveCloud = useServerFn(saveStudioProject);
   const deleteCloud = useServerFn(deleteStudioProject);
@@ -287,6 +292,7 @@ function StudioWorkspace({ isAdmin }: { isAdmin: boolean }) {
     setVisualBible(p.visualBible || "Cinematic 35mm realism with consistent palette, lighting and production design.");
     setScriptState(p.scriptState ?? "draft"); setScenes(p.scenes.map(normalizeScene)); setEdit(p.edit ?? emptyEdit);
     setMinutes(p.minutes ?? 5); setFilmIdea(p.filmIdea ?? ""); setOutline(p.outline ?? null);
+    setProduction(p.production ?? "film"); setLyrics(p.lyrics ?? ""); setCharacterImage(p.characterImage ?? "");
   };
 
   // Restore projects from the cloud; first visit moves any browser-saved projects up.
@@ -319,7 +325,7 @@ function StudioWorkspace({ isAdmin }: { isAdmin: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const currentProject = (): SavedProject => ({ name: projects[projectId]?.name ?? storyTitle ?? prompt.slice(0, 40), prompt, title: storyTitle, logline, characterBible, visualBible, scriptState, scenes, edit, updated: Date.now(), minutes, filmIdea, outline });
+  const currentProject = (): SavedProject => ({ name: projects[projectId]?.name ?? storyTitle ?? prompt.slice(0, 40), prompt, title: storyTitle, logline, characterBible, visualBible, scriptState, scenes, edit, updated: Date.now(), minutes, filmIdea, outline, production, lyrics, characterImage });
   // Debounced cloud save of the open project.
   const savingRef = useRef<Promise<unknown> | null>(null);
   useEffect(() => {
@@ -340,7 +346,7 @@ function StudioWorkspace({ isAdmin }: { isAdmin: boolean }) {
     }, 1500);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, prompt, storyTitle, logline, characterBible, visualBible, scriptState, scenes, edit, settings, projectId, minutes, filmIdea, outline]);
+  }, [loaded, prompt, storyTitle, logline, characterBible, visualBible, scriptState, scenes, edit, settings, projectId, minutes, filmIdea, outline, production, lyrics, characterImage]);
 
   const snapshot = () => ({ ...projects, [projectId]: currentProject() });
   const openProject = (id: string) => {
@@ -414,6 +420,7 @@ function StudioWorkspace({ isAdmin }: { isAdmin: boolean }) {
         continuity: scene.continuity,
         action: target.action,
         camera: target.camera,
+        production,
       },
     })
       .then((r) => {
@@ -503,7 +510,7 @@ function StudioWorkspace({ isAdmin }: { isAdmin: boolean }) {
     if (!idea || generating || running) return;
     setGenerating("Writing the story, continuity and character dialogue…");
     try {
-      const result = await planStory({ data: { idea } });
+      const result = await planStory({ data: { idea, production, lyrics: lyrics || undefined, ownCharacter: !!characterImage } });
       if (!result.ok) { toast.error(result.error); return; }
       const plan = result.plan;
       const next: Scene[] = plan.scenes.map((scene, si) => ({
@@ -540,7 +547,7 @@ function StudioWorkspace({ isAdmin }: { isAdmin: boolean }) {
       if (!target || !scene) continue;
       patch(id, { frameState: "generating", error: undefined });
       try {
-        const result = await makeFrame({ data: { story: `${storyTitle}. ${logline}. ${prompt}`, characterBible, visualBible, scene: `${scene.title}. ${scene.action}`, continuity: scene.continuity, framing: target.framing, camera: target.camera, action: target.action, speaker: target.speaker, dialogue: target.line, previousFrame: id === allShots[0]?.id ? undefined : previousFrame } });
+        const result = await makeFrame({ data: { story: `${storyTitle}. ${logline}. ${prompt}`, characterBible, visualBible, scene: `${scene.title}. ${scene.action}`, continuity: scene.continuity, framing: target.framing, camera: target.camera, action: target.action, speaker: target.speaker, dialogue: target.line, previousFrame: id === allShots[0]?.id ? undefined : previousFrame, characterImage: characterImage || undefined } });
         patch(id, { image: result.url, frameState: "ready", frameSource: "generated" });
         previousFrame = result.url;
       } catch (error) {
@@ -556,6 +563,16 @@ function StudioWorkspace({ isAdmin }: { isAdmin: boolean }) {
     setScriptState("approved");
     const missing = allShots.filter((item) => item.frameState !== "approved").map((item) => item.id);
     if (missing.length) void generateFrames(missing, true);
+  };
+
+  const uploadCharacter = async (file: File) => {
+    setUploadingCharacter(true);
+    try {
+      const result = await uploadStoreImage(file);
+      if (result.error || !result.url) { toast.error(result.error ?? "Upload failed"); return; }
+      setCharacterImage(result.url);
+      toast.success("Your character is set — new scripts and frames will use this person");
+    } finally { setUploadingCharacter(false); }
   };
 
   const replaceFrame = async (id: string, file: File) => {
@@ -604,7 +621,7 @@ function StudioWorkspace({ isAdmin }: { isAdmin: boolean }) {
         `Write ONLY chapter ${i + 1}: ${ch.title} — ${ch.summary}. It must end with: ${ch.continuity}`,
         prev ? `It begins exactly where chapter ${i} ended: ${prev.continuity}${lastScene ? ` Last scene of chapter ${i}: ${lastScene.title} — ${lastScene.action}` : ""}` : "This is the opening chapter.",
       ].join("\n");
-      const r = await planStory({ data: { idea: prompt || filmIdea, scenes: sceneCount, context } });
+      const r = await planStory({ data: { idea: prompt || filmIdea, scenes: sceneCount, context, production, lyrics: lyrics || undefined, ownCharacter: !!characterImage } });
       if (!r.ok) { toast.error(r.error); return; }
       const fresh: Scene[] = r.plan.scenes.map((scene, si) => ({
         id: `c${i + 1}s${si + 1}`, chapter: i, title: `Ch ${i + 1} · Scene ${si + 1}: ${scene.title}`, purpose: scene.purpose, location: scene.location,
@@ -662,6 +679,33 @@ function StudioWorkspace({ isAdmin }: { isAdmin: boolean }) {
             </span>
           </div>
         </header>
+        <div className="flex flex-wrap items-center gap-2 border-b border-studio-line bg-studio-bg px-3 py-2 sm:px-4">
+          <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-studio-muted">Production</span>
+          <div role="radiogroup" aria-label="Production type" className="flex flex-wrap gap-1">
+            {studioProductions.map((p) => (
+              <button key={p.id} type="button" role="radio" aria-checked={production === p.id} title={p.hint}
+                onClick={() => { setProduction(p.id); setSettings((st) => ({ ...st, aspect: p.aspect, ...(p.id === "music_video" ? { music: true, narrate: true } : {}) })); }}
+                className={`rounded-[2px] border px-2 py-0.5 text-[11px] ${production === p.id ? "border-studio-cyan text-studio-cyan" : "border-studio-line text-studio-muted hover:text-studio-fg"}`}>
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.16em] text-studio-muted">Your character</span>
+          {characterImage ? <img src={characterImage} alt="Your character" className="size-7 shrink-0 rounded-[2px] border border-studio-line object-cover" /> : null}
+          <label className="studio-btn cursor-pointer rounded-[2px] px-2 py-0.5 text-[11px] font-semibold">
+            {uploadingCharacter ? "Uploading…" : characterImage ? "Change photo" : "Upload photo"}
+            <input type="file" accept="image/*" className="sr-only" disabled={uploadingCharacter} onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadCharacter(f); e.target.value = ""; }} />
+          </label>
+          {characterImage ? <button type="button" onClick={() => setCharacterImage("")} className="text-[11px] text-studio-muted hover:text-studio-amber">Remove</button> : null}
+          {production === "music_video" ? (
+            <div className="flex w-full flex-col gap-1">
+              <textarea value={lyrics} onChange={(e) => setLyrics(e.target.value)} maxLength={3000} rows={3} aria-label="Song lyrics"
+                placeholder="Paste your song lyrics (optional) — one line per shot. Describe the song's mood in the idea box above, then press Plan story."
+                className="w-full resize-y rounded-[2px] border border-studio-line bg-studio-card p-2 text-[11px] outline-none focus:border-studio-cyan" />
+              <p className="text-[10px] text-studio-muted">Tip: in Settings, set the music mood to your song's style. Your character sings each line on camera.</p>
+            </div>
+          ) : null}
+        </div>
 
         {generating ? (
           <div className="flex items-center gap-2 border-b border-studio-line bg-studio-card px-3 py-1.5 font-mono text-[11px] text-studio-amber sm:px-4">
