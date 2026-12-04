@@ -166,8 +166,9 @@
 - [x] Verify desktop, phone and production build
 - [x] Build YouTube song importer controls, SaveAPI audio extraction and saved-project Music track placement
 - [x] Add imported song source details and audio preview in the Edit page inspector
-- [ ] Connect the SaveAPI account and API key (waiting for the user's service choice and credentials)
-- [ ] Verify a complete signed-in YouTube import and exported mix (requires SaveAPI key and external Supabase session)
+- [x] Connect the SaveAPI account through its gateway-backed connector
+- [x] Verify a licensed test video returns a downloadable M4A through the app's credential path
+- [ ] Verify a complete signed-in YouTube import and exported mix (external Supabase session unavailable)
 
 # Store automation image brief controls
 

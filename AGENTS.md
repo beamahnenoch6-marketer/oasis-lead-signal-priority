@@ -43,3 +43,4 @@
 - Shopping presentation shares global luxe tokens and the luxury Button variant across seller cards, listing cards, cart and request dialogs; keep checkout logic separate from appearance.
 - Paid Meta ads use the linked connector only, separate from organic social tokens; admin-scoped drafts retain each remote ID, claim creation once, create paused and require separate activation so partial writes cannot be blindly replayed. Cache scoped Insights for 15 minutes.
 - KNL Studio production types (film, music video, ad, social short, explainer) live in `src/lib/studio-productions.ts`; they add planning context and switch speech to sung lip-sync for music videos, and a per-project `characterImage` is the identity reference for the first frame — one place to add new production modes.
+- YouTube audio imports use SaveAPI through its gateway-backed connector; keep both credentials server-side and store extracted audio in private user folders.

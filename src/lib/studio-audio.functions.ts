@@ -69,8 +69,11 @@ export const importYouTubeAudio = createServerFn({ method: "POST" })
 
     try {
       await assertStudioAccess(context);
-      const apiKey = process.env["SAVEAPI_API_KEY"];
-      if (!apiKey) return { ok: false, error: "YouTube import needs the SaveAPI audio service to be connected by KnL first." };
+      const gatewayKey = process.env["LOVABLE_API_KEY"];
+      const connectionKey = process.env["UDC_SAVEAPI_API_KEY"];
+      if (!gatewayKey || !connectionKey) {
+        return { ok: false, error: "YouTube import needs the SaveAPI connection to be linked to this project first." };
+      }
 
       // Read public metadata without using API credits. SaveAPI prepares the actual M4A.
       const { Innertube } = await import("youtubei.js/cf-worker");
@@ -87,10 +90,15 @@ export const importYouTubeAudio = createServerFn({ method: "POST" })
       if (durationError) return { ok: false, error: durationError };
 
       const sourceUrl = `https://www.youtube.com/watch?v=${videoId}`;
-      const createUrl = new URL("https://api.saveapi.org/v1/youtube/create");
+      const createUrl = new URL("https://connector-gateway.lovable.dev/udc_saveapi/v1/youtube/create");
       createUrl.searchParams.set("url", sourceUrl);
       createUrl.searchParams.set("quality", "m4a");
-      const createResponse = await fetch(createUrl, { headers: { Authorization: `Bearer ${apiKey}` } });
+      const createResponse = await fetch(createUrl, {
+        headers: {
+          Authorization: `Bearer ${gatewayKey}`,
+          "X-Connection-Api-Key": connectionKey,
+        },
+      });
       const createBody = await createResponse.text();
       if (!createResponse.ok) {
         console.error(`[studio] SaveAPI create failed [${createResponse.status}]: ${createBody.slice(0, 1000)}`);
