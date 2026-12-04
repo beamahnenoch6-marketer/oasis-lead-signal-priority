@@ -17,6 +17,7 @@ export interface TextItem {
 export interface AudioItem {
   id: string; name: string; url: string; track: "music" | "sfx";
   start: number; duration: number; volume: number; fadeIn: number; fadeOut: number;
+  source?: "upload" | "youtube"; sourceUrl?: string; author?: string; mimeType?: string;
 }
 export type TrackId = "dialogue" | "music" | "sfx";
 export interface Timeline {

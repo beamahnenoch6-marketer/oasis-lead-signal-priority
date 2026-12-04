@@ -9,6 +9,8 @@ import {
   type AudioItem, type ColorPreset, type PlayHandle, type TextItem, type Timeline, type TrackId, type Transition, type VClip,
 } from "@/lib/studio-timeline";
 import { uploadOwnMedia } from "@/lib/store-upload";
+import { YouTubeAudioImport } from "@/components/studio/youtube-audio-import";
+import type { ImportedStudioAudio } from "@/lib/studio-audio.functions";
 import type { StudioClip, StudioEdit } from "@/components/studio/studio-sections";
 
 const box = "rounded-[2px] border border-studio-line bg-studio-panel p-3";
@@ -119,9 +121,18 @@ export function StudioEditor({ clips: baseClips, edit, setEdit, seconds, chapter
     const url = URL.createObjectURL(file);
     const a = new Audio(url);
     a.onloadedmetadata = () => {
-      const item: AudioItem = { id: uid("a"), name: file.name, url, track, start: track === "music" ? 0 : playhead, duration: Math.min(a.duration || 30, track === "music" ? Math.max(total, 10) : a.duration || 5), volume: 1, fadeIn: track === "music" ? 1 : 0, fadeOut: track === "music" ? 2 : 0 };
+      const item: AudioItem = { id: uid("a"), name: file.name, url, track, start: track === "music" ? 0 : playhead, duration: Math.min(a.duration || 30, track === "music" ? Math.max(total, 10) : a.duration || 5), volume: 1, fadeIn: track === "music" ? 1 : 0, fadeOut: track === "music" ? 2 : 0, source: "upload" };
       commit({ ...tl, audio: [...tl.audio, item] }); setSel({ kind: "audio", id: item.id });
     };
+  };
+  const addImportedAudio = (audio: ImportedStudioAudio) => {
+    const item: AudioItem = {
+      id: uid("a"), name: audio.name, url: audio.url, track: "music", start: 0,
+      duration: Math.min(audio.duration, Math.max(total, 10)), volume: 1, fadeIn: 1, fadeOut: 2,
+      source: "youtube", sourceUrl: audio.sourceUrl, author: audio.author, mimeType: audio.mimeType,
+    };
+    commit({ ...tl, audio: [...tl.audio, item] });
+    setSel({ kind: "audio", id: item.id });
   };
 
   // Snapping: playhead jumps to the nearest clip edge within 0.3s.
@@ -263,6 +274,7 @@ export function StudioEditor({ clips: baseClips, edit, setEdit, seconds, chapter
           <button type="button" className={tbtn} onClick={() => addText("caption")}>Caption</button>
           <label className={cn(tbtn, "cursor-pointer")}>{uploading ? "Uploading…" : "+ Upload footage"}
             <input type="file" accept="video/*" className="hidden" disabled={uploading} onChange={(e) => { const f = e.target.files?.[0]; if (f) void addFootage(f); e.target.value = ""; }} /></label>
+          <YouTubeAudioImport onImported={addImportedAudio} />
           <label className={cn(tbtn, "cursor-pointer")}><Music className="size-3" /> Music
             <input type="file" accept="audio/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) addAudio(f, "music"); e.target.value = ""; }} /></label>
           <label className={cn(tbtn, "cursor-pointer")}>+ Sound effect
@@ -338,7 +350,7 @@ export function StudioEditor({ clips: baseClips, edit, setEdit, seconds, chapter
             </div>
           </div>
         </div>
-        <p className="text-[10px] text-studio-muted">Drag clips to reorder · drag clip edges to trim · click the ruler to move the playhead (it snaps to edges) · Space play · S split · Delete remove · Ctrl+Z / Ctrl+Y. Added music and sound files stay for this session only.</p>
+        <p className="text-[10px] text-studio-muted">Drag clips to reorder · drag clip edges to trim · click the ruler to move the playhead (it snaps to edges) · Space play · S split · Delete remove · Ctrl+Z / Ctrl+Y. Imported YouTube songs stay saved with the project; directly uploaded audio stays for this session only.</p>
       </div>
 
       {/* Inspector */}
@@ -418,6 +430,8 @@ export function StudioEditor({ clips: baseClips, edit, setEdit, seconds, chapter
         {selA ? (
           <div className={box}>
             <span className={lbl}>{selA.track === "music" ? "Music" : "Sound effect"} · {selA.name}</span>
+            {selA.source === "youtube" ? <p className="mb-2 text-[10px] text-studio-muted">From YouTube{selA.author ? ` · ${selA.author}` : ""} · saved with this project. {selA.sourceUrl ? <a href={selA.sourceUrl} target="_blank" rel="noreferrer" className="text-studio-cyan underline">Open source</a> : null}</p> : null}
+            <audio controls preload="metadata" src={selA.url} className="mb-3 h-8 w-full" aria-label={`Preview ${selA.name}`} />
             <div className="grid grid-cols-2 gap-2">
               <Num label="Start (s)" v={selA.start} step={0.1} onChange={(x) => patchA(selA.id, { start: Math.max(0, x) })} />
               <Num label="Length (s)" v={selA.duration} step={0.5} onChange={(x) => patchA(selA.id, { duration: Math.max(0.3, x) })} />
