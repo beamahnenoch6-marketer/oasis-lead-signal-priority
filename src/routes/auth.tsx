@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { getMyProfile } from "@/lib/profile.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +45,22 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState(false);
+
+  async function resendVerification() {
+    setBusy(true);
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/auth/confirm` },
+    });
+    setBusy(false);
+    if (error) {
+      toast.error(/rate|seconds/i.test(error.message) ? "Please wait a minute before requesting another email." : error.message);
+      return;
+    }
+    setNotice("A new verification email is on its way. Check your inbox and spam folder.");
+  }
   // The route is client-only; render nothing until hydration finishes so the
   // markup never fights the server placeholder (that mismatch blanked the page).
   const [hydrated, setHydrated] = useState(false);
@@ -125,7 +140,14 @@ function AuthPage() {
     try {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) throw error;
+        if (error) {
+          if (/not confirmed/i.test(error.message)) {
+            setUnconfirmed(true);
+            throw new Error("Your email isn't verified yet. Use the button below to get a new verification email.");
+          }
+          if (/invalid login/i.test(error.message)) throw new Error("Wrong email or password.");
+          throw error;
+        }
         toast.success("Signed in");
         navigate({ to: await homeFor(), replace: true });
       } else if (mode === "signup") {
@@ -154,20 +176,6 @@ function AuthPage() {
       setBusy(false);
     }
   }
-
-  async function social(provider: "google" | "apple" | "microsoft") {
-    setBusy(true);
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) {
-      toast.error(result.error.message ?? "Sign-in failed");
-      setBusy(false);
-      return;
-    }
-    if (!result.redirected) navigate({ to: await homeFor(), replace: true });
-  }
-
 
   if (!hydrated) return <div className="min-h-screen bg-background" />;
 
@@ -230,31 +238,17 @@ function AuthPage() {
         </form>
 
         <div className="px-5 pb-5">
-          <div className="flex items-center gap-3 pb-4">
-            <span className="h-px flex-1 bg-border" />
-            <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">or</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
-          <div className="space-y-2">
-            {(
-              [
-                { id: "google", label: "Continue with Google" },
-                { id: "apple", label: "Continue with Apple" },
-                { id: "microsoft", label: "Continue with Microsoft" },
-              ] as const
-            ).map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => social(p.id)}
-                disabled={busy}
-                className="w-full border border-border px-3 py-2 text-xs font-medium transition-colors hover:border-primary/40 disabled:opacity-50"
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <p className="pt-4 text-center text-[11px] text-muted-foreground">
+          {unconfirmed && mode === "signin" && (
+            <button
+              type="button"
+              onClick={resendVerification}
+              disabled={busy || !email.trim()}
+              className="mb-2 w-full border border-border px-3 py-2 text-xs font-medium transition-colors hover:border-primary/40 disabled:opacity-50"
+            >
+              Resend verification email
+            </button>
+          )}
+          <p className="pt-2 text-center text-[11px] text-muted-foreground">
             KnL team member? <Link to="/team-login" className="underline">Team login</Link>
           </p>
         </div>
