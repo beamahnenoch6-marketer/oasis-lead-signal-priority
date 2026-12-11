@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
+  validateSearch: (s: Record<string, unknown>): { email?: string } => (typeof s["email"] === "string" ? { email: s["email"] } : {}),
   head: () => ({
     meta: [
       { title: "Sign in — KnL Engine" },
@@ -40,7 +41,8 @@ type Mode = "signin" | "signup" | "reset";
 function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("signin");
-  const [email, setEmail] = useState("");
+  const invited = Route.useSearch().email;
+  const [email, setEmail] = useState(invited ?? "");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
