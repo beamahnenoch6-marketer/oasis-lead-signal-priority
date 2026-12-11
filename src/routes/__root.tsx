@@ -157,7 +157,7 @@ function RootComponent() {
     pathname.startsWith("/capture") ||
     pathname.startsWith("/admin") ||
     pathname === "/os" ||
-    pathname === "/hr" ||
+    pathname === "/hr" || pathname === "/hr-login" ||
     pathname.startsWith("/studio") ||
     pathname.startsWith("/knl") ||
     pathname.startsWith("/market") ||

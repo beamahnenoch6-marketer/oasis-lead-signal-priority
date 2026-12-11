@@ -16,6 +16,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BusinessOsRouteImport } from './routes/business-os'
 import { Route as CaptureRouteImport } from './routes/capture'
 import { Route as DataDeletionRouteImport } from './routes/data-deletion'
+import { Route as HrLoginRouteImport } from './routes/hr-login'
 import { Route as KnlRouteImport } from './routes/knl'
 import { Route as KnlStudioRouteImport } from './routes/knl-studio'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -139,6 +140,11 @@ const CaptureRoute = CaptureRouteImport.update({
 const DataDeletionRoute = DataDeletionRouteImport.update({
   id: '/data-deletion',
   path: '/data-deletion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HrLoginRoute = HrLoginRouteImport.update({
+  id: '/hr-login',
+  path: '/hr-login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KnlRoute = KnlRouteImport.update({
@@ -612,6 +618,7 @@ export interface FileRoutesByFullPath {
   '/business-os': typeof BusinessOsRoute
   '/capture': typeof CaptureRoute
   '/data-deletion': typeof DataDeletionRoute
+  '/hr-login': typeof HrLoginRoute
   '/knl': typeof KnlRoute
   '/knl-studio': typeof KnlStudioRoute
   '/privacy': typeof PrivacyRoute
@@ -709,6 +716,7 @@ export interface FileRoutesByTo {
   '/business-os': typeof BusinessOsRoute
   '/capture': typeof CaptureRoute
   '/data-deletion': typeof DataDeletionRoute
+  '/hr-login': typeof HrLoginRoute
   '/knl': typeof KnlRoute
   '/knl-studio': typeof KnlStudioRoute
   '/privacy': typeof PrivacyRoute
@@ -808,6 +816,7 @@ export interface FileRoutesById {
   '/business-os': typeof BusinessOsRoute
   '/capture': typeof CaptureRoute
   '/data-deletion': typeof DataDeletionRoute
+  '/hr-login': typeof HrLoginRoute
   '/knl': typeof KnlRoute
   '/knl-studio': typeof KnlStudioRoute
   '/privacy': typeof PrivacyRoute
@@ -908,6 +917,7 @@ export interface FileRouteTypes {
     | '/business-os'
     | '/capture'
     | '/data-deletion'
+    | '/hr-login'
     | '/knl'
     | '/knl-studio'
     | '/privacy'
@@ -1005,6 +1015,7 @@ export interface FileRouteTypes {
     | '/business-os'
     | '/capture'
     | '/data-deletion'
+    | '/hr-login'
     | '/knl'
     | '/knl-studio'
     | '/privacy'
@@ -1103,6 +1114,7 @@ export interface FileRouteTypes {
     | '/business-os'
     | '/capture'
     | '/data-deletion'
+    | '/hr-login'
     | '/knl'
     | '/knl-studio'
     | '/privacy'
@@ -1203,6 +1215,7 @@ export interface RootRouteChildren {
   BusinessOsRoute: typeof BusinessOsRoute
   CaptureRoute: typeof CaptureRoute
   DataDeletionRoute: typeof DataDeletionRoute
+  HrLoginRoute: typeof HrLoginRoute
   KnlRoute: typeof KnlRoute
   KnlStudioRoute: typeof KnlStudioRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -1293,6 +1306,13 @@ declare module '@tanstack/react-router' {
       path: '/data-deletion'
       fullPath: '/data-deletion'
       preLoaderRoute: typeof DataDeletionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hr-login': {
+      id: '/hr-login'
+      path: '/hr-login'
+      fullPath: '/hr-login'
+      preLoaderRoute: typeof HrLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/knl': {
@@ -2073,6 +2093,7 @@ const rootRouteChildren: RootRouteChildren = {
   BusinessOsRoute: BusinessOsRoute,
   CaptureRoute: CaptureRoute,
   DataDeletionRoute: DataDeletionRoute,
+  HrLoginRoute: HrLoginRoute,
   KnlRoute: KnlRoute,
   KnlStudioRoute: KnlStudioRoute,
   PrivacyRoute: PrivacyRoute,
