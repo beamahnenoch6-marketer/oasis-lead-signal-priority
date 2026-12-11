@@ -215,3 +215,9 @@
 - [x] Verify owner and recruiter workflows, downloads and fee calculation
 - [x] Confirm fee collection frequency: first month or installments of the same total
 - [x] Support first-month salary fee installments without recurring extra charges
+
+# Organise KnL Admin
+- [x] Group all admin tools into clear business areas and add a page finder
+- [x] Replace the content-first landing page with a practical account and billing overview
+- [x] Verify the preview build, code-quality checks and signed-out admin protection
+- [ ] Verify signed-in navigation, search, account links, and phone/desktop layouts (external Supabase session cannot be minted)

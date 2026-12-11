@@ -1,28 +1,20 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
 import {
-
-  BookOpen,
-  Boxes,
   BriefcaseBusiness,
-  Building2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Clapperboard,
   CircleDollarSign,
-  FileCheck2,
-  Gauge,
+  Clapperboard,
   LayoutDashboard,
   Megaphone,
   Menu,
-  RadioTower,
+  Search,
   Settings,
   ShoppingBag,
   Store,
   Users,
-  WandSparkles,
-  Webhook,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -40,9 +32,15 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "KnL admin console" },
-      { name: "description", content: "Manage KnL clients, stores, content, payments and account requests." },
+      {
+        name: "description",
+        content: "Manage KnL clients, stores, content, payments and account requests.",
+      },
       { property: "og:title", content: "KnL admin console" },
-      { property: "og:description", content: "Manage KnL clients, stores, content, payments and account requests." },
+      {
+        property: "og:description",
+        content: "Manage KnL clients, stores, content, payments and account requests.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
@@ -67,91 +65,158 @@ function AdminError({ error }: { error: unknown }) {
         {unauthorized ? "Sign in with an admin account to continue." : message}
       </p>
       <div className="flex gap-2 pt-1">
-        <Button asChild size="sm"><Link to="/auth">Sign in</Link></Button>
-        <Button asChild size="sm" variant="outline"><Link to="/">Back to KnL Mall</Link></Button>
+        <Button asChild size="sm">
+          <Link to="/auth">Sign in</Link>
+        </Button>
+        <Button asChild size="sm" variant="outline">
+          <Link to="/">Back to KnL Mall</Link>
+        </Button>
       </div>
     </div>
   );
 }
 
-type NavItem = { title: string; url: string; exact?: boolean };
+type NavItem = { title: string; url: string; exact?: boolean; keywords?: string };
 type NavSection = { label: string; icon: typeof LayoutDashboard; items: NavItem[] };
 
-// One sidebar entry per section; the pages inside a section appear as tabs at the top.
+// One clear business area per sidebar entry; its tools appear as tabs above the page.
 const navSections: NavSection[] = [
-  { label: "Overview", icon: LayoutDashboard, items: [{ title: "Dashboard", url: "/admin", exact: true }] },
-  { label: "Team", icon: Users, items: [{ title: "Team", url: "/admin/team" }] },
-  { label: "HR agencies", icon: Users, items: [{ title: "HR agencies", url: "/admin/hr-agencies" }] },
-  { label: "Calls", icon: RadioTower, items: [{ title: "Voice calls", url: "/admin/calls" }] },
   {
-    label: "Clients",
+    label: "Overview",
+    icon: LayoutDashboard,
+    items: [
+      {
+        title: "Admin overview",
+        url: "/admin",
+        exact: true,
+        keywords: "home dashboard totals urgent",
+      },
+    ],
+  },
+  {
+    label: "Clients & Sales",
+    icon: BriefcaseBusiness,
+    items: [
+      { title: "Client accounts", url: "/admin/partners", keywords: "partners subscribers plans" },
+      { title: "All users", url: "/admin/users", keywords: "people logins access" },
+      { title: "Client requests", url: "/admin/requests", keywords: "approvals modules" },
+      { title: "Sales pipeline", url: "/admin/pipeline", keywords: "prospects leads acquisition" },
+      { title: "Onboarding", url: "/admin/onboarding", keywords: "setup launch handover" },
+      { title: "Seller applications", url: "/admin/sellers", keywords: "vendors approval stores" },
+      { title: "Activations", url: "/admin/activations", keywords: "account activation" },
+    ],
+  },
+  {
+    label: "Team & HR",
     icon: Users,
     items: [
-      { title: "All users", url: "/admin/users" },
-      { title: "Requests", url: "/admin/requests" },
-      { title: "Credits", url: "/admin/credits" },
-      { title: "Pipeline", url: "/admin/pipeline" },
-      { title: "Onboarding", url: "/admin/onboarding" },
-      { title: "Plan subscribers", url: "/admin/partners" },
-      { title: "Activations", url: "/admin/activations" },
-      { title: "Seller applications", url: "/admin/sellers" },
+      { title: "Team & tasks", url: "/admin/team", keywords: "workers assignments pay reports" },
+      { title: "HR agencies", url: "/admin/hr-agencies", keywords: "recruiters recruitment staff" },
+      { title: "Voice calls", url: "/admin/calls", keywords: "phone clients sales agent" },
     ],
   },
   {
-    label: "Shop",
+    label: "Mall",
     icon: ShoppingBag,
     items: [
-      { title: "Combos", url: "/admin/combos" },
-      { title: "Services", url: "/admin/services" },
-      { title: "Reviews", url: "/admin/reviews" },
+      { title: "Combos", url: "/admin/combos", keywords: "bundles packs reseller" },
+      { title: "Services", url: "/admin/services", keywords: "projects service book" },
+      { title: "Customer reviews", url: "/admin/reviews", keywords: "store feedback" },
     ],
   },
   {
-    label: "Content",
+    label: "Marketing",
     icon: Megaphone,
     items: [
-      { title: "Marketing", url: "/admin/marketing" },
-      { title: "Meta Ads", url: "/admin/ads" },
-      { title: "Videos & reels", url: "/admin/videos" },
-      { title: "Email marketing", url: "/admin/email" },
-      { title: "Home & Style", url: "/admin/home-style-automation" },
-      { title: "Store automation", url: "/admin/store-automation" },
-      { title: "KNL Studio", url: "/studio" },
-      { title: "Studio testers", url: "/admin/studio-testers" },
+      {
+        title: "Content & campaigns",
+        url: "/admin/marketing",
+        keywords: "posts images flyers content",
+      },
+      { title: "Meta Ads", url: "/admin/ads", keywords: "facebook instagram advertising" },
+      { title: "Videos & reels", url: "/admin/videos", keywords: "media reels" },
+      { title: "Email marketing", url: "/admin/email", keywords: "brevo newsletter campaigns" },
+      {
+        title: "Home & Style automation",
+        url: "/admin/home-style-automation",
+        keywords: "products automated",
+      },
+      { title: "Store automation", url: "/admin/store-automation", keywords: "social publishing" },
+      {
+        title: "Affiliate programs",
+        url: "/admin/affiliate",
+        keywords: "earnings partners referrals",
+      },
+      {
+        title: "Affiliate autopilot",
+        url: "/admin/affiliate-engine",
+        keywords: "tracking posting queue",
+      },
     ],
   },
   {
-    label: "Affiliate",
+    label: "Studio",
+    icon: Clapperboard,
+    items: [
+      { title: "Open KNL Studio", url: "/studio", keywords: "video film music production" },
+      {
+        title: "Studio testers",
+        url: "/admin/studio-testers",
+        keywords: "access credits requests",
+      },
+    ],
+  },
+  {
+    label: "Finance",
     icon: CircleDollarSign,
     items: [
-      { title: "Programs & earnings", url: "/admin/affiliate" },
-      { title: "Autopilot", url: "/admin/affiliate-engine" },
+      { title: "Credits", url: "/admin/credits", keywords: "wallets adjustments packs" },
+      { title: "Payments", url: "/admin/payments", keywords: "invoices billing schedules money" },
     ],
   },
   {
     label: "Settings",
     icon: Settings,
     items: [
-      { title: "Business", url: "/admin/business" },
-      { title: "Payments", url: "/admin/payments" },
-      { title: "AI & APIs", url: "/admin/ai" },
-      { title: "Social channels", url: "/admin/channels" },
-      { title: "Meta API", url: "/admin/meta" },
-      { title: "Webhooks", url: "/admin/webhooks" },
-      { title: "System", url: "/admin/system" },
+      { title: "Company setup", url: "/admin/business", keywords: "business milestones" },
+      { title: "AI & APIs", url: "/admin/ai", keywords: "models providers keys" },
+      { title: "Social channels", url: "/admin/channels", keywords: "connections facebook tiktok" },
+      { title: "Meta API", url: "/admin/meta", keywords: "facebook settings" },
+      { title: "Webhooks", url: "/admin/webhooks", keywords: "automation engine tester" },
+      { title: "System", url: "/admin/system", keywords: "administration health" },
     ],
   },
 ];
 
+const pageIndex = navSections.flatMap((section) =>
+  section.items.map((item) => ({ ...item, section: section.label })),
+);
 const isActive = (pathname: string, item: NavItem) =>
   item.exact ? pathname === item.url : pathname === item.url || pathname.startsWith(item.url + "/");
 
 function AdminLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const activeSection =
-    navSections.find((s) => s.items.some((i) => isActive(pathname, i))) ?? navSections[0]!;
+    navSections.find((section) => section.items.some((item) => isActive(pathname, item))) ??
+    navSections[0]!;
+  const activePage = pageIndex.find((item) => isActive(pathname, item));
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const results = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return [];
+    return pageIndex
+      .filter((item) =>
+        `${item.title} ${item.section} ${item.keywords ?? ""}`.toLowerCase().includes(needle),
+      )
+      .slice(0, 8);
+  }, [query]);
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setQuery("");
+  };
 
   return (
     <div className="admin-shell min-h-screen bg-background text-foreground">
@@ -168,17 +233,27 @@ function AdminLayout() {
       <aside
         className={cn(
           "admin-sidebar fixed inset-y-0 left-0 z-50 flex flex-col transition-[width,transform] duration-200",
-          collapsed ? "lg:w-[76px]" : "lg:w-[230px]",
+          collapsed ? "lg:w-[76px]" : "lg:w-[250px]",
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
       >
         <div className="grid h-[68px] grid-cols-[minmax(0,1fr)_auto] items-center border-b border-admin-sidebar-line px-4">
-          <Link to="/admin" className="flex min-w-0 items-center gap-2.5" onClick={() => setMobileOpen(false)}>
-            <span className="admin-mark flex size-8 shrink-0 items-center justify-center text-lg font-black">K</span>
+          <Link
+            to="/admin"
+            className="flex min-w-0 items-center gap-2.5"
+            onClick={() => setMobileOpen(false)}
+          >
+            <span className="admin-mark flex size-8 shrink-0 items-center justify-center text-lg font-black">
+              K
+            </span>
             {!collapsed ? (
               <span className="min-w-0">
-                <span className="block truncate text-xl font-semibold text-admin-sidebar-foreground">KnL</span>
-                <span className="block text-[8px] uppercase tracking-[0.28em] text-admin-sidebar-muted">Admin</span>
+                <span className="block truncate text-xl font-semibold text-admin-sidebar-foreground">
+                  KnL
+                </span>
+                <span className="block text-[8px] uppercase tracking-[0.28em] text-admin-sidebar-muted">
+                  Admin control centre
+                </span>
               </span>
             ) : null}
           </Link>
@@ -194,34 +269,55 @@ function AdminLayout() {
         </div>
 
         <nav className="min-h-0 flex-1 overflow-y-auto px-2 py-4" aria-label="Admin navigation">
-          <div className="space-y-0.5">
+          <p
+            className={cn(
+              "mb-2 px-3 text-[8px] font-semibold uppercase tracking-[0.2em] text-admin-sidebar-muted",
+              collapsed && "sr-only",
+            )}
+          >
+            Workspace
+          </p>
+          <div className="space-y-1">
             {navSections.map((section) => {
               const active = section === activeSection;
               const Icon = section.icon;
               return (
-                <Link
-                  key={section.label}
-                  to={section.items[0]!.url}
-                  title={collapsed ? section.label : undefined}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "flex h-10 items-center gap-3 rounded-[2px] px-3 text-[12px] font-medium transition-colors",
-                    active
-                      ? "bg-admin-sidebar-active text-admin-sidebar-foreground"
-                      : "text-admin-sidebar-muted hover:bg-admin-sidebar-hover hover:text-admin-sidebar-foreground",
-                    collapsed && "justify-center px-0",
-                  )}
-                >
-                  <Icon className="size-4 shrink-0" strokeWidth={1.8} />
-                  {!collapsed ? (
-                    <span className="flex min-w-0 flex-1 items-center justify-between">
-                      <span className="truncate">{section.label}</span>
-                      {section.items.length > 1 ? (
-                        <span className="tabular text-[9px] text-admin-sidebar-muted">{section.items.length}</span>
-                      ) : null}
-                    </span>
+                <div key={section.label}>
+                  {section.label === "Settings" ? (
+                    <p
+                      className={cn(
+                        "mb-2 mt-5 px-3 text-[8px] font-semibold uppercase tracking-[0.2em] text-admin-sidebar-muted",
+                        collapsed && "sr-only",
+                      )}
+                    >
+                      Configuration
+                    </p>
                   ) : null}
-                </Link>
+                  <Link
+                    to={section.items[0]!.url}
+                    title={collapsed ? section.label : undefined}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "flex min-h-11 items-center gap-3 rounded-[2px] px-3 py-2 text-[12px] font-medium transition-colors",
+                      active
+                        ? "bg-admin-sidebar-active text-admin-sidebar-foreground"
+                        : "text-admin-sidebar-muted hover:bg-admin-sidebar-hover hover:text-admin-sidebar-foreground",
+                      collapsed && "justify-center px-0",
+                    )}
+                  >
+                    <Icon className="size-4 shrink-0" strokeWidth={1.8} />
+                    {!collapsed ? (
+                      <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                        <span className="truncate">{section.label}</span>
+                        {section.items.length > 1 ? (
+                          <span className="tabular text-[9px] text-admin-sidebar-muted">
+                            {section.items.length}
+                          </span>
+                        ) : null}
+                      </span>
+                    ) : null}
+                  </Link>
+                </div>
               );
             })}
           </div>
@@ -239,7 +335,9 @@ function AdminLayout() {
             {!collapsed ? (
               <span className="min-w-0">
                 <span className="block truncate text-xs font-semibold">KnL Mall</span>
-                <span className="block truncate text-[9px] text-admin-sidebar-muted">Digital marketplace</span>
+                <span className="block truncate text-[9px] text-admin-sidebar-muted">
+                  View public marketplace
+                </span>
               </span>
             ) : null}
           </Link>
@@ -255,20 +353,84 @@ function AdminLayout() {
         </div>
       </aside>
 
-      <div className={cn("min-w-0 transition-[padding] duration-200", collapsed ? "lg:pl-[76px]" : "lg:pl-[230px]")}>
-        <header className="admin-topbar sticky top-0 z-30 grid h-[68px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 sm:px-5">
-          <Button variant="ghost" size="icon" aria-label="Open navigation" className="lg:hidden" onClick={() => setMobileOpen(true)}>
+      <div
+        className={cn(
+          "min-w-0 transition-[padding] duration-200",
+          collapsed ? "lg:pl-[76px]" : "lg:pl-[250px]",
+        )}
+      >
+        <header className="admin-topbar sticky top-0 z-30 flex h-[68px] items-center gap-2 px-3 sm:gap-4 sm:px-5">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Open navigation"
+            className="shrink-0 lg:hidden"
+            onClick={() => setMobileOpen(true)}
+          >
             <Menu />
           </Button>
-          <div className="hidden min-w-0 items-center gap-3 lg:flex">
-            <span className="text-[10px] text-muted-foreground">More business.</span>
-            <span className="h-5 w-px bg-border" />
-            <span className="text-[10px] text-muted-foreground">More opportunities.</span>
+          <div className="hidden min-w-0 shrink-0 xl:block">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              {activeSection.label}
+            </p>
+            <p className="mt-0.5 truncate text-xs font-semibold">
+              {activePage?.title ?? "KnL Admin"}
+            </p>
           </div>
-          <div className="min-w-0 lg:hidden">
-            <p className="truncate text-sm font-semibold">KnL Admin</p>
+          <div
+            className="relative mx-auto w-full min-w-0 max-w-md"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                setSearchOpen(false);
+            }}
+          >
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <input
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setSearchOpen(true);
+              }}
+              onFocus={() => setSearchOpen(true)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") closeSearch();
+              }}
+              placeholder="Find an admin page…"
+              aria-label="Find an admin page"
+              aria-expanded={searchOpen && Boolean(query.trim())}
+              className="h-9 w-full rounded-[2px] border border-input bg-card pl-9 pr-3 text-xs outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring/20"
+            />
+            {searchOpen && query.trim() ? (
+              <div className="absolute left-0 right-0 top-11 z-50 overflow-hidden rounded-[2px] border border-border bg-popover text-popover-foreground shadow-lg">
+                <p className="border-b border-border px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  Admin pages
+                </p>
+                {results.length ? (
+                  results.map((item) => (
+                    <Link
+                      key={item.url}
+                      to={item.url}
+                      onClick={closeSearch}
+                      className="flex items-center justify-between gap-3 border-b border-border px-3 py-2.5 text-xs last:border-0 hover:bg-accent"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{item.title}</span>
+                        <span className="mt-0.5 block truncate text-[9px] text-muted-foreground">
+                          {item.section}
+                        </span>
+                      </span>
+                      <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
+                    </Link>
+                  ))
+                ) : (
+                  <p className="px-3 py-5 text-center text-xs text-muted-foreground">
+                    No admin page matches “{query.trim()}”.
+                  </p>
+                )}
+              </div>
+            ) : null}
           </div>
-          <div className="col-start-3 flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <NotificationBell />
             <UserMenu />
             <ChevronDown className="hidden size-3 text-muted-foreground sm:block" />
@@ -298,7 +460,9 @@ function AdminLayout() {
             ))}
           </nav>
         ) : null}
-        <main className="min-w-0"><Outlet /></main>
+        <main className="min-w-0">
+          <Outlet />
+        </main>
       </div>
     </div>
   );
