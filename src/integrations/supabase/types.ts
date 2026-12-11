@@ -2255,6 +2255,31 @@ export type Database = {
           },
         ]
       }
+      hr_agencies: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          owner_user_id: string
+          partner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          owner_user_id: string
+          partner_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          owner_user_id?: string
+          partner_id?: string
+        }
+        Relationships: []
+      }
       hr_members: {
         Row: {
           active: boolean

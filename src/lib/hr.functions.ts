@@ -1,13 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { resolveTarget } from "@/lib/business.functions";
 import type { HrRole } from "@/lib/hr";
 
 type Me = { role: HrRole; partnerId: string; memberId: string | null; name: string; agency: string; employeeId: string | null };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function who(sb: any, userId: string): Promise<Me> {
+async function who(_sb: any, userId: string): Promise<Me> {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const seat = await db.from("hr_members").select("*").eq("user_id", userId).maybeSingle();
   if (seat.data) {
@@ -15,11 +14,10 @@ async function who(sb: any, userId: string): Promise<Me> {
     const p = await db.from("partners").select("name").eq("id", seat.data.partner_id).maybeSingle();
     return { role: seat.data.role as HrRole, partnerId: seat.data.partner_id, memberId: seat.data.id, name: seat.data.name, agency: p.data?.name ?? "", employeeId: seat.data.employee_id };
   }
-  const t = await resolveTarget(sb, userId, {});
-  const { modulesForPartner } = await import("./business-modules.server");
-  const m = await modulesForPartner(t.partnerId);
-  const admin = (await db.from("user_roles").select("role").eq("user_id", userId)).data?.some((r) => r.role === "admin");
-  if (!m.recruit && !m.enabled.includes("rclients") && !admin) throw new Error("The HR dashboard is for recruitment agencies.");
+  const ag = await db.from("hr_agencies").select("partner_id,active").eq("owner_user_id", userId).maybeSingle();
+  if (!ag.data) throw new Error("The HR dashboard is only for agencies registered by KnL.");
+  if (!ag.data.active) throw new Error("Your agency's access is paused. Contact KnL.");
+  const t = { partnerId: ag.data.partner_id as string, partnerName: (await db.from("partners").select("name").eq("id", ag.data.partner_id).maybeSingle()).data?.name as string | undefined };
   return { role: "owner", partnerId: t.partnerId, memberId: null, name: "Owner", agency: t.partnerName ?? "", employeeId: null };
 }
 const owner = async (sb: unknown, uid: string) => { const me = await who(sb, uid); if (me.role !== "owner") throw new Error("Only the agency owner can do this."); return me; };

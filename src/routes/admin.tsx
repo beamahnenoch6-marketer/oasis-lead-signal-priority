@@ -81,6 +81,7 @@ type NavSection = { label: string; icon: typeof LayoutDashboard; items: NavItem[
 const navSections: NavSection[] = [
   { label: "Overview", icon: LayoutDashboard, items: [{ title: "Dashboard", url: "/admin", exact: true }] },
   { label: "Team", icon: Users, items: [{ title: "Team", url: "/admin/team" }] },
+  { label: "HR agencies", icon: Users, items: [{ title: "HR agencies", url: "/admin/hr-agencies" }] },
   { label: "Calls", icon: RadioTower, items: [{ title: "Voice calls", url: "/admin/calls" }] },
   {
     label: "Clients",

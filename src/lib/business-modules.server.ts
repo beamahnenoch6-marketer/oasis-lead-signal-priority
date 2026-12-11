@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { effectiveModules, moduleCatalogue, type BusinessModule, type ModuleSummary } from './business-modules';
 import { featuresFor } from './plans';
 import { resolveCallerScope } from './account-scope.server';
-import { isRecruitIndustry, recruitModules } from './business-os';
+import { recruitModules } from './business-os';
 
 export async function modulesForPartner(partnerId: string): Promise<ModuleSummary> {
   const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
@@ -11,7 +11,7 @@ export async function modulesForPartner(partnerId: string): Promise<ModuleSummar
     db.from('profiles').select('id,email').eq('partner_id',partnerId),
     db.from('business_module_preferences').select('module_id,enabled').eq('partner_id',partnerId),
     db.from('module_requests').select('module_id,status').eq('partner_id',partnerId),
-    db.from('business_profiles').select('industry,business_type').eq('partner_id',partnerId).maybeSingle(),
+    db.from('hr_agencies').select('active').eq('partner_id',partnerId).maybeSingle(),
   ]);
   if (p.error || profiles.error || prefs.error || !p.data) throw new Error('Could not load your account modules.');
   const partner = p.data;
@@ -34,10 +34,14 @@ export async function modulesForPartner(partnerId: string): Promise<ModuleSummar
   const requests = Object.fromEntries((reqs.data ?? []).map(x => [x.module_id, x.status])) as Record<string,string>;
   // Extra tools are unlocked by admin approval of a request (or automatically on a plan that includes them).
   const available = eligible.filter(x => !paid.includes(x) || requests[x] === 'approved' || ((subscription || partner.is_internal) && features.includes('content')));
+  const recruitOn = Boolean(bp.data?.active);
+  const availableFinal = available.filter(x => recruitOn || !(recruitModules as readonly string[]).includes(x));
+  available.length = 0; available.push(...availableFinal);
   if (storeStatus === 'approved' && (subscription || partner.is_internal) && features.includes('store')) available.push('store');
   const preferences = Object.fromEntries((prefs.data ?? []).map(x => [x.module_id,x.enabled]));
-  const recruit = isRecruitIndustry(bp.data?.industry) || isRecruitIndustry(bp.data?.business_type);
-  for (const k of recruitModules) if (preferences[k] === undefined && !recruit) preferences[k] = false;
+  // Recruitment tools belong only to HR agencies registered by KnL admins.
+  const recruit = Boolean(bp.data?.active);
+  for (const k of recruitModules) if (!recruit) preferences[k] = false; else if (preferences[k] === undefined) preferences[k] = true;
   if (preferences['agent'] === false) preferences['assistants'] = false;
   return {partnerId,available,enabled:effectiveModules(preferences,available),storeStatus,billing:subscription || Boolean(app?.wants_store && app.store_plan !== ''),requests,recruit};
 }

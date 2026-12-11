@@ -84,6 +84,8 @@ function AuthPage() {
         const admin = (roles ?? []).some((r: { role: string }) => r.role === "admin");
         const { data: hr } = await supabase.from("hr_members").select("id").eq("user_id", u.user.id).maybeSingle();
         if (hr) return "/hr";
+        const { data: agency } = await supabase.from("hr_agencies").select("partner_id").eq("owner_user_id", u.user.id).maybeSingle();
+        if (agency) return "/hr";
         if (seat && !prof?.partner_id && !admin) {
           await supabase.auth.signOut();
           toast.error("This is the client login. Team members sign in on the Team login page.");

@@ -17,7 +17,7 @@ export const osStages = [
   { v: "Established", d: "Steady business, want more efficiency" },
 ] as const;
 
-export const osIndustries = ["Clothing & Fashion", "Beauty & Cosmetics", "Food & Groceries", "Restaurants & Catering", "Electronics & Phones", "Home & Living", "Health & Pharmacy", "Automotive", "Agriculture", "Education & Training", "Professional Services", "Recruitment & HR", "Other"] as const;
+export const osIndustries = ["Clothing & Fashion", "Beauty & Cosmetics", "Food & Groceries", "Restaurants & Catering", "Electronics & Phones", "Home & Living", "Health & Pharmacy", "Automotive", "Agriculture", "Education & Training", "Professional Services", "Other"] as const;
 
 type SetupRow = { account?: unknown; stage?: string | null; industry?: string | null; doc_analysis?: string | null };
 /** Which of the 4 setup steps are complete. */
@@ -78,7 +78,7 @@ export const osModules = [
   { key: "workforce", label: "Employees & Placements" },
   { key: "forms", label: "Forms & Sharing" },
 ] as const;
-/** Recruitment-agency modules: off by default unless the account is in recruitment/HR or turns them on. */
+/** Recruitment-agency modules: only for HR agencies registered by KnL admins. */
 export const recruitModules = ["rclients", "candidates", "workforce", "forms"] as const;
 export const isRecruitIndustry = (v?: string | null) => /recruit|staffing|\bhr\b|human resource|manpower|employment/i.test(v ?? "");
 export type OsModule = (typeof osModules)[number]["key"];

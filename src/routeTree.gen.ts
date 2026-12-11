@@ -59,6 +59,7 @@ import { Route as AdminCombosRouteImport } from './routes/admin.combos'
 import { Route as AdminCreditsRouteImport } from './routes/admin.credits'
 import { Route as AdminEmailRouteImport } from './routes/admin.email'
 import { Route as AdminHomeStyleAutomationRouteImport } from './routes/admin.home-style-automation'
+import { Route as AdminHrAgenciesRouteImport } from './routes/admin.hr-agencies'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminMetaRouteImport } from './routes/admin.meta'
 import { Route as AdminOnboardingRouteImport } from './routes/admin.onboarding'
@@ -358,6 +359,11 @@ const AdminHomeStyleAutomationRoute =
     path: '/home-style-automation',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminHrAgenciesRoute = AdminHrAgenciesRouteImport.update({
+  id: '/hr-agencies',
+  path: '/hr-agencies',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminMarketingRoute = AdminMarketingRouteImport.update({
   id: '/marketing',
   path: '/marketing',
@@ -648,6 +654,7 @@ export interface FileRoutesByFullPath {
   '/admin/credits': typeof AdminCreditsRoute
   '/admin/email': typeof AdminEmailRoute
   '/admin/home-style-automation': typeof AdminHomeStyleAutomationRoute
+  '/admin/hr-agencies': typeof AdminHrAgenciesRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/meta': typeof AdminMetaRoute
   '/admin/onboarding': typeof AdminOnboardingRoute
@@ -743,6 +750,7 @@ export interface FileRoutesByTo {
   '/admin/credits': typeof AdminCreditsRoute
   '/admin/email': typeof AdminEmailRoute
   '/admin/home-style-automation': typeof AdminHomeStyleAutomationRoute
+  '/admin/hr-agencies': typeof AdminHrAgenciesRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/meta': typeof AdminMetaRoute
   '/admin/onboarding': typeof AdminOnboardingRoute
@@ -842,6 +850,7 @@ export interface FileRoutesById {
   '/admin/credits': typeof AdminCreditsRoute
   '/admin/email': typeof AdminEmailRoute
   '/admin/home-style-automation': typeof AdminHomeStyleAutomationRoute
+  '/admin/hr-agencies': typeof AdminHrAgenciesRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/meta': typeof AdminMetaRoute
   '/admin/onboarding': typeof AdminOnboardingRoute
@@ -941,6 +950,7 @@ export interface FileRouteTypes {
     | '/admin/credits'
     | '/admin/email'
     | '/admin/home-style-automation'
+    | '/admin/hr-agencies'
     | '/admin/marketing'
     | '/admin/meta'
     | '/admin/onboarding'
@@ -1036,6 +1046,7 @@ export interface FileRouteTypes {
     | '/admin/credits'
     | '/admin/email'
     | '/admin/home-style-automation'
+    | '/admin/hr-agencies'
     | '/admin/marketing'
     | '/admin/meta'
     | '/admin/onboarding'
@@ -1134,6 +1145,7 @@ export interface FileRouteTypes {
     | '/admin/credits'
     | '/admin/email'
     | '/admin/home-style-automation'
+    | '/admin/hr-agencies'
     | '/admin/marketing'
     | '/admin/meta'
     | '/admin/onboarding'
@@ -1584,6 +1596,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminHomeStyleAutomationRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/hr-agencies': {
+      id: '/admin/hr-agencies'
+      path: '/hr-agencies'
+      fullPath: '/admin/hr-agencies'
+      preLoaderRoute: typeof AdminHrAgenciesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/marketing': {
       id: '/admin/marketing'
       path: '/marketing'
@@ -1961,6 +1980,7 @@ interface AdminRouteChildren {
   AdminCreditsRoute: typeof AdminCreditsRoute
   AdminEmailRoute: typeof AdminEmailRoute
   AdminHomeStyleAutomationRoute: typeof AdminHomeStyleAutomationRoute
+  AdminHrAgenciesRoute: typeof AdminHrAgenciesRoute
   AdminMarketingRoute: typeof AdminMarketingRoute
   AdminMetaRoute: typeof AdminMetaRoute
   AdminOnboardingRoute: typeof AdminOnboardingRoute
@@ -1995,6 +2015,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCreditsRoute: AdminCreditsRoute,
   AdminEmailRoute: AdminEmailRoute,
   AdminHomeStyleAutomationRoute: AdminHomeStyleAutomationRoute,
+  AdminHrAgenciesRoute: AdminHrAgenciesRoute,
   AdminMarketingRoute: AdminMarketingRoute,
   AdminMetaRoute: AdminMetaRoute,
   AdminOnboardingRoute: AdminOnboardingRoute,

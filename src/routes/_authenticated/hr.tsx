@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Award, BadgeCheck, Building2, ClipboardList, Home as HomeIcon, ListChecks, LogOut, Menu, Plus, Settings, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
+import { Award, BadgeCheck, Building2, ClipboardList, Home as HomeIcon, ListChecks, LogOut, Menu, Plus, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RecruitView } from "@/components/business/recruit-views";
@@ -42,11 +42,10 @@ function HrApp() {
   const [open, setOpen] = useState(false);
   const signOut = useSignOut();
   if (q.isLoading) return <main className="grid min-h-screen place-items-center bg-shop-soft text-sm text-shop-muted">Loading your HR workspace…</main>;
-  if (q.error || !q.data) return <main className="grid min-h-screen place-items-center bg-shop-soft p-6 text-center"><div><p className="text-sm">{q.error instanceof Error ? q.error.message : "Could not load."}</p><Link to="/os" search={{ m: "home" }} className="mt-3 inline-block text-sm underline">Go to Business OS</Link></div></main>;
+  if (q.error || !q.data) return <main className="grid min-h-screen place-items-center bg-shop-soft p-6 text-center"><div><p className="text-sm">{q.error instanceof Error ? q.error.message : "Could not load."}</p><button onClick={() => void signOut()} className="mt-3 inline-block text-sm underline">Sign out</button></div></main>;
   const h = q.data, role = h.me.role, items = nav[role];
   const cur = items.some((x) => x.v === v) ? v : "home";
   const side = <nav className="space-y-1">{items.map((x) => <Link key={x.v} to="/hr" search={{ v: x.v }} onClick={() => setOpen(false)} className={cn("flex items-center gap-2 rounded-md px-3 py-2 text-sm", cur === x.v ? "bg-shop-coral text-shop-on-coral" : "hover:bg-shop-line/40")}><x.i className="size-4 shrink-0" />{x.l}</Link>)}
-    {role === "owner" && <Link to="/account" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-shop-line/40"><Settings className="size-4" />Account & billing</Link>}
     <button onClick={() => void signOut()} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-shop-line/40"><LogOut className="size-4" />Sign out</button></nav>;
   return <div className="min-h-screen bg-shop-soft text-foreground lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
     <aside className="hidden border-r border-shop-line bg-shop-surface p-4 lg:block"><Brand h={h} />{side}</aside>
