@@ -2255,6 +2255,130 @@ export type Database = {
           },
         ]
       }
+      hr_members: {
+        Row: {
+          active: boolean
+          created_at: string
+          email: string
+          employee_id: string | null
+          id: string
+          name: string
+          partner_id: string
+          role: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          email: string
+          employee_id?: string | null
+          id?: string
+          name: string
+          partner_id: string
+          role: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          email?: string
+          employee_id?: string | null
+          id?: string
+          name?: string
+          partner_id?: string
+          role?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_members_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_tasks: {
+        Row: {
+          approved_at: string | null
+          client_id: string | null
+          created_at: string
+          due_date: string | null
+          id: string
+          instructions: string | null
+          member_id: string
+          partner_id: string
+          preset: string | null
+          priority: string
+          review_note: string | null
+          status: string
+          submission_link: string | null
+          submission_note: string | null
+          submitted_at: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          client_id?: string | null
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          instructions?: string | null
+          member_id: string
+          partner_id: string
+          preset?: string | null
+          priority?: string
+          review_note?: string | null
+          status?: string
+          submission_link?: string | null
+          submission_note?: string | null
+          submitted_at?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          client_id?: string | null
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          instructions?: string | null
+          member_id?: string
+          partner_id?: string
+          preset?: string | null
+          priority?: string
+          review_note?: string | null
+          status?: string
+          submission_link?: string | null
+          submission_note?: string | null
+          submitted_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_tasks_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_tasks_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "hr_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integration_credentials: {
         Row: {
           created_at: string

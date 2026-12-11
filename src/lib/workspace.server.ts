@@ -32,6 +32,9 @@ export async function ensureWorkspace(userId: string, opts: { force?: boolean } 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: prof } = await supabaseAdmin.from("profiles").select("partner_id").eq("id", userId).maybeSingle();
   if (prof?.partner_id) return prof.partner_id as string;
+  // HR agency recruiters/employees belong to their agency, never get their own business account.
+  const { data: hrSeat } = await supabaseAdmin.from("hr_members").select("id").eq("user_id", userId).maybeSingle();
+  if (hrSeat) return null;
 
   const { data: roles } = await supabaseAdmin.from("user_roles").select("role").eq("user_id", userId);
   const isAdmin = (roles ?? []).some((r: { role: string }) => r.role === "admin");

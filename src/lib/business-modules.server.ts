@@ -39,7 +39,7 @@ export async function modulesForPartner(partnerId: string): Promise<ModuleSummar
   const recruit = isRecruitIndustry(bp.data?.industry) || isRecruitIndustry(bp.data?.business_type);
   for (const k of recruitModules) if (preferences[k] === undefined && !recruit) preferences[k] = false;
   if (preferences['agent'] === false) preferences['assistants'] = false;
-  return {partnerId,available,enabled:effectiveModules(preferences,available),storeStatus,billing:subscription || Boolean(app?.wants_store && app.store_plan !== ''),requests};
+  return {partnerId,available,enabled:effectiveModules(preferences,available),storeStatus,billing:subscription || Boolean(app?.wants_store && app.store_plan !== ''),requests,recruit};
 }
 
 export async function modulesForUser(sb: SupabaseClient, userId: string) {
@@ -51,7 +51,7 @@ export async function modulesForUser(sb: SupabaseClient, userId: string) {
   }
   if (!scope.partnerId) throw new Error('No business account is linked to your login.');
   const summary = await modulesForPartner(scope.partnerId);
-  if (scope.isAdmin) return { ...summary, requests:{}, enabled: moduleCatalogue.map(x=>x.key), available: moduleCatalogue.map(x=>x.key), billing:true };
+  if (scope.isAdmin) return { ...summary, recruit:false, requests:{}, enabled: moduleCatalogue.map(x=>x.key), available: moduleCatalogue.map(x=>x.key), billing:true };
   return summary;
 }
 

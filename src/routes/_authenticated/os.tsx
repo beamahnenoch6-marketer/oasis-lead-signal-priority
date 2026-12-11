@@ -31,6 +31,7 @@ export const Route = createFileRoute("/_authenticated/os")({
   validateSearch: (s: Record<string, unknown>): { m: OsModule } => ({ m: (keys.includes(String(s["m"])) ? s["m"] : "home") as OsModule }),
   beforeLoad: async ({ search }) => {
     const modules = await getMyModules();
+    if (search.m === "home" && modules.recruit) throw redirect({ to: "/hr" });
     if (!modules.enabled.includes(search.m)) throw redirect({ to: "/os", search: { m: "home" } });
   },
   head: () => ({

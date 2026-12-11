@@ -1,0 +1,174 @@
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { Award, BadgeCheck, Building2, ClipboardList, Home as HomeIcon, ListChecks, LogOut, Menu, Plus, Settings, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { RecruitView } from "@/components/business/recruit-views";
+import { actOnHrTask, createHrMember, getHrHome, saveHrTask, updateHrMember } from "@/lib/hr.functions";
+import { getRecruitData } from "@/lib/recruit.functions";
+import { hrPresets, hrStatus, type HrRole } from "@/lib/hr";
+import { useSignOut } from "@/components/oasis/account-actions";
+
+type V = "home" | "team" | "tasks" | "work" | "rclients" | "candidates" | "workforce" | "forms" | "placement";
+const views: V[] = ["home", "team", "tasks", "work", "rclients", "candidates", "workforce", "forms", "placement"];
+
+export const Route = createFileRoute("/_authenticated/hr")({
+  validateSearch: (s: Record<string, unknown>): { v?: V } => (views.includes(s["v"] as V) ? { v: s["v"] as V } : {}),
+  head: () => ({ meta: [
+    { title: "KnL HR — Recruitment agency workspace" }, { name: "description", content: "Manage clients, job orders, candidates, employees, recruiters and their delivered work." },
+    { property: "og:title", content: "KnL HR" }, { property: "og:description", content: "Recruitment agency workspace." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
+  component: HrApp,
+});
+
+type Home = Awaited<ReturnType<typeof getHrHome>>;
+type Task = Home["tasks"][number];
+const nav: Record<HrRole, { v: V; l: string; i: LucideIcon }[]> = {
+  owner: [{ v: "home", l: "Overview", i: HomeIcon }, { v: "team", l: "Team & Logins", i: Users }, { v: "tasks", l: "Assign & Review", i: ListChecks }, { v: "work", l: "Work Delivered", i: Award }, { v: "rclients", l: "Clients & Job Orders", i: Building2 }, { v: "candidates", l: "Candidates", i: UserSearch }, { v: "workforce", l: "Employees", i: BadgeCheck }, { v: "forms", l: "Forms", i: ClipboardList }],
+  recruiter: [{ v: "home", l: "My tasks", i: ListChecks }, { v: "work", l: "My delivered work", i: Award }, { v: "candidates", l: "Candidates", i: UserSearch }, { v: "rclients", l: "Clients & Job Orders", i: Building2 }, { v: "forms", l: "Forms", i: ClipboardList }],
+  employee: [{ v: "home", l: "My tasks", i: ListChecks }, { v: "work", l: "My delivered work", i: Award }, { v: "placement", l: "My placement", i: BadgeCheck }],
+};
+const inp = "h-10 w-full rounded-md border border-shop-line bg-shop-surface px-3 text-sm";
+const card = "rounded-lg border border-shop-line bg-shop-surface p-3 sm:p-5";
+
+function useHr() { const fn = useServerFn(getHrHome); return useQuery({ queryKey: ["hr-home"], queryFn: () => fn() }); }
+
+function HrApp() {
+  const { v = "home" } = Route.useSearch();
+  const q = useHr();
+  const [open, setOpen] = useState(false);
+  const signOut = useSignOut();
+  if (q.isLoading) return <main className="grid min-h-screen place-items-center bg-shop-soft text-sm text-shop-muted">Loading your HR workspace…</main>;
+  if (q.error || !q.data) return <main className="grid min-h-screen place-items-center bg-shop-soft p-6 text-center"><div><p className="text-sm">{q.error instanceof Error ? q.error.message : "Could not load."}</p><Link to="/os" search={{ m: "home" }} className="mt-3 inline-block text-sm underline">Go to Business OS</Link></div></main>;
+  const h = q.data, role = h.me.role, items = nav[role];
+  const cur = items.some((x) => x.v === v) ? v : "home";
+  const side = <nav className="space-y-1">{items.map((x) => <Link key={x.v} to="/hr" search={{ v: x.v }} onClick={() => setOpen(false)} className={cn("flex items-center gap-2 rounded-md px-3 py-2 text-sm", cur === x.v ? "bg-shop-coral text-shop-on-coral" : "hover:bg-shop-line/40")}><x.i className="size-4 shrink-0" />{x.l}</Link>)}
+    {role === "owner" && <Link to="/account" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-shop-line/40"><Settings className="size-4" />Account & billing</Link>}
+    <button onClick={() => void signOut()} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-shop-line/40"><LogOut className="size-4" />Sign out</button></nav>;
+  return <div className="min-h-screen bg-shop-soft text-foreground lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
+    <aside className="hidden border-r border-shop-line bg-shop-surface p-4 lg:block"><Brand h={h} />{side}</aside>
+    <header className="flex items-center justify-between border-b border-shop-line bg-shop-surface px-4 py-3 lg:hidden"><Brand h={h} /><button aria-label="Menu" onClick={() => setOpen(true)}><Menu className="size-5" /></button></header>
+    {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setOpen(false)}><aside className="h-full w-72 bg-shop-surface p-4" onClick={(e) => e.stopPropagation()}><div className="flex justify-between"><Brand h={h} /><button aria-label="Close menu" onClick={() => setOpen(false)}><X className="size-5" /></button></div>{side}</aside></div>}
+    <main className="min-w-0 p-3 sm:p-6">
+      {cur === "home" && (role === "owner" ? <Overview h={h} /> : <MyTasks h={h} />)}
+      {cur === "team" && <Team h={h} />}
+      {cur === "tasks" && <Assign h={h} />}
+      {cur === "work" && <Work h={h} />}
+      {cur === "placement" && <Placement h={h} />}
+      {(cur === "rclients" || cur === "candidates" || cur === "workforce" || cur === "forms") && <RecruitView m={cur} />}
+    </main>
+  </div>;
+}
+function Brand({ h }: { h: Home }) { return <div className="mb-5 min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-shop-muted">KnL HR · {h.me.role === "owner" ? "Agency owner" : h.me.role}</p><p className="truncate font-shop-display text-lg font-bold">{h.me.agency || "Your agency"}</p></div>; }
+function Title({ k, t, d, a }: { k: string; t: string; d: string; a?: React.ReactNode }) { return <div className="mb-4 grid gap-3 sm:flex sm:items-end sm:justify-between"><div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-shop-muted">{k}</p><h1 className="mt-1 font-shop-display text-2xl font-bold">{t}</h1><p className="mt-1 max-w-2xl text-sm text-shop-muted">{d}</p></div>{a}</div>; }
+function Stat({ k, v }: { k: string; v: string | number }) { return <div className="rounded-lg border border-shop-line bg-shop-surface p-3"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-shop-muted">{k}</p><p className="mt-1 text-2xl font-bold tabular-nums">{v}</p></div>; }
+const Pill = ({ s }: { s: string }) => <span className={cn("rounded-full border px-2 py-0.5 text-[11px] font-semibold", s === "approved" ? "border-tier1/40 bg-tier1/10 text-tier1" : s === "submitted" ? "border-tier2/40 bg-tier2/10 text-tier2" : s === "returned" ? "border-destructive/40 text-destructive" : "border-shop-line text-shop-muted")}>{hrStatus[s] ?? s}</span>;
+function useRefresh() { const qc = useQueryClient(); return () => qc.invalidateQueries({ queryKey: ["hr-home"] }); }
+async function run(p: Promise<unknown>, ok: string, after: () => unknown) { try { await p; toast.success(ok); await after(); return true; } catch (e) { toast.error(e instanceof Error ? e.message : "Something went wrong"); return false; } }
+
+function Overview({ h }: { h: Home }) {
+  const rd = useServerFn(getRecruitData); const r = useQuery({ queryKey: ["recruit"], queryFn: () => rd() });
+  const t = h.tasks;
+  return <section>
+    <Title k="Overview" t="Your agency at a glance" d="Recruiters, employees, open work and placements in one place." />
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4"><Stat k="Recruiters" v={h.members.filter((m) => m.role === "recruiter" && m.active).length} /><Stat k="Employee logins" v={h.members.filter((m) => m.role === "employee" && m.active).length} /><Stat k="Waiting your review" v={t.filter((x) => x.status === "submitted").length} /><Stat k="Work delivered" v={t.filter((x) => x.status === "approved").length} />
+      <Stat k="Open jobs" v={r.data?.jobs.filter((j) => j.status === "open").length ?? "…"} /><Stat k="Candidates" v={r.data?.candidates.length ?? "…"} /><Stat k="Active employees" v={r.data?.employees.filter((e) => e.status === "active").length ?? "…"} /><Stat k="Clients" v={r.data?.clients.filter((c) => c.status === "active").length ?? "…"} /></div>
+    <div className={cn(card, "mt-4")}><p className="mb-2 text-sm font-semibold">Needs your review</p>{t.filter((x) => x.status === "submitted").slice(0, 6).map((x) => <p key={x.id} className="border-t border-shop-line py-2 text-sm">{x.title} · <span className="text-shop-muted">{h.members.find((m) => m.id === x.member_id)?.name}</span></p>)}{!t.some((x) => x.status === "submitted") && <p className="text-sm text-shop-muted">Nothing waiting. <Link to="/hr" search={{ v: "tasks" }} className="underline">Assign a task</Link>.</p>}</div>
+  </section>;
+}
+
+function Team({ h }: { h: Home }) {
+  const refresh = useRefresh(); const create = useServerFn(createHrMember), upd = useServerFn(updateHrMember);
+  const rd = useServerFn(getRecruitData); const r = useQuery({ queryKey: ["recruit"], queryFn: () => rd() });
+  const [f, setF] = useState<null | { name: string; email: string; password: string; role: "recruiter" | "employee"; employee_id: string }>(null);
+  return <section>
+    <Title k="Team & Logins" t="Your recruiters and employees" d="Create a login for each recruiter or placed employee. They sign in on the normal sign-in page and only see their own HR workspace." a={<Button className="bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90" onClick={() => setF({ name: "", email: "", password: "", role: "recruiter", employee_id: "" })}><Plus className="size-4" />Add person</Button>} />
+    <div className="overflow-x-auto rounded-lg border border-shop-line bg-shop-surface"><table className="w-full min-w-[640px] text-sm"><thead className="bg-shop-soft text-left text-[10px] uppercase tracking-[0.12em] text-shop-muted"><tr><th className="px-3 py-2">Name</th><th className="px-3 py-2">Role</th><th className="px-3 py-2">Open / done</th><th className="px-3 py-2">Access</th><th /></tr></thead><tbody>
+      {h.members.map((m) => <tr key={m.id} className="border-t border-shop-line"><td className="px-3 py-2"><p className="font-semibold">{m.name}</p><p className="text-xs text-shop-muted">{m.email}</p></td><td className="px-3 py-2 capitalize">{m.role}</td><td className="px-3 py-2 tabular-nums">{h.tasks.filter((t) => t.member_id === m.id && t.status !== "approved").length} / {h.tasks.filter((t) => t.member_id === m.id && t.status === "approved").length}</td><td className="px-3 py-2">{m.active ? "Active" : "Paused"}</td>
+        <td className="px-3 py-2"><div className="flex justify-end gap-1"><Button size="sm" variant="outline" onClick={() => { const p = prompt(`New password for ${m.name} (min 8 characters)`); if (p) void run(upd({ data: { id: m.id, password: p } }), "Password updated", refresh); }}>Set password</Button><Button size="sm" variant="outline" onClick={() => void run(upd({ data: { id: m.id, active: !m.active } }), m.active ? "Access paused" : "Access restored", refresh)}>{m.active ? "Pause" : "Restore"}</Button><Button size="sm" variant="ghost" aria-label="Remove" onClick={() => { if (confirm(`Remove ${m.name} and delete their login?`)) void run(upd({ data: { id: m.id, remove: true } }), "Removed", refresh); }}><Trash2 className="size-4" /></Button></div></td></tr>)}
+    </tbody></table>{!h.members.length && <p className="p-6 text-center text-sm text-shop-muted">No team yet. Add your first recruiter.</p>}</div>
+    {f && <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-label="Add person"><form className={cn(card, "grid w-full max-w-md gap-3")} onSubmit={async (e) => { e.preventDefault(); if (await run(create({ data: { ...f, employee_id: f.employee_id || null } }), `Login created for ${f.name}`, refresh)) setF(null); }}>
+      <h2 className="font-shop-display text-lg font-bold">Add person</h2>
+      <div className="grid grid-cols-2 gap-2">{(["recruiter", "employee"] as const).map((x) => <button type="button" key={x} onClick={() => setF({ ...f, role: x })} className={cn("rounded-md border p-2 text-sm font-semibold capitalize", f.role === x ? "border-shop-coral bg-shop-coral/10" : "border-shop-line")}>{x}</button>)}</div>
+      <label className="text-xs font-semibold">Full name<input required className={inp} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+      <label className="text-xs font-semibold">Email (used to sign in)<input required type="email" className={inp} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+      <label className="text-xs font-semibold">Password (min 8 characters)<input required minLength={8} className={inp} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></label>
+      {f.role === "employee" && <label className="text-xs font-semibold">Link to employee record (optional)<select className={inp} value={f.employee_id} onChange={(e) => setF({ ...f, employee_id: e.target.value })}><option value="">—</option>{r.data?.employees.map((x) => <option key={x.id} value={x.id}>{x.name}{x.role ? ` · ${x.role}` : ""}</option>)}</select></label>}
+      <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setF(null)}>Cancel</Button><Button type="submit" className="bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90">Create login</Button></div>
+    </form></div>}
+  </section>;
+}
+
+function Assign({ h }: { h: Home }) {
+  const refresh = useRefresh(); const save = useServerFn(saveHrTask), act = useServerFn(actOnHrTask);
+  const rd = useServerFn(getRecruitData); const r = useQuery({ queryKey: ["recruit"], queryFn: () => rd() });
+  const [step, setStep] = useState<null | { member_id: string; preset: string; title: string; base: string; instructions: string; client_id: string; due_date: string; priority: "low" | "normal" | "high" }>(null);
+  const member = h.members.find((m) => m.id === step?.member_id);
+  const presets = member ? hrPresets[member.role] : [];
+  return <section>
+    <Title k="Assign & Review" t="Give work, approve results" d="Pick a person, choose a ready-made instruction, add your own notes if needed. Approved work appears in Work Delivered." a={<Button disabled={!h.members.length} className="bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90" onClick={() => setStep({ member_id: h.members[0]?.id ?? "", preset: "", title: "", base: "", instructions: "", client_id: "", due_date: "", priority: "normal" })}><Plus className="size-4" />Assign task</Button>} />
+    <TaskList tasks={h.tasks.filter((t) => t.status !== "approved")} h={h} owner onAct={(id, action, note) => run(act({ data: { id, action, ...(note ? { note } : {}) } }), action === "approve" ? "Approved" : action === "return" ? "Sent back" : "Deleted", refresh)} />
+    {step && <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-label="Assign task"><form className={cn(card, "grid max-h-[92vh] w-full max-w-lg gap-3 overflow-y-auto")} onSubmit={async (e) => { e.preventDefault(); const instr = [step.base, step.instructions].filter(Boolean).join("\n\nExtra instructions: "); if (await run(save({ data: { member_id: step.member_id, title: step.title, preset: step.preset || null, instructions: instr || null, client_id: step.client_id || null, due_date: step.due_date || null, priority: step.priority } }), "Task assigned", refresh)) setStep(null); }}>
+      <h2 className="font-shop-display text-lg font-bold">Assign task</h2>
+      <label className="text-xs font-semibold">1 · Who<select className={inp} value={step.member_id} onChange={(e) => setStep({ ...step, member_id: e.target.value, preset: "", title: "", base: "" })}>{h.members.filter((m) => m.active).map((m) => <option key={m.id} value={m.id}>{m.name} ({m.role})</option>)}</select></label>
+      <p className="text-xs font-semibold">2 · What (ready-made instructions)</p>
+      <div className="grid gap-2 sm:grid-cols-2">{presets.map((p) => <button type="button" key={p.key} onClick={() => setStep({ ...step, preset: p.key, title: p.title, base: p.text })} className={cn("rounded-md border p-2 text-left text-sm", step.preset === p.key ? "border-shop-coral bg-shop-coral/10" : "border-shop-line")}><p className="font-semibold">{p.title}</p><p className="line-clamp-2 text-xs text-shop-muted">{p.text}</p></button>)}<button type="button" onClick={() => setStep({ ...step, preset: "", title: "", base: "" })} className={cn("rounded-md border p-2 text-left text-sm", !step.preset ? "border-shop-coral bg-shop-coral/10" : "border-shop-line")}><p className="font-semibold">Custom task</p><p className="text-xs text-shop-muted">Write your own</p></button></div>
+      <label className="text-xs font-semibold">Task title<input required className={inp} value={step.title} onChange={(e) => setStep({ ...step, title: e.target.value })} /></label>
+      {step.base && <p className="rounded-md bg-shop-soft p-2 text-xs">{step.base}</p>}
+      <label className="text-xs font-semibold">3 · Your extra instructions (optional)<textarea className="min-h-20 w-full rounded-md border border-shop-line bg-shop-surface p-2 text-sm" value={step.instructions} onChange={(e) => setStep({ ...step, instructions: e.target.value })} /></label>
+      <div className="grid gap-2 sm:grid-cols-3"><label className="text-xs font-semibold">Client<select className={inp} value={step.client_id} onChange={(e) => setStep({ ...step, client_id: e.target.value })}><option value="">—</option>{r.data?.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label className="text-xs font-semibold">Due<input type="date" className={inp} value={step.due_date} onChange={(e) => setStep({ ...step, due_date: e.target.value })} /></label><label className="text-xs font-semibold">Priority<select className={inp} value={step.priority} onChange={(e) => setStep({ ...step, priority: e.target.value as "normal" })}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label></div>
+      <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setStep(null)}>Cancel</Button><Button type="submit" className="bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90">Assign</Button></div>
+    </form></div>}
+  </section>;
+}
+
+function TaskList({ tasks, h, owner, onAct }: { tasks: Task[]; h: Home; owner?: boolean; onAct: (id: string, action: "submit" | "approve" | "return" | "delete", note?: string, link?: string) => Promise<boolean> }) {
+  const [sub, setSub] = useState<Record<string, { note: string; link: string }>>({});
+  if (!tasks.length) return <p className={cn(card, "text-center text-sm text-shop-muted")}>No open tasks.</p>;
+  return <div className="space-y-3">{tasks.map((t) => { const s = sub[t.id] ?? { note: t.submission_note ?? "", link: t.submission_link ?? "" }; return (
+    <div key={t.id} className={card}>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><div className="min-w-0"><p className="font-semibold">{t.title}</p><p className="text-xs text-shop-muted">{owner ? `${h.members.find((m) => m.id === t.member_id)?.name ?? "—"} · ` : ""}{t.due_date ? `Due ${t.due_date}` : "No due date"} · {t.priority} priority</p></div><Pill s={t.status} /></div>
+      {t.instructions && <p className="mt-2 whitespace-pre-line rounded-md bg-shop-soft p-2 text-sm">{t.instructions}</p>}
+      {t.review_note && t.status === "returned" && <p className="mt-2 text-sm text-destructive">Owner's note: {t.review_note}</p>}
+      {owner ? <>
+        {t.submission_note && <div className="mt-2 border-t border-shop-line pt-2 text-sm"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-shop-muted">Submitted work</p><p className="whitespace-pre-line">{t.submission_note}</p>{t.submission_link && <a className="text-xs underline" href={t.submission_link} target="_blank" rel="noreferrer">{t.submission_link}</a>}</div>}
+        <div className="mt-3 flex flex-wrap justify-end gap-2">{t.status === "submitted" && <><Button size="sm" variant="outline" onClick={() => { const n = prompt("What should be changed?"); if (n) void onAct(t.id, "return", n); }}>Send back</Button><Button size="sm" className="bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90" onClick={() => void onAct(t.id, "approve")}>Approve</Button></>}<Button size="sm" variant="ghost" aria-label="Delete task" onClick={() => { if (confirm("Delete this task?")) void onAct(t.id, "delete"); }}><Trash2 className="size-4" /></Button></div>
+      </> : <div className="mt-3 grid gap-2">
+        <textarea aria-label="Describe your work" placeholder="Describe what you did" className="min-h-20 w-full rounded-md border border-shop-line bg-shop-surface p-2 text-sm" value={s.note} onChange={(e) => setSub({ ...sub, [t.id]: { ...s, note: e.target.value } })} />
+        <input aria-label="Proof link" placeholder="Link to proof (optional, https://…)" className={inp} value={s.link} onChange={(e) => setSub({ ...sub, [t.id]: { ...s, link: e.target.value } })} />
+        <div className="flex justify-end"><Button size="sm" className="bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90" onClick={() => void onAct(t.id, "submit", s.note, s.link)}>{t.status === "submitted" ? "Update submission" : "Submit work"}</Button></div>
+      </div>}
+    </div>); })}</div>;
+}
+
+function MyTasks({ h }: { h: Home }) {
+  const refresh = useRefresh(); const act = useServerFn(actOnHrTask);
+  const open = h.tasks.filter((t) => t.status !== "approved");
+  return <section><Title k={`Hi ${h.me.name.split(" ")[0]}`} t="My tasks" d="Follow the instructions, then submit what you did. Your agency reviews and approves it." />
+    <div className="mb-4 grid grid-cols-3 gap-2"><Stat k="To do" v={open.filter((t) => t.status === "todo" || t.status === "returned").length} /><Stat k="Waiting review" v={open.filter((t) => t.status === "submitted").length} /><Stat k="Approved" v={h.tasks.length - open.length} /></div>
+    <TaskList tasks={open} h={h} onAct={(id, action, note, link) => run(act({ data: { id, action, ...(note ? { note } : {}), ...(link ? { link } : {}) } }), "Work submitted", refresh)} /></section>;
+}
+
+function Work({ h }: { h: Home }) {
+  const done = h.tasks.filter((t) => t.status === "approved");
+  const [who, setWho] = useState("");
+  const list = done.filter((t) => !who || t.member_id === who);
+  return <section><Title k="Work Delivered" t={h.me.role === "owner" ? "Work your team delivered" : "My delivered work"} d="Every task approved by the agency, with what was done and the proof." />
+    {h.me.role === "owner" && <select aria-label="Filter by person" className={cn(inp, "mb-4 max-w-xs")} value={who} onChange={(e) => setWho(e.target.value)}><option value="">Everyone</option>{h.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>}
+    {!list.length && <p className={cn(card, "text-center text-sm text-shop-muted")}>No approved work yet.</p>}
+    <ol className="space-y-3 border-l border-shop-line pl-4">{list.map((t) => <li key={t.id} className={cn(card, "relative")}><span className="absolute -left-[22px] top-5 size-3 rounded-full bg-tier1" />
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><p className="font-semibold">{t.title}</p><span className="text-xs tabular-nums text-shop-muted">{t.approved_at?.slice(0, 10)}</span></div>
+      {h.me.role === "owner" && <p className="text-xs text-shop-muted">{h.members.find((m) => m.id === t.member_id)?.name ?? "Former member"}</p>}
+      {t.submission_note && <p className="mt-2 whitespace-pre-line text-sm">{t.submission_note}</p>}
+      {t.submission_link && <a className="mt-1 inline-block text-xs underline" href={t.submission_link} target="_blank" rel="noreferrer">View proof</a>}
+      {t.review_note && <p className="mt-2 text-xs text-shop-muted">Owner: {t.review_note}</p>}</li>)}</ol></section>;
+}
+
+function Placement({ h }: { h: Home }) {
+  const p = h.placement;
+  return <section><Title k="My placement" t={p?.role ?? "Your placement"} d="Your current job details from the agency." />
+    {!p ? <p className={cn(card, "text-sm text-shop-muted")}>Your agency hasn't linked your placement yet.</p> : <div className={cn(card, "grid gap-3 sm:grid-cols-2")}>{([["Name", p.name], ["Role", p.role ?? "—"], ["Placed with", p.client ?? "Agency staff"], ["Status", p.status], ["Start date", p.start_date ?? "—"], ["Contract end", p.end_date ?? "Ongoing"]] as const).map(([k, v]) => <div key={k}><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-shop-muted">{k}</p><p className="font-semibold capitalize">{v}</p></div>)}</div>}</section>;
+}

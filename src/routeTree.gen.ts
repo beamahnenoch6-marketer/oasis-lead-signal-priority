@@ -36,6 +36,7 @@ import { Route as AuthenticatedAutomationsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
 import { Route as AuthenticatedContentRouteImport } from './routes/_authenticated/content'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedHrRouteImport } from './routes/_authenticated/hr'
 import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
 import { Route as AuthenticatedMyStockRouteImport } from './routes/_authenticated/my-stock'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -238,6 +239,11 @@ const AuthenticatedContentRoute = AuthenticatedContentRouteImport.update({
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHrRoute = AuthenticatedHrRouteImport.update({
+  id: '/hr',
+  path: '/hr',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedLeadsRoute = AuthenticatedLeadsRouteImport.update({
@@ -620,6 +626,7 @@ export interface FileRoutesByFullPath {
   '/billing': typeof AuthenticatedBillingRoute
   '/content': typeof AuthenticatedContentRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/hr': typeof AuthenticatedHrRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/my-stock': typeof AuthenticatedMyStockRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -714,6 +721,7 @@ export interface FileRoutesByTo {
   '/billing': typeof AuthenticatedBillingRoute
   '/content': typeof AuthenticatedContentRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/hr': typeof AuthenticatedHrRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/my-stock': typeof AuthenticatedMyStockRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -812,6 +820,7 @@ export interface FileRoutesById {
   '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/content': typeof AuthenticatedContentRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/hr': typeof AuthenticatedHrRoute
   '/_authenticated/leads': typeof AuthenticatedLeadsRoute
   '/_authenticated/my-stock': typeof AuthenticatedMyStockRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
@@ -910,6 +919,7 @@ export interface FileRouteTypes {
     | '/billing'
     | '/content'
     | '/dashboard'
+    | '/hr'
     | '/leads'
     | '/my-stock'
     | '/onboarding'
@@ -1004,6 +1014,7 @@ export interface FileRouteTypes {
     | '/billing'
     | '/content'
     | '/dashboard'
+    | '/hr'
     | '/leads'
     | '/my-stock'
     | '/onboarding'
@@ -1101,6 +1112,7 @@ export interface FileRouteTypes {
     | '/_authenticated/billing'
     | '/_authenticated/content'
     | '/_authenticated/dashboard'
+    | '/_authenticated/hr'
     | '/_authenticated/leads'
     | '/_authenticated/my-stock'
     | '/_authenticated/onboarding'
@@ -1409,6 +1421,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/hr': {
+      id: '/_authenticated/hr'
+      path: '/hr'
+      fullPath: '/hr'
+      preLoaderRoute: typeof AuthenticatedHrRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/leads': {
@@ -1896,6 +1915,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBillingRoute: typeof AuthenticatedBillingRoute
   AuthenticatedContentRoute: typeof AuthenticatedContentRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedHrRoute: typeof AuthenticatedHrRoute
   AuthenticatedLeadsRoute: typeof AuthenticatedLeadsRoute
   AuthenticatedMyStockRoute: typeof AuthenticatedMyStockRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
@@ -1913,6 +1933,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBillingRoute: AuthenticatedBillingRoute,
   AuthenticatedContentRoute: AuthenticatedContentRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedHrRoute: AuthenticatedHrRoute,
   AuthenticatedLeadsRoute: AuthenticatedLeadsRoute,
   AuthenticatedMyStockRoute: AuthenticatedMyStockRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
