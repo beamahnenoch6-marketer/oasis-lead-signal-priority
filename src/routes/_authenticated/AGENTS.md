@@ -1,0 +1,1 @@
+- HR team pages: `hr_members.features` (null = role defaults in `hr.ts` `memberFeatures`) decides which extra HR pages a recruiter/employee sees; owner edits via Team → Features — one per-person switch.
