@@ -1,20 +1,20 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Award, BadgeCheck, Building2, ClipboardList, Home as HomeIcon, ListChecks, LogOut, Menu, Plus, Trash2, UserSearch, Users, X, Megaphone, BarChart3, MessageCircle, Wallet, Sparkles, type LucideIcon } from "lucide-react";
+import { Award, BadgeCheck, Building2, ClipboardList, Home as HomeIcon, ListChecks, LogOut, Menu, Plus, Trash2, UserSearch, Users, X, Megaphone, BarChart3, MessageCircle, Wallet, Sparkles, Palette, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { AddonStore, AddonTool, useHrAddons } from "@/components/hr/hr-addons";
 import { RecruitView } from "@/components/business/recruit-views";
-import { actOnHrTask, createHrMember, getHrHome, saveHrTask, updateHrMember } from "@/lib/hr.functions";
+import { actOnHrTask, createHrMember, getHrHome, saveHrBrand, saveHrTask, updateHrMember } from "@/lib/hr.functions";
 import { getRecruitData } from "@/lib/recruit.functions";
 import { hrPresets, hrStatus, hrMemberFeatures, memberFeatures, type HrRole, type HrFeature } from "@/lib/hr";
 import { useSignOut } from "@/components/oasis/account-actions";
 
-type V = "home" | "team" | "tasks" | "work" | "rclients" | "candidates" | "workforce" | "forms" | "placement" | "addons" | "marketing" | "reports" | "messaging" | "payroll";
-const views: V[] = ["home", "team", "tasks", "work", "rclients", "candidates", "workforce", "forms", "placement", "addons", "marketing", "reports", "messaging", "payroll"];
+type V = "home" | "team" | "tasks" | "work" | "rclients" | "candidates" | "workforce" | "forms" | "placement" | "addons" | "marketing" | "reports" | "messaging" | "payroll" | "brand";
+const views: V[] = ["home", "team", "tasks", "work", "rclients", "candidates", "workforce", "forms", "placement", "addons", "marketing", "reports", "messaging", "payroll", "brand"];
 
 export const Route = createFileRoute("/_authenticated/hr")({
   validateSearch: (s: Record<string, unknown>): { v?: V; reference?: string } => ({ ...(views.includes(s["v"] as V) ? { v: s["v"] as V } : {}), ...(typeof s["reference"] === "string" ? { reference: s["reference"] } : {}) }),
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/hr")({
 type Home = Awaited<ReturnType<typeof getHrHome>>;
 type Task = Home["tasks"][number];
 const nav: Record<HrRole, { v: V; l: string; i: LucideIcon }[]> = {
-  owner: [{ v: "home", l: "Overview", i: HomeIcon }, { v: "team", l: "Team & Logins", i: Users }, { v: "tasks", l: "Assign & Review", i: ListChecks }, { v: "work", l: "Work Delivered", i: Award }, { v: "rclients", l: "Clients & Job Orders", i: Building2 }, { v: "candidates", l: "Candidates", i: UserSearch }, { v: "workforce", l: "Employees", i: BadgeCheck }, { v: "forms", l: "Forms", i: ClipboardList }, { v: "marketing", l: "Marketing Kit", i: Megaphone }, { v: "reports", l: "Reports", i: BarChart3 }, { v: "messaging", l: "Messaging", i: MessageCircle }, { v: "payroll", l: "Payroll", i: Wallet }, { v: "addons", l: "Add-ons store", i: Sparkles }],
+  owner: [{ v: "home", l: "Overview", i: HomeIcon }, { v: "team", l: "Team & Logins", i: Users }, { v: "tasks", l: "Assign & Review", i: ListChecks }, { v: "work", l: "Work Delivered", i: Award }, { v: "rclients", l: "Clients & Job Orders", i: Building2 }, { v: "candidates", l: "Candidates", i: UserSearch }, { v: "workforce", l: "Employees", i: BadgeCheck }, { v: "forms", l: "Forms", i: ClipboardList }, { v: "marketing", l: "Marketing Kit", i: Megaphone }, { v: "reports", l: "Reports", i: BarChart3 }, { v: "messaging", l: "Messaging", i: MessageCircle }, { v: "payroll", l: "Payroll", i: Wallet }, { v: "addons", l: "Add-ons store", i: Sparkles }, { v: "brand", l: "Branding", i: Palette }],
   recruiter: [{ v: "home", l: "My tasks", i: ListChecks }, { v: "work", l: "My delivered work", i: Award }, { v: "candidates", l: "Candidates", i: UserSearch }, { v: "rclients", l: "Clients & Job Orders", i: Building2 }, { v: "forms", l: "Forms", i: ClipboardList }, { v: "marketing", l: "Marketing Kit", i: Megaphone }, { v: "messaging", l: "Messaging", i: MessageCircle }],
   employee: [{ v: "home", l: "My tasks", i: ListChecks }, { v: "work", l: "My delivered work", i: Award }, { v: "placement", l: "My placement", i: BadgeCheck }],
 };
@@ -51,13 +51,14 @@ function HrApp() {
   const cur = items.some((x) => x.v === v) ? v : "home";
   const side = <nav className="space-y-1">{items.map((x) => (["marketing", "reports", "messaging", "payroll"] as V[]).includes(x.v) && !ad.data?.active[x.v as "marketing"] && role !== "owner" ? null : <Link key={x.v} to="/hr" search={{ v: x.v }} onClick={() => setOpen(false)} className={cn("flex items-center gap-2 rounded-md px-3 py-2 text-sm", cur === x.v ? "bg-shop-coral text-shop-on-coral" : "hover:bg-shop-line/40")}><x.i className="size-4 shrink-0" />{x.l}{(["marketing", "reports", "messaging", "payroll"] as V[]).includes(x.v) && !ad.data?.active[x.v as "marketing"] && <span className="ml-auto text-[10px] uppercase opacity-70">Locked</span>}</Link>)}
     <button onClick={() => void signOut()} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-shop-line/40"><LogOut className="size-4" />Sign out</button></nav>;
-  return <div className="min-h-screen bg-shop-soft text-foreground lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
+  return <div style={h.brand.color ? ({ "--shop-coral": h.brand.color, "--shop-on-coral": onColor(h.brand.color) } as CSSProperties) : undefined} className="min-h-screen bg-shop-soft text-foreground lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
     <aside className="hidden border-r border-shop-line bg-shop-surface p-4 lg:block"><Brand h={h} />{side}</aside>
     <header className="flex items-center justify-between border-b border-shop-line bg-shop-surface px-4 py-3 lg:hidden"><Brand h={h} /><button aria-label="Menu" onClick={() => setOpen(true)}><Menu className="size-5" /></button></header>
     {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setOpen(false)}><aside className="h-full w-72 bg-shop-surface p-4" onClick={(e) => e.stopPropagation()}><div className="flex justify-between"><Brand h={h} /><button aria-label="Close menu" onClick={() => setOpen(false)}><X className="size-5" /></button></div>{side}</aside></div>}
     <main className="min-w-0 p-3 sm:p-6">
       {cur === "home" && (role === "owner" ? <Overview h={h} /> : <MyTasks h={h} />)}
       {cur === "team" && <Team h={h} />}
+      {cur === "brand" && <BrandSettings h={h} />}
       {cur === "tasks" && <Assign h={h} />}
       {cur === "work" && <Work h={h} />}
       {cur === "placement" && <Placement h={h} />}
@@ -67,7 +68,23 @@ function HrApp() {
     </main>
   </div>;
 }
-function Brand({ h }: { h: Home }) { return <div className="mb-5 min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-shop-muted">KnL HR · {h.me.role === "owner" ? "Agency owner" : h.me.role}</p><p className="truncate font-shop-display text-lg font-bold">{h.me.agency || "Your agency"}</p></div>; }
+function onColor(hex: string) { const n = parseInt(hex.slice(1), 16); const l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; return l > 0.6 ? "#111111" : "#ffffff"; }
+function Brand({ h }: { h: Home }) { return <div className="mb-5 flex min-w-0 items-center gap-3">{h.brand.logo && <img src={h.brand.logo} alt="" className="size-10 shrink-0 rounded-md border border-shop-line bg-white object-contain" />}<div className="min-w-0"><p className="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-shop-muted">{h.brand.tagline || `${h.me.role === "owner" ? "Agency owner" : h.me.role}`}</p><p className="truncate font-shop-display text-lg font-bold">{h.brand.name || h.me.agency || "Your agency"}</p></div></div>; }
+function BrandSettings({ h }: { h: Home }) {
+  const qc = useQueryClient(); const save = useServerFn(saveHrBrand);
+  const [name, setName] = useState(h.brand.name ?? h.me.agency); const [tagline, setTagline] = useState(h.brand.tagline ?? "");
+  const [color, setColor] = useState(h.brand.color ?? "#d4a72c"); const [logo, setLogo] = useState<string | null>(h.brand.logo); const [busy, setBusy] = useState(false);
+  const pick = (f: File | undefined) => { if (!f) return; if (f.size > 250_000) { toast.error("Logo must be under 250 KB."); return; } const r = new FileReader(); r.onload = () => setLogo(String(r.result)); r.readAsDataURL(f); };
+  const submit = async (reset = false) => { setBusy(true); try { await save({ data: reset ? { name: null, tagline: null, color: null, logo: null } : { name: name.trim() || null, tagline: tagline.trim() || null, color, logo } }); await qc.invalidateQueries({ queryKey: ["hr-home"] }); toast.success(reset ? "Branding reset." : "Branding saved."); } catch (e) { toast.error(e instanceof Error ? e.message : "Could not save."); } finally { setBusy(false); } };
+  return <div className="max-w-2xl space-y-4"><div><h1 className="font-shop-display text-2xl font-bold">Branding</h1><p className="text-sm text-shop-muted">Your company name, logo and colour appear on your workspace for you and your whole team.</p></div>
+    <div className={cn(card, "space-y-4")}>
+      <label className="block text-sm font-medium">Company name<input className={cn(inp, "mt-1")} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
+      <label className="block text-sm font-medium">Tagline<input className={cn(inp, "mt-1")} value={tagline} maxLength={140} placeholder="e.g. Placing great people since 2015" onChange={(e) => setTagline(e.target.value)} /></label>
+      <div className="text-sm font-medium">Logo<div className="mt-1 flex items-center gap-3">{logo ? <img src={logo} alt="Logo preview" className="size-16 rounded-md border border-shop-line bg-white object-contain" /> : <div className="grid size-16 place-items-center rounded-md border border-dashed border-shop-line text-xs text-shop-muted">None</div>}<label className="cursor-pointer rounded-md border border-shop-line px-3 py-2 text-sm">Upload logo<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} /></label>{logo && <button className="text-sm underline" onClick={() => setLogo(null)}>Remove</button>}</div><p className="mt-1 text-xs text-shop-muted">PNG, JPG, WEBP or SVG, under 250 KB.</p></div>
+      <label className="flex items-center gap-3 text-sm font-medium">Brand colour<input type="color" aria-label="Brand colour" value={color} onChange={(e) => setColor(e.target.value)} className="h-10 w-16 cursor-pointer rounded border border-shop-line" /><span className="font-mono text-xs">{color}</span><span className="rounded-md px-3 py-1.5 text-xs" style={{ background: color, color: onColor(color) }}>Preview</span></label>
+      <div className="flex flex-wrap gap-2"><Button disabled={busy} onClick={() => void submit()}>Save branding</Button><Button variant="outline" disabled={busy} onClick={() => void submit(true)}>Reset to default</Button></div>
+    </div></div>;
+}
 function Title({ k, t, d, a }: { k: string; t: string; d: string; a?: React.ReactNode }) { return <div className="mb-4 grid gap-3 sm:flex sm:items-end sm:justify-between"><div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-shop-muted">{k}</p><h1 className="mt-1 font-shop-display text-2xl font-bold">{t}</h1><p className="mt-1 max-w-2xl text-sm text-shop-muted">{d}</p></div>{a}</div>; }
 function Stat({ k, v }: { k: string; v: string | number }) { return <div className="rounded-lg border border-shop-line bg-shop-surface p-3"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-shop-muted">{k}</p><p className="mt-1 text-2xl font-bold tabular-nums">{v}</p></div>; }
 const Pill = ({ s }: { s: string }) => <span className={cn("rounded-full border px-2 py-0.5 text-[11px] font-semibold", s === "approved" ? "border-tier1/40 bg-tier1/10 text-tier1" : s === "submitted" ? "border-tier2/40 bg-tier2/10 text-tier2" : s === "returned" ? "border-destructive/40 text-destructive" : "border-shop-line text-shop-muted")}>{hrStatus[s] ?? s}</span>;

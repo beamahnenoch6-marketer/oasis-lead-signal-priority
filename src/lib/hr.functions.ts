@@ -32,9 +32,12 @@ export const getHrHome = createServerFn({ method: "POST" }).middleware([requireS
     me.role === "owner" ? tq : tq.eq("member_id", me.memberId!),
     me.employeeId ? d.from("recruit_employees").select("name,role,start_date,end_date,status,client_id").eq("id", me.employeeId).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const ag = await d.from("hr_agencies").select("brand_name,brand_tagline,brand_color,brand_logo").eq("partner_id", me.partnerId).maybeSingle();
+  const brand = { name: (ag.data?.brand_name as string | null) ?? null, tagline: (ag.data?.brand_tagline as string | null) ?? null, color: (ag.data?.brand_color as string | null) ?? null, logo: (ag.data?.brand_logo as string | null) ?? null };
   const clientName = placement.data?.client_id ? (await d.from("recruit_clients").select("name").eq("id", placement.data.client_id).maybeSingle()).data?.name ?? null : null;
   return {
     me,
+    brand,
     members: (members.data ?? []) as { id: string; role: "recruiter" | "employee"; name: string; email: string; employee_id: string | null; active: boolean; created_at: string; features: string[] | null }[],
     tasks: (tasks.data ?? []) as { id: string; member_id: string; client_id: string | null; title: string; preset: string | null; instructions: string | null; due_date: string | null; priority: string; status: string; submission_note: string | null; submission_link: string | null; review_note: string | null; submitted_at: string | null; approved_at: string | null; created_at: string }[],
     placement: placement.data ? { ...(placement.data as { name: string; role: string | null; start_date: string | null; end_date: string | null; status: string }), client: clientName } : null,
@@ -98,5 +101,19 @@ export const actOnHrTask = createServerFn({ method: "POST" }).middleware([requir
     if (data.action === "delete") await d.from("hr_tasks").delete().eq("id", data.id);
     else if (data.action === "approve") await d.from("hr_tasks").update({ status: "approved", approved_at: new Date().toISOString(), review_note: data.note || null }).eq("id", data.id);
     else await d.from("hr_tasks").update({ status: "returned", review_note: data.note || "Please revise." }).eq("id", data.id);
+    return { ok: true };
+  });
+
+export const saveHrBrand = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    name: z.string().trim().max(80).nullable(),
+    tagline: z.string().trim().max(140).nullable(),
+    color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Pick a valid colour").nullable(),
+    logo: z.string().max(400_000, "Logo is too large — use an image under 250 KB").refine((v) => /^data:image\/(png|jpeg|webp|svg\+xml);base64,/.test(v), "Logo must be a PNG, JPG, WEBP or SVG image").nullable(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const me = await owner(context.supabase, context.userId);
+    const r = await (await db()).from("hr_agencies").update({ brand_name: data.name || null, brand_tagline: data.tagline || null, brand_color: data.color, brand_logo: data.logo }).eq("partner_id", me.partnerId);
+    if (r.error) throw new Error("Could not save your branding.");
     return { ok: true };
   });
