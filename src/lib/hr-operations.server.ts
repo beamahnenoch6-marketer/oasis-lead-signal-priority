@@ -5,7 +5,7 @@ export async function operationsScope(userId: string, feature: HrFeature = 'cand
   const agency = seat ? (await db.from('hr_agencies').select('*').eq('partner_id', seat.partner_id).maybeSingle()).data : (await db.from('hr_agencies').select('*').eq('owner_user_id', userId).maybeSingle()).data;
   if (!agency?.active || (seat && !seat.active)) throw new Error('Your agency access is not active.');
   if (seat && (seat.role !== 'recruiter' || !memberFeatures('recruiter', seat.features).includes(feature))) throw new Error('Your agency owner has not enabled this tool for you.');
-  if ((feature === 'payroll' || feature === 'fees') && seat) { const { agencyAddons } = await import('./hr-addons.server'); if (!(await agencyAddons(agency.partner_id)).payroll) throw new Error('Your agency needs the Payroll add-on.'); }
+  if (feature === 'payroll' && seat) { const { agencyAddons } = await import('./hr-addons.server'); if (!(await agencyAddons(agency.partner_id)).payroll) throw new Error('Your agency needs the Payroll add-on.'); }
   return { db, partnerId: agency.partner_id, owner: !seat };
 }
 export async function assertAgencyRecord(scope: Awaited<ReturnType<typeof operationsScope>>, entity: 'clients'|'candidates'|'employees', id: string) {

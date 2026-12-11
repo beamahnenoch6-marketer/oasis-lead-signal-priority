@@ -209,9 +209,9 @@
 - [ ] Verify signed-in Admin Team history and proof display (external Supabase session unavailable)
 
 # HR hiring operations
-- [ ] Build screening and employer interview desk with recruiter assignment
-- [ ] Add private company/candidate/employee document upload and download
-- [ ] Add salary percentage fee ledger and payment records
-- [ ] Verify owner and recruiter workflows, downloads and fee calculation
+- [x] Build screening and employer interview desk with recruiter assignment
+- [x] Add private company/candidate/employee document upload and download
+- [x] Add salary percentage fee ledger and payment records
+- [x] Verify owner and recruiter workflows, downloads and fee calculation
 - [x] Confirm fee collection frequency: first month or installments of the same total
-- [ ] Support first-month salary fee installments without recurring extra charges
+- [x] Support first-month salary fee installments without recurring extra charges
