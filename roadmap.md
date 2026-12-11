@@ -207,3 +207,10 @@
 - [x] Show older admin-approved tasks in a dedicated history on the Admin Team page
 - [x] Verify historical-task selection tests and preview build; database contains two approved tasks
 - [ ] Verify signed-in Admin Team history and proof display (external Supabase session unavailable)
+
+# HR hiring operations
+- [ ] Build screening and employer interview desk with recruiter assignment
+- [ ] Add private company/candidate/employee document upload and download
+- [ ] Add salary percentage fee ledger and payment records
+- [ ] Verify owner and recruiter workflows, downloads and fee calculation
+- [ ] Confirm fee collection frequency with agency owner
