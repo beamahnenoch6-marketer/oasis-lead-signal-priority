@@ -2329,6 +2329,7 @@ export type Database = {
           created_at: string
           email: string
           employee_id: string | null
+          features: string[] | null
           id: string
           name: string
           partner_id: string
@@ -2342,6 +2343,7 @@ export type Database = {
           created_at?: string
           email: string
           employee_id?: string | null
+          features?: string[] | null
           id?: string
           name: string
           partner_id: string
@@ -2354,6 +2356,7 @@ export type Database = {
           created_at?: string
           email?: string
           employee_id?: string | null
+          features?: string[] | null
           id?: string
           name?: string
           partner_id?: string

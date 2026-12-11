@@ -15,3 +15,26 @@ export const hrPresets = {
 } as const;
 export type HrRole = "owner" | "recruiter" | "employee";
 export const hrStatus: Record<string, string> = { todo: "To do", submitted: "Waiting review", approved: "Approved", returned: "Needs changes" };
+
+/** Pages the agency owner can switch on per team member; "My tasks" and "Delivered work" are always on. */
+export const hrMemberFeatures = [
+  { key: "candidates", label: "Candidates" },
+  { key: "rclients", label: "Clients & Job Orders" },
+  { key: "workforce", label: "Employees" },
+  { key: "forms", label: "Forms" },
+  { key: "placement", label: "My placement" },
+  { key: "marketing", label: "Marketing Kit" },
+  { key: "messaging", label: "Messaging" },
+  { key: "reports", label: "Reports" },
+  { key: "payroll", label: "Payroll" },
+] as const;
+export type HrFeature = (typeof hrMemberFeatures)[number]["key"];
+export const hrDefaultFeatures: Record<"recruiter" | "employee", HrFeature[]> = {
+  recruiter: ["candidates", "rclients", "forms", "marketing", "messaging"],
+  employee: ["placement"],
+};
+/** A member's pages: their saved choice, or the role's defaults when never set. */
+export function memberFeatures(role: "recruiter" | "employee", saved: string[] | null | undefined): HrFeature[] {
+  const keys = hrMemberFeatures.map((f) => f.key as string);
+  return (saved ?? hrDefaultFeatures[role]).filter((k): k is HrFeature => keys.includes(k));
+}

@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { HrRole } from "@/lib/hr";
+import { memberFeatures, hrMemberFeatures, type HrRole, type HrFeature } from "@/lib/hr";
 
-type Me = { role: HrRole; partnerId: string; memberId: string | null; name: string; agency: string; employeeId: string | null };
+type Me = { role: HrRole; partnerId: string; memberId: string | null; name: string; agency: string; employeeId: string | null; features: HrFeature[] | null };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function who(_sb: any, userId: string): Promise<Me> {
@@ -12,13 +12,13 @@ async function who(_sb: any, userId: string): Promise<Me> {
   if (seat.data) {
     if (!seat.data.active) throw new Error("Your agency has paused your access. Contact your agency.");
     const p = await db.from("partners").select("name").eq("id", seat.data.partner_id).maybeSingle();
-    return { role: seat.data.role as HrRole, partnerId: seat.data.partner_id, memberId: seat.data.id, name: seat.data.name, agency: p.data?.name ?? "", employeeId: seat.data.employee_id };
+    return { role: seat.data.role as HrRole, partnerId: seat.data.partner_id, memberId: seat.data.id, name: seat.data.name, agency: p.data?.name ?? "", employeeId: seat.data.employee_id, features: memberFeatures(seat.data.role as "recruiter" | "employee", seat.data.features) };
   }
   const ag = await db.from("hr_agencies").select("partner_id,active").eq("owner_user_id", userId).maybeSingle();
   if (!ag.data) throw new Error("The HR dashboard is only for agencies registered by KnL.");
   if (!ag.data.active) throw new Error("Your agency's access is paused. Contact KnL.");
   const t = { partnerId: ag.data.partner_id as string, partnerName: (await db.from("partners").select("name").eq("id", ag.data.partner_id).maybeSingle()).data?.name as string | undefined };
-  return { role: "owner", partnerId: t.partnerId, memberId: null, name: "Owner", agency: t.partnerName ?? "", employeeId: null };
+  return { role: "owner", partnerId: t.partnerId, memberId: null, name: "Owner", agency: t.partnerName ?? "", employeeId: null, features: null };
 }
 const owner = async (sb: unknown, uid: string) => { const me = await who(sb, uid); if (me.role !== "owner") throw new Error("Only the agency owner can do this."); return me; };
 const db = async () => (await import("@/integrations/supabase/client.server")).supabaseAdmin;
@@ -28,14 +28,14 @@ export const getHrHome = createServerFn({ method: "POST" }).middleware([requireS
   const d = await db();
   const tq = d.from("hr_tasks").select("*").eq("partner_id", me.partnerId).order("created_at", { ascending: false }).limit(1000);
   const [members, tasks, placement] = await Promise.all([
-    me.role === "owner" ? d.from("hr_members").select("id,role,name,email,employee_id,active,created_at").eq("partner_id", me.partnerId).order("created_at") : Promise.resolve({ data: [] }),
+    me.role === "owner" ? d.from("hr_members").select("id,role,name,email,employee_id,active,created_at,features").eq("partner_id", me.partnerId).order("created_at") : Promise.resolve({ data: [] }),
     me.role === "owner" ? tq : tq.eq("member_id", me.memberId!),
     me.employeeId ? d.from("recruit_employees").select("name,role,start_date,end_date,status,client_id").eq("id", me.employeeId).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const clientName = placement.data?.client_id ? (await d.from("recruit_clients").select("name").eq("id", placement.data.client_id).maybeSingle()).data?.name ?? null : null;
   return {
     me,
-    members: (members.data ?? []) as { id: string; role: "recruiter" | "employee"; name: string; email: string; employee_id: string | null; active: boolean; created_at: string }[],
+    members: (members.data ?? []) as { id: string; role: "recruiter" | "employee"; name: string; email: string; employee_id: string | null; active: boolean; created_at: string; features: string[] | null }[],
     tasks: (tasks.data ?? []) as { id: string; member_id: string; client_id: string | null; title: string; preset: string | null; instructions: string | null; due_date: string | null; priority: string; status: string; submission_note: string | null; submission_link: string | null; review_note: string | null; submitted_at: string | null; approved_at: string | null; created_at: string }[],
     placement: placement.data ? { ...(placement.data as { name: string; role: string | null; start_date: string | null; end_date: string | null; status: string }), client: clientName } : null,
   };
@@ -55,7 +55,7 @@ export const createHrMember = createServerFn({ method: "POST" }).middleware([req
   });
 
 export const updateHrMember = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), active: z.boolean().optional(), password: z.string().min(8).max(72).optional(), remove: z.boolean().optional() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), active: z.boolean().optional(), password: z.string().min(8).max(72).optional(), remove: z.boolean().optional(), features: z.array(z.enum(hrMemberFeatures.map((f) => f.key) as [HrFeature, ...HrFeature[]])).max(20).optional() }).parse(d))
   .handler(async ({ data, context }) => {
     const me = await owner(context.supabase, context.userId);
     const d = await db();
@@ -64,6 +64,7 @@ export const updateHrMember = createServerFn({ method: "POST" }).middleware([req
     if (data.remove) { await d.from("hr_members").delete().eq("id", data.id); await d.auth.admin.deleteUser(m.data.user_id); return { ok: true }; }
     if (data.password) { const r = await d.auth.admin.updateUserById(m.data.user_id, { password: data.password }); if (r.error) throw new Error("Could not set the password."); }
     if (data.active !== undefined) await d.from("hr_members").update({ active: data.active }).eq("id", data.id);
+    if (data.features) { const r = await d.from("hr_members").update({ features: data.features }).eq("id", data.id); if (r.error) throw new Error("Could not save features."); }
     return { ok: true };
   });
 

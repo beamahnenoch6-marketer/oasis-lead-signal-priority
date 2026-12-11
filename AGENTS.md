@@ -46,3 +46,4 @@
 - YouTube audio imports use SaveAPI through its gateway-backed connector; keep both credentials server-side and store extracted audio in private user folders.
 - Recruitment tools (`recruit_*`) belong only to agencies in `hr_agencies`, registered by admins at /admin/hr-agencies; agency accounts and staff are redirected to `/hr` from every signed-in page; public forms `/f/$slug` write only via server validation. HR agencies get a separate `/hr` workspace (`hr_members`, `hr_tasks`, `hr.functions.ts`); members never get their own business account — keeps agency staff isolated.
 - HR add-ons: catalog in `src/lib/hr-addons.ts`, owner buys via Paystack MoMo into service-only `hr_addon_purchases`; activate only after server amount/currency verification, 30 days.
+- HR team pages: `hr_members.features` (null = role defaults in `hr.ts` `memberFeatures`) decides which extra HR pages a recruiter/employee sees; owner edits via Team → Features — one per-person switch.
