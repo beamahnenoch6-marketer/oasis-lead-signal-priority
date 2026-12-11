@@ -1,4 +1,4 @@
-import { Award } from "lucide-react";
+import { Award, Building2, UserSearch, BadgeCheck, ClipboardList } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -11,7 +11,7 @@ import { ChangePasswordDialog, KeyRound, LogOut, NotificationBell, useSignOut } 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ArrowRight, BarChart3, Bot, ChevronDown, ClipboardCheck, CreditCard, Headset, Home as HomeIcon, Megaphone, Menu, MessageSquareHeart, Package, PenSquare, Settings, Store, Truck, Users, Wallet, X, type LucideIcon } from "lucide-react";
 
-const icons: Record<string, LucideIcon> = { home: HomeIcon, work: Award, setup: ClipboardCheck, agent: Bot, social: MessageSquareHeart, marketing: Megaphone, content: PenSquare, leads: Users, finance: Wallet, products: Package, orders: Truck, assistants: Headset, reports: BarChart3 };
+const icons: Record<string, LucideIcon> = { home: HomeIcon, work: Award, setup: ClipboardCheck, agent: Bot, social: MessageSquareHeart, marketing: Megaphone, content: PenSquare, leads: Users, finance: Wallet, products: Package, orders: Truck, assistants: Headset, reports: BarChart3, rclients: Building2, candidates: UserSearch, workforce: BadgeCheck, forms: ClipboardList };
 
 // Former engine pages that still have no OS module of their own.
 const tools: { to: "/store" | "/billing" | "/account"; label: string; icon: LucideIcon }[] = [

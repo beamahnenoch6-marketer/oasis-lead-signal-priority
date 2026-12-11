@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { getMyModules } from "@/lib/business-modules.functions";
 import { OsShell, useOsHome } from "@/components/business/os-shell";
 import { ContentView } from "@/components/business/os-content";
+import { RecruitView } from "@/components/business/recruit-views";
 import { MetaAdRequests } from "@/components/business/meta-ad-requests";
 import { OwnPostComposer } from "@/components/oasis/own-post-composer";
 import { businessImagery } from "@/lib/business-imagery";
@@ -74,6 +75,7 @@ function Module({ m, home }: { m: OsModule; home: Home }) {
   if (m === "content") return <ContentView businessType={home.profile?.business_type ?? null} />;
   if (m === "social" || m === "marketing") return <ChannelsView home={home} marketing={m === "marketing"} />;
   if (m === "assistants") return <AssistantsView home={home} />;
+  if (m === "rclients" || m === "candidates" || m === "workforce" || m === "forms") return <RecruitView m={m} />;
   return <BusinessDashboard tab={tab} onTab={setTab} title={osModules.find((x) => x.key === m)?.label ?? ""} />;
 }
 

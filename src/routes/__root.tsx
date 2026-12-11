@@ -174,7 +174,8 @@ function RootComponent() {
     pathname === "/business-os" ||
     pathname === "/reels" ||
     pathname === "/team" ||
-    pathname.startsWith("/l/")
+    pathname.startsWith("/l/") ||
+    pathname.startsWith("/f/")
   ) {
     return (
       <QueryClientProvider client={queryClient}>

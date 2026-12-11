@@ -3330,6 +3330,337 @@ export type Database = {
         }
         Relationships: []
       }
+      recruit_candidates: {
+        Row: {
+          created_at: string
+          email: string | null
+          experience: string | null
+          id: string
+          job_id: string | null
+          name: string
+          notes: string | null
+          partner_id: string
+          phone: string | null
+          response_id: string | null
+          skills: string | null
+          source: string | null
+          stage: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          experience?: string | null
+          id?: string
+          job_id?: string | null
+          name: string
+          notes?: string | null
+          partner_id: string
+          phone?: string | null
+          response_id?: string | null
+          skills?: string | null
+          source?: string | null
+          stage?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          experience?: string | null
+          id?: string
+          job_id?: string | null
+          name?: string
+          notes?: string | null
+          partner_id?: string
+          phone?: string | null
+          response_id?: string | null
+          skills?: string | null
+          source?: string | null
+          stage?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruit_candidates_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recruit_candidates_response_id_fkey"
+            columns: ["response_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_form_responses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recruit_clients: {
+        Row: {
+          contact_name: string | null
+          created_at: string
+          email: string | null
+          id: string
+          industry: string | null
+          name: string
+          notes: string | null
+          partner_id: string
+          phone: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_name?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          industry?: string | null
+          name: string
+          notes?: string | null
+          partner_id: string
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          contact_name?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          industry?: string | null
+          name?: string
+          notes?: string | null
+          partner_id?: string
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      recruit_employees: {
+        Row: {
+          bill_rate: number | null
+          candidate_id: string | null
+          client_id: string | null
+          created_at: string
+          email: string | null
+          end_date: string | null
+          id: string
+          job_id: string | null
+          name: string
+          notes: string | null
+          partner_id: string
+          pay_rate: number | null
+          phone: string | null
+          role: string | null
+          start_date: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bill_rate?: number | null
+          candidate_id?: string | null
+          client_id?: string | null
+          created_at?: string
+          email?: string | null
+          end_date?: string | null
+          id?: string
+          job_id?: string | null
+          name: string
+          notes?: string | null
+          partner_id: string
+          pay_rate?: number | null
+          phone?: string | null
+          role?: string | null
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          bill_rate?: number | null
+          candidate_id?: string | null
+          client_id?: string | null
+          created_at?: string
+          email?: string | null
+          end_date?: string | null
+          id?: string
+          job_id?: string | null
+          name?: string
+          notes?: string | null
+          partner_id?: string
+          pay_rate?: number | null
+          phone?: string | null
+          role?: string | null
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruit_employees_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recruit_employees_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recruit_employees_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recruit_form_responses: {
+        Row: {
+          answers: NonNullable<Json>
+          created_at: string
+          form_id: string
+          id: string
+          partner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          form_id: string
+          id?: string
+          partner_id: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          form_id?: string
+          id?: string
+          partner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruit_form_responses_form_id_fkey"
+            columns: ["form_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_forms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recruit_forms: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string | null
+          fields: NonNullable<Json>
+          id: string
+          job_id: string | null
+          kind: string
+          partner_id: string
+          slug: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          fields?: NonNullable<Json>
+          id?: string
+          job_id?: string | null
+          kind?: string
+          partner_id: string
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          fields?: NonNullable<Json>
+          id?: string
+          job_id?: string | null
+          kind?: string
+          partner_id?: string
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruit_forms_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recruit_jobs: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          job_type: string
+          location: string | null
+          openings: number
+          partner_id: string
+          salary: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          job_type?: string
+          location?: string | null
+          openings?: number
+          partner_id: string
+          salary?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          job_type?: string
+          location?: string | null
+          openings?: number
+          partner_id?: string
+          salary?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruit_jobs_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reel_comment_rate_limits: {
         Row: {
           fingerprint: string

@@ -1,0 +1,61 @@
+import { useState } from "react";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { getPublicForm, submitPublicForm } from "@/lib/recruit.functions";
+import { label } from "@/lib/recruit";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/f/$slug")({
+  loader: async ({ params }) => {
+    if (!/^[a-z0-9]{6,20}$/.test(params.slug)) throw notFound();
+    const f = await getPublicForm({ data: { slug: params.slug } });
+    if (!f) throw notFound();
+    return f;
+  },
+  head: ({ loaderData }) => ({
+    meta: loaderData ? [
+      { title: `${loaderData.title}${loaderData.business ? ` — ${loaderData.business}` : ""}` },
+      { name: "description", content: loaderData.description ?? `Fill in ${loaderData.title}` },
+      { property: "og:title", content: loaderData.title },
+      { property: "og:description", content: loaderData.description ?? `Fill in ${loaderData.title}` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ] : [{ title: "Form" }, { name: "robots", content: "noindex" }],
+  }),
+  errorComponent: () => <Shell><p className="text-sm">Something went wrong loading this form. Please refresh.</p></Shell>,
+  notFoundComponent: () => <Shell><h1 className="font-shop-display text-2xl font-bold">Form not available</h1><p className="mt-2 text-sm text-shop-muted">This form is closed or the link is incorrect.</p></Shell>,
+  component: PublicForm,
+});
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return <main className="min-h-screen bg-shop-soft px-4 py-10"><div className="mx-auto max-w-xl rounded-xl border border-shop-line bg-shop-surface p-5 sm:p-8">{children}</div></main>;
+}
+const inp = "mt-1 h-11 w-full rounded-md border border-shop-line bg-shop-surface px-3 text-sm";
+
+function PublicForm() {
+  const f = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const submit = useServerFn(submitPublicForm);
+  const [a, setA] = useState<Record<string, string>>({});
+  const [hp, setHp] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [done, setDone] = useState(false);
+  if (done) return <Shell><h1 className="font-shop-display text-2xl font-bold">Thank you!</h1><p className="mt-2 text-sm text-shop-muted">Your response has been sent{f.business ? ` to ${f.business}` : ""}. {f.kind === "application" ? "We'll contact you if you're shortlisted." : "We'll be in touch soon."}</p></Shell>;
+  return <Shell>
+    {f.business && <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-shop-muted">{f.business}</p>}
+    <h1 className="mt-1 font-shop-display text-2xl font-bold">{f.title}</h1>
+    {f.description && <p className="mt-2 whitespace-pre-line text-sm text-shop-muted">{f.description}</p>}
+    {f.job && <div className="mt-4 rounded-lg border border-shop-line bg-shop-soft p-3 text-sm"><p className="font-semibold">{f.job.title}</p><p className="text-xs text-shop-muted">{[f.job.location, label(f.job.job_type), f.job.salary].filter(Boolean).join(" · ")}</p>{f.job.description && <p className="mt-2 whitespace-pre-line text-xs">{f.job.description}</p>}</div>}
+    <form className="mt-5 space-y-4" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErr(""); try { const r = await submit({ data: { slug, answers: a, website: hp } }); if (r.ok) setDone(true); else setErr(r.error); } catch { setErr("Could not send. Please try again."); } setBusy(false); }}>
+      {f.fields.map((x) => <label key={x.id} className="block text-sm font-semibold">{x.label}{x.required && <span className="text-destructive"> *</span>}
+        {x.type === "textarea" ? <textarea required={x.required} maxLength={4000} className="mt-1 min-h-28 w-full rounded-md border border-shop-line bg-shop-surface p-3 text-sm" value={a[x.id] ?? ""} onChange={(e) => setA({ ...a, [x.id]: e.target.value })} />
+          : x.type === "select" ? <select required={x.required} className={inp} value={a[x.id] ?? ""} onChange={(e) => setA({ ...a, [x.id]: e.target.value })}><option value="">Choose…</option>{(x.options ?? []).map((o) => <option key={o}>{o}</option>)}</select>
+            : <input required={x.required} maxLength={300} type={x.type === "phone" ? "tel" : x.type} className={inp} value={a[x.id] ?? ""} onChange={(e) => setA({ ...a, [x.id]: e.target.value })} />}
+      </label>)}
+      <input tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={hp} onChange={(e) => setHp(e.target.value)} name="website" />
+      {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
+      <Button type="submit" disabled={busy} className="h-11 w-full bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90">{busy ? "Sending…" : "Submit"}</Button>
+    </form>
+  </Shell>;
+}

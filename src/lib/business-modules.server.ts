@@ -2,14 +2,16 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { effectiveModules, moduleCatalogue, type BusinessModule, type ModuleSummary } from './business-modules';
 import { featuresFor } from './plans';
 import { resolveCallerScope } from './account-scope.server';
+import { isRecruitIndustry, recruitModules } from './business-os';
 
 export async function modulesForPartner(partnerId: string): Promise<ModuleSummary> {
   const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
-  const [p, profiles, prefs, reqs] = await Promise.all([
+  const [p, profiles, prefs, reqs, bp] = await Promise.all([
     db.from('partners').select('plan,plan_price,is_internal,status').eq('id',partnerId).maybeSingle(),
     db.from('profiles').select('id,email').eq('partner_id',partnerId),
     db.from('business_module_preferences').select('module_id,enabled').eq('partner_id',partnerId),
     db.from('module_requests').select('module_id,status').eq('partner_id',partnerId),
+    db.from('business_profiles').select('industry,business_type').eq('partner_id',partnerId).maybeSingle(),
   ]);
   if (p.error || profiles.error || prefs.error || !p.data) throw new Error('Could not load your account modules.');
   const partner = p.data;
@@ -34,6 +36,8 @@ export async function modulesForPartner(partnerId: string): Promise<ModuleSummar
   const available = eligible.filter(x => !paid.includes(x) || requests[x] === 'approved' || ((subscription || partner.is_internal) && features.includes('content')));
   if (storeStatus === 'approved' && (subscription || partner.is_internal) && features.includes('store')) available.push('store');
   const preferences = Object.fromEntries((prefs.data ?? []).map(x => [x.module_id,x.enabled]));
+  const recruit = isRecruitIndustry(bp.data?.industry) || isRecruitIndustry(bp.data?.business_type);
+  for (const k of recruitModules) if (preferences[k] === undefined && !recruit) preferences[k] = false;
   if (preferences['agent'] === false) preferences['assistants'] = false;
   return {partnerId,available,enabled:effectiveModules(preferences,available),storeStatus,billing:subscription || Boolean(app?.wants_store && app.store_plan !== ''),requests};
 }

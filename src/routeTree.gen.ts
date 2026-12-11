@@ -75,6 +75,7 @@ import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVideosRouteImport } from './routes/admin.videos'
 import { Route as AdminWebhooksRouteImport } from './routes/admin.webhooks'
 import { Route as AuthConfirmRouteImport } from './routes/auth.confirm'
+import { Route as FSlugRouteImport } from './routes/f.$slug'
 import { Route as GoSlugRouteImport } from './routes/go.$slug'
 import { Route as LHandleRouteImport } from './routes/l.$handle'
 import { Route as MarketIndexRouteImport } from './routes/market.index'
@@ -436,6 +437,11 @@ const AuthConfirmRoute = AuthConfirmRouteImport.update({
   path: '/confirm',
   getParentRoute: () => AuthRoute,
 } as any)
+const FSlugRoute = FSlugRouteImport.update({
+  id: '/f/$slug',
+  path: '/f/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GoSlugRoute = GoSlugRouteImport.update({
   id: '/go/$slug',
   path: '/go/$slug',
@@ -652,6 +658,7 @@ export interface FileRoutesByFullPath {
   '/admin/videos': typeof AdminVideosRoute
   '/admin/webhooks': typeof AdminWebhooksRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/f/$slug': typeof FSlugRoute
   '/go/$slug': typeof GoSlugRoute
   '/l/$handle': typeof LHandleRoute
   '/market/$handle': typeof MarketHandleRoute
@@ -745,6 +752,7 @@ export interface FileRoutesByTo {
   '/admin/videos': typeof AdminVideosRoute
   '/admin/webhooks': typeof AdminWebhooksRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/f/$slug': typeof FSlugRoute
   '/go/$slug': typeof GoSlugRoute
   '/l/$handle': typeof LHandleRoute
   '/market/$handle': typeof MarketHandleRoute
@@ -842,6 +850,7 @@ export interface FileRoutesById {
   '/admin/videos': typeof AdminVideosRoute
   '/admin/webhooks': typeof AdminWebhooksRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/f/$slug': typeof FSlugRoute
   '/go/$slug': typeof GoSlugRoute
   '/l/$handle': typeof LHandleRoute
   '/market/$handle': typeof MarketHandleRoute
@@ -939,6 +948,7 @@ export interface FileRouteTypes {
     | '/admin/videos'
     | '/admin/webhooks'
     | '/auth/confirm'
+    | '/f/$slug'
     | '/go/$slug'
     | '/l/$handle'
     | '/market/$handle'
@@ -1032,6 +1042,7 @@ export interface FileRouteTypes {
     | '/admin/videos'
     | '/admin/webhooks'
     | '/auth/confirm'
+    | '/f/$slug'
     | '/go/$slug'
     | '/l/$handle'
     | '/market/$handle'
@@ -1128,6 +1139,7 @@ export interface FileRouteTypes {
     | '/admin/videos'
     | '/admin/webhooks'
     | '/auth/confirm'
+    | '/f/$slug'
     | '/go/$slug'
     | '/l/$handle'
     | '/market/$handle'
@@ -1182,6 +1194,7 @@ export interface RootRouteChildren {
   TrackRoute: typeof TrackRoute
   WaitlistRoute: typeof WaitlistRoute
   WholesaleRoute: typeof WholesaleRoute
+  FSlugRoute: typeof FSlugRoute
   GoSlugRoute: typeof GoSlugRoute
   LHandleRoute: typeof LHandleRoute
   MarketHandleRoute: typeof MarketHandleRoute
@@ -1671,6 +1684,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthConfirmRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/f/$slug': {
+      id: '/f/$slug'
+      path: '/f/$slug'
+      fullPath: '/f/$slug'
+      preLoaderRoute: typeof FSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/go/$slug': {
       id: '/go/$slug'
       path: '/go/$slug'
@@ -2026,6 +2046,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrackRoute: TrackRoute,
   WaitlistRoute: WaitlistRoute,
   WholesaleRoute: WholesaleRoute,
+  FSlugRoute: FSlugRoute,
   GoSlugRoute: GoSlugRoute,
   LHandleRoute: LHandleRoute,
   MarketHandleRoute: MarketHandleRoute,
