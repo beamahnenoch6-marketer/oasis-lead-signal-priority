@@ -2301,6 +2301,10 @@ export type Database = {
       hr_agencies: {
         Row: {
           active: boolean
+          brand_color: string | null
+          brand_logo: string | null
+          brand_name: string | null
+          brand_tagline: string | null
           created_at: string
           created_by: string | null
           owner_user_id: string
@@ -2309,6 +2313,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          brand_color?: string | null
+          brand_logo?: string | null
+          brand_name?: string | null
+          brand_tagline?: string | null
           created_at?: string
           created_by?: string | null
           owner_user_id: string
@@ -2316,6 +2324,10 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          brand_color?: string | null
+          brand_logo?: string | null
+          brand_name?: string | null
+          brand_tagline?: string | null
           created_at?: string
           created_by?: string | null
           owner_user_id?: string
