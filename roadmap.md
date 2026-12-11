@@ -213,4 +213,5 @@
 - [ ] Add private company/candidate/employee document upload and download
 - [ ] Add salary percentage fee ledger and payment records
 - [ ] Verify owner and recruiter workflows, downloads and fee calculation
-- [ ] Confirm fee collection frequency with agency owner
+- [x] Confirm fee collection frequency: first month or installments of the same total
+- [ ] Support first-month salary fee installments without recurring extra charges

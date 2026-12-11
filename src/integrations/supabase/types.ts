@@ -2522,6 +2522,7 @@ export type Database = {
         Row: {
           agreement: string
           amount: number | null
+          collection_months: number
           created_at: string
           created_by: string
           employee_id: string
@@ -2538,6 +2539,7 @@ export type Database = {
         Insert: {
           agreement: string
           amount?: never
+          collection_months?: number
           created_at?: string
           created_by: string
           employee_id: string
@@ -2553,6 +2555,7 @@ export type Database = {
         Update: {
           agreement?: string
           amount?: never
+          collection_months?: number
           created_at?: string
           created_by?: string
           employee_id?: string

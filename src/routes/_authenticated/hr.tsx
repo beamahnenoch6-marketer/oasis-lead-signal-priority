@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Award, BadgeCheck, Building2, ClipboardList, Home as HomeIcon, ListChecks, LogOut, Menu, Plus, Trash2, UserSearch, Users, X, Megaphone, BarChart3, MessageCircle, Wallet, Sparkles, Palette, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { HiringDesk, AgencyDocuments, SalaryFees } from "@/components/hr/hr-operations";
 import { AddonStore, AddonTool, useHrAddons } from "@/components/hr/hr-addons";
 import { RecruitView } from "@/components/business/recruit-views";
 import { actOnHrTask, createHrMember, getHrHome, saveHrBrand, saveHrTask, updateHrMember } from "@/lib/hr.functions";
@@ -13,8 +14,8 @@ import { getRecruitData } from "@/lib/recruit.functions";
 import { hrPresets, hrStatus, hrMemberFeatures, memberFeatures, type HrRole, type HrFeature } from "@/lib/hr";
 import { useSignOut } from "@/components/oasis/account-actions";
 
-type V = "home" | "team" | "tasks" | "work" | "rclients" | "candidates" | "workforce" | "forms" | "placement" | "addons" | "marketing" | "reports" | "messaging" | "payroll" | "brand";
-const views: V[] = ["home", "team", "tasks", "work", "rclients", "candidates", "workforce", "forms", "placement", "addons", "marketing", "reports", "messaging", "payroll", "brand"];
+type V = "home" | "team" | "tasks" | "work" | "rclients" | "candidates" | "workforce" | "forms" | "placement" | "addons" | "marketing" | "reports" | "messaging" | "payroll" | "brand" | "hiring" | "documents" | "fees";
+const views: V[] = ["home", "team", "tasks", "work", "rclients", "candidates", "workforce", "forms", "placement", "addons", "marketing", "reports", "messaging", "payroll", "brand", "hiring", "documents", "fees"];
 
 export const Route = createFileRoute("/_authenticated/hr")({
   validateSearch: (s: Record<string, unknown>): { v?: V; reference?: string } => ({ ...(views.includes(s["v"] as V) ? { v: s["v"] as V } : {}), ...(typeof s["reference"] === "string" ? { reference: s["reference"] } : {}) }),
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/hr")({
 type Home = Awaited<ReturnType<typeof getHrHome>>;
 type Task = Home["tasks"][number];
 const nav: Record<HrRole, { v: V; l: string; i: LucideIcon }[]> = {
-  owner: [{ v: "home", l: "Overview", i: HomeIcon }, { v: "team", l: "Team & Logins", i: Users }, { v: "tasks", l: "Assign & Review", i: ListChecks }, { v: "work", l: "Work Delivered", i: Award }, { v: "rclients", l: "Clients & Job Orders", i: Building2 }, { v: "candidates", l: "Candidates", i: UserSearch }, { v: "workforce", l: "Employees", i: BadgeCheck }, { v: "forms", l: "Forms", i: ClipboardList }, { v: "marketing", l: "Marketing Kit", i: Megaphone }, { v: "reports", l: "Reports", i: BarChart3 }, { v: "messaging", l: "Messaging", i: MessageCircle }, { v: "payroll", l: "Payroll", i: Wallet }, { v: "addons", l: "Add-ons store", i: Sparkles }, { v: "brand", l: "Branding", i: Palette }],
+  owner: [{ v: "hiring", l: "Hiring desk", i: UserSearch }, { v: "documents", l: "Documents", i: ClipboardList }, { v: "fees", l: "Salary fees", i: Wallet }, { v: "home", l: "Overview", i: HomeIcon }, { v: "team", l: "Team & Logins", i: Users }, { v: "tasks", l: "Assign & Review", i: ListChecks }, { v: "work", l: "Work Delivered", i: Award }, { v: "rclients", l: "Clients & Job Orders", i: Building2 }, { v: "candidates", l: "Candidates", i: UserSearch }, { v: "workforce", l: "Employees", i: BadgeCheck }, { v: "forms", l: "Forms", i: ClipboardList }, { v: "marketing", l: "Marketing Kit", i: Megaphone }, { v: "reports", l: "Reports", i: BarChart3 }, { v: "messaging", l: "Messaging", i: MessageCircle }, { v: "payroll", l: "Payroll", i: Wallet }, { v: "addons", l: "Add-ons store", i: Sparkles }, { v: "brand", l: "Branding", i: Palette }],
   recruiter: [{ v: "home", l: "My tasks", i: ListChecks }, { v: "work", l: "My delivered work", i: Award }, { v: "candidates", l: "Candidates", i: UserSearch }, { v: "rclients", l: "Clients & Job Orders", i: Building2 }, { v: "forms", l: "Forms", i: ClipboardList }, { v: "marketing", l: "Marketing Kit", i: Megaphone }, { v: "messaging", l: "Messaging", i: MessageCircle }],
   employee: [{ v: "home", l: "My tasks", i: ListChecks }, { v: "work", l: "My delivered work", i: Award }, { v: "placement", l: "My placement", i: BadgeCheck }],
 };
@@ -57,6 +58,9 @@ function HrApp() {
     {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setOpen(false)}><aside className="h-full w-72 bg-shop-surface p-4" onClick={(e) => e.stopPropagation()}><div className="flex justify-between"><Brand h={h} /><button aria-label="Close menu" onClick={() => setOpen(false)}><X className="size-5" /></button></div>{side}</aside></div>}
     <main className="min-w-0 p-3 sm:p-6">
       {cur === "home" && (role === "owner" ? <Overview h={h} /> : <MyTasks h={h} />)}
+      {cur === "hiring" && <HiringDesk />}
+      {cur === "documents" && <AgencyDocuments owner={role === "owner"} />}
+      {cur === "fees" && <SalaryFees />}
       {cur === "team" && <Team h={h} />}
       {cur === "brand" && <BrandSettings h={h} />}
       {cur === "tasks" && <Assign h={h} />}
