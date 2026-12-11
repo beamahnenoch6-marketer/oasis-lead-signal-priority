@@ -2335,6 +2335,138 @@ export type Database = {
         }
         Relationships: []
       }
+      hr_documents: {
+        Row: {
+          category: string
+          created_at: string
+          entity: string
+          id: string
+          mime_type: string
+          name: string
+          partner_id: string
+          path: string
+          record_id: string
+          size_bytes: number
+          updated_at: string
+          uploaded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          entity: string
+          id?: string
+          mime_type: string
+          name: string
+          partner_id: string
+          path: string
+          record_id: string
+          size_bytes: number
+          updated_at?: string
+          uploaded_by: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          entity?: string
+          id?: string
+          mime_type?: string
+          name?: string
+          partner_id?: string
+          path?: string
+          record_id?: string
+          size_bytes?: number
+          updated_at?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_documents_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_hiring_events: {
+        Row: {
+          candidate_id: string
+          client_id: string | null
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          location: string | null
+          member_id: string | null
+          notes: string | null
+          outcome: string
+          partner_id: string
+          scheduled_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          candidate_id: string
+          client_id?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          kind: string
+          location?: string | null
+          member_id?: string | null
+          notes?: string | null
+          outcome?: string
+          partner_id: string
+          scheduled_at: string
+          updated_at?: string
+        }
+        Update: {
+          candidate_id?: string
+          client_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          location?: string | null
+          member_id?: string | null
+          notes?: string | null
+          outcome?: string
+          partner_id?: string
+          scheduled_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_hiring_events_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_hiring_events_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_hiring_events_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "hr_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_hiring_events_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hr_members: {
         Row: {
           active: boolean
@@ -2382,6 +2514,70 @@ export type Database = {
             columns: ["employee_id"]
             isOneToOne: false
             referencedRelation: "recruit_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_salary_fees: {
+        Row: {
+          agreement: string
+          amount: number | null
+          created_at: string
+          created_by: string
+          employee_id: string
+          id: string
+          notes: string | null
+          paid: number
+          partner_id: string
+          percentage: number
+          period: string
+          salary: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          agreement: string
+          amount?: never
+          created_at?: string
+          created_by: string
+          employee_id: string
+          id?: string
+          notes?: string | null
+          paid?: number
+          partner_id: string
+          percentage: number
+          period: string
+          salary: number
+          updated_at?: string
+        }
+        Update: {
+          agreement?: string
+          amount?: never
+          created_at?: string
+          created_by?: string
+          employee_id?: string
+          id?: string
+          notes?: string | null
+          paid?: number
+          partner_id?: string
+          percentage?: number
+          period?: string
+          salary?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_salary_fees_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_salary_fees_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
             referencedColumns: ["id"]
           },
         ]
