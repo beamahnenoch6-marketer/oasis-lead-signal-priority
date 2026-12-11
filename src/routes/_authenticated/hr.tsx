@@ -3,20 +3,21 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Award, BadgeCheck, Building2, ClipboardList, Home as HomeIcon, ListChecks, LogOut, Menu, Plus, Trash2, UserSearch, Users, X, type LucideIcon } from "lucide-react";
+import { Award, BadgeCheck, Building2, ClipboardList, Home as HomeIcon, ListChecks, LogOut, Menu, Plus, Trash2, UserSearch, Users, X, Megaphone, BarChart3, MessageCircle, Wallet, Sparkles, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { AddonStore, AddonTool, useHrAddons } from "@/components/hr/hr-addons";
 import { RecruitView } from "@/components/business/recruit-views";
 import { actOnHrTask, createHrMember, getHrHome, saveHrTask, updateHrMember } from "@/lib/hr.functions";
 import { getRecruitData } from "@/lib/recruit.functions";
 import { hrPresets, hrStatus, type HrRole } from "@/lib/hr";
 import { useSignOut } from "@/components/oasis/account-actions";
 
-type V = "home" | "team" | "tasks" | "work" | "rclients" | "candidates" | "workforce" | "forms" | "placement";
-const views: V[] = ["home", "team", "tasks", "work", "rclients", "candidates", "workforce", "forms", "placement"];
+type V = "home" | "team" | "tasks" | "work" | "rclients" | "candidates" | "workforce" | "forms" | "placement" | "addons" | "marketing" | "reports" | "messaging" | "payroll";
+const views: V[] = ["home", "team", "tasks", "work", "rclients", "candidates", "workforce", "forms", "placement", "addons", "marketing", "reports", "messaging", "payroll"];
 
 export const Route = createFileRoute("/_authenticated/hr")({
-  validateSearch: (s: Record<string, unknown>): { v?: V } => (views.includes(s["v"] as V) ? { v: s["v"] as V } : {}),
+  validateSearch: (s: Record<string, unknown>): { v?: V; reference?: string } => ({ ...(views.includes(s["v"] as V) ? { v: s["v"] as V } : {}), ...(typeof s["reference"] === "string" ? { reference: s["reference"] } : {}) }),
   head: () => ({ meta: [
     { title: "KnL HR — Recruitment agency workspace" }, { name: "description", content: "Manage clients, job orders, candidates, employees, recruiters and their delivered work." },
     { property: "og:title", content: "KnL HR" }, { property: "og:description", content: "Recruitment agency workspace." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
@@ -27,8 +28,8 @@ export const Route = createFileRoute("/_authenticated/hr")({
 type Home = Awaited<ReturnType<typeof getHrHome>>;
 type Task = Home["tasks"][number];
 const nav: Record<HrRole, { v: V; l: string; i: LucideIcon }[]> = {
-  owner: [{ v: "home", l: "Overview", i: HomeIcon }, { v: "team", l: "Team & Logins", i: Users }, { v: "tasks", l: "Assign & Review", i: ListChecks }, { v: "work", l: "Work Delivered", i: Award }, { v: "rclients", l: "Clients & Job Orders", i: Building2 }, { v: "candidates", l: "Candidates", i: UserSearch }, { v: "workforce", l: "Employees", i: BadgeCheck }, { v: "forms", l: "Forms", i: ClipboardList }],
-  recruiter: [{ v: "home", l: "My tasks", i: ListChecks }, { v: "work", l: "My delivered work", i: Award }, { v: "candidates", l: "Candidates", i: UserSearch }, { v: "rclients", l: "Clients & Job Orders", i: Building2 }, { v: "forms", l: "Forms", i: ClipboardList }],
+  owner: [{ v: "home", l: "Overview", i: HomeIcon }, { v: "team", l: "Team & Logins", i: Users }, { v: "tasks", l: "Assign & Review", i: ListChecks }, { v: "work", l: "Work Delivered", i: Award }, { v: "rclients", l: "Clients & Job Orders", i: Building2 }, { v: "candidates", l: "Candidates", i: UserSearch }, { v: "workforce", l: "Employees", i: BadgeCheck }, { v: "forms", l: "Forms", i: ClipboardList }, { v: "marketing", l: "Marketing Kit", i: Megaphone }, { v: "reports", l: "Reports", i: BarChart3 }, { v: "messaging", l: "Messaging", i: MessageCircle }, { v: "payroll", l: "Payroll", i: Wallet }, { v: "addons", l: "Add-ons store", i: Sparkles }],
+  recruiter: [{ v: "home", l: "My tasks", i: ListChecks }, { v: "work", l: "My delivered work", i: Award }, { v: "candidates", l: "Candidates", i: UserSearch }, { v: "rclients", l: "Clients & Job Orders", i: Building2 }, { v: "forms", l: "Forms", i: ClipboardList }, { v: "marketing", l: "Marketing Kit", i: Megaphone }, { v: "messaging", l: "Messaging", i: MessageCircle }],
   employee: [{ v: "home", l: "My tasks", i: ListChecks }, { v: "work", l: "My delivered work", i: Award }, { v: "placement", l: "My placement", i: BadgeCheck }],
 };
 const inp = "h-10 w-full rounded-md border border-shop-line bg-shop-surface px-3 text-sm";
@@ -37,7 +38,9 @@ const card = "rounded-lg border border-shop-line bg-shop-surface p-3 sm:p-5";
 function useHr() { const fn = useServerFn(getHrHome); return useQuery({ queryKey: ["hr-home"], queryFn: () => fn() }); }
 
 function HrApp() {
-  const { v = "home" } = Route.useSearch();
+  const { v = "home", reference } = Route.useSearch();
+  const nav2 = Route.useNavigate();
+  const ad = useHrAddons();
   const q = useHr();
   const [open, setOpen] = useState(false);
   const signOut = useSignOut();
@@ -45,7 +48,7 @@ function HrApp() {
   if (q.error || !q.data) return <main className="grid min-h-screen place-items-center bg-shop-soft p-6 text-center"><div><p className="text-sm">{q.error instanceof Error ? q.error.message : "Could not load."}</p><button onClick={() => void signOut()} className="mt-3 inline-block text-sm underline">Sign out</button></div></main>;
   const h = q.data, role = h.me.role, items = nav[role];
   const cur = items.some((x) => x.v === v) ? v : "home";
-  const side = <nav className="space-y-1">{items.map((x) => <Link key={x.v} to="/hr" search={{ v: x.v }} onClick={() => setOpen(false)} className={cn("flex items-center gap-2 rounded-md px-3 py-2 text-sm", cur === x.v ? "bg-shop-coral text-shop-on-coral" : "hover:bg-shop-line/40")}><x.i className="size-4 shrink-0" />{x.l}</Link>)}
+  const side = <nav className="space-y-1">{items.map((x) => (["marketing", "reports", "messaging", "payroll"] as V[]).includes(x.v) && !ad.data?.active[x.v as "marketing"] && role !== "owner" ? null : <Link key={x.v} to="/hr" search={{ v: x.v }} onClick={() => setOpen(false)} className={cn("flex items-center gap-2 rounded-md px-3 py-2 text-sm", cur === x.v ? "bg-shop-coral text-shop-on-coral" : "hover:bg-shop-line/40")}><x.i className="size-4 shrink-0" />{x.l}{(["marketing", "reports", "messaging", "payroll"] as V[]).includes(x.v) && !ad.data?.active[x.v as "marketing"] && <span className="ml-auto text-[10px] uppercase opacity-70">Locked</span>}</Link>)}
     <button onClick={() => void signOut()} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-shop-line/40"><LogOut className="size-4" />Sign out</button></nav>;
   return <div className="min-h-screen bg-shop-soft text-foreground lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
     <aside className="hidden border-r border-shop-line bg-shop-surface p-4 lg:block"><Brand h={h} />{side}</aside>
@@ -57,6 +60,8 @@ function HrApp() {
       {cur === "tasks" && <Assign h={h} />}
       {cur === "work" && <Work h={h} />}
       {cur === "placement" && <Placement h={h} />}
+      {cur === "addons" && <AddonStore reference={reference} />}
+      {(cur === "marketing" || cur === "reports" || cur === "messaging" || cur === "payroll") && <AddonTool k={cur} onOpen={() => void nav2({ to: "/hr", search: { v: "addons" } })} />}
       {(cur === "rclients" || cur === "candidates" || cur === "workforce" || cur === "forms") && <RecruitView m={cur} />}
     </main>
   </div>;

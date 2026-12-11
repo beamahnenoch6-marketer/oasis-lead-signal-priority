@@ -2255,6 +2255,49 @@ export type Database = {
           },
         ]
       }
+      hr_addon_purchases: {
+        Row: {
+          active_until: string | null
+          addon: string
+          amount: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          id: string
+          paid_at: string | null
+          partner_id: string
+          reference: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_until?: string | null
+          addon: string
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          paid_at?: string | null
+          partner_id: string
+          reference?: string | null
+          status?: string
+        }
+        Update: {
+          active_until?: string | null
+          addon?: string
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          paid_at?: string | null
+          partner_id?: string
+          reference?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       hr_agencies: {
         Row: {
           active: boolean
