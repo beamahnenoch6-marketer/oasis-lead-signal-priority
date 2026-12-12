@@ -11,7 +11,7 @@ export const formKinds = [
   { key: "client", label: "Client request", hint: "Companies request staff; they appear as client leads" },
   { key: "general", label: "General form", hint: "Onboarding, feedback, timesheets and more" },
 ] as const;
-export const fieldTypes = ["text", "email", "phone", "textarea", "number", "date", "select"] as const;
+export const fieldTypes = ["text", "email", "phone", "textarea", "number", "date", "select", "file"] as const;
 export const label = (v: string) => v.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 const t = (n: number) => z.string().trim().max(n);
@@ -30,7 +30,7 @@ export const formTemplates: Record<string, FormField[]> = {
   application: [
     { id: "name", label: "Full name", type: "text", required: true }, { id: "email", label: "Email", type: "email", required: true },
     { id: "phone", label: "Phone number", type: "phone", required: true }, { id: "skills", label: "Key skills", type: "textarea", required: false },
-    { id: "experience", label: "Work experience", type: "textarea", required: false }, { id: "cv_link", label: "Link to CV (Google Drive, Dropbox…)", type: "text", required: false },
+    { id: "experience", label: "Work experience", type: "textarea", required: false }, { id: "cv", label: "Upload your CV", type: "file", required: false },
   ],
   client: [
     { id: "company", label: "Company name", type: "text", required: true }, { id: "name", label: "Your name", type: "text", required: true },

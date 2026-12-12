@@ -38,6 +38,7 @@ function PublicForm() {
   const submit = useServerFn(submitPublicForm);
   const [a, setA] = useState<Record<string, string>>({});
   const [hp, setHp] = useState("");
+  const [files, setFiles] = useState<Record<string, File>>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
@@ -47,9 +48,10 @@ function PublicForm() {
     <h1 className="mt-1 font-shop-display text-2xl font-bold">{f.title}</h1>
     {f.description && <p className="mt-2 whitespace-pre-line text-sm text-shop-muted">{f.description}</p>}
     {f.job && <div className="mt-4 rounded-lg border border-shop-line bg-shop-soft p-3 text-sm"><p className="font-semibold">{f.job.title}</p><p className="text-xs text-shop-muted">{[f.job.location, label(f.job.job_type), f.job.salary].filter(Boolean).join(" · ")}</p>{f.job.description && <p className="mt-2 whitespace-pre-line text-xs">{f.job.description}</p>}</div>}
-    <form className="mt-5 space-y-4" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErr(""); try { const r = await submit({ data: { slug, answers: a, website: hp } }); if (r.ok) setDone(true); else setErr(r.error); } catch { setErr("Could not send. Please try again."); } setBusy(false); }}>
+    <form className="mt-5 space-y-4" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErr(""); try { const fd = new FormData(); fd.append("payload", JSON.stringify({ slug, answers: a, website: hp })); for (const [k, v] of Object.entries(files)) fd.append(`file:${k}`, v); const r = await submit({ data: fd }); if (r.ok) setDone(true); else setErr(r.error); } catch { setErr("Could not send. Please try again."); } setBusy(false); }}>
       {f.fields.map((x) => <label key={x.id} className="block text-sm font-semibold">{x.label}{x.required && <span className="text-destructive"> *</span>}
         {x.type === "textarea" ? <textarea required={x.required} maxLength={4000} className="mt-1 min-h-28 w-full rounded-md border border-shop-line bg-shop-surface p-3 text-sm" value={a[x.id] ?? ""} onChange={(e) => setA({ ...a, [x.id]: e.target.value })} />
+          : x.type === "file" ? <span className="mt-1 block"><input type="file" required={x.required} accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp" className="block w-full rounded-md border border-shop-line bg-shop-surface p-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-shop-coral file:px-3 file:py-1.5 file:text-shop-on-coral" onChange={(e) => { const fl = e.target.files?.[0]; if (fl && fl.size > 10 * 1024 * 1024) { setErr("Each file must be under 10 MB."); e.target.value = ""; return; } const n = { ...files }; if (fl) n[x.id] = fl; else delete n[x.id]; setFiles(n); }} /><span className="mt-1 block text-xs text-shop-muted">PDF, Word or image, up to 10 MB</span></span>
           : x.type === "select" ? <select required={x.required} className={inp} value={a[x.id] ?? ""} onChange={(e) => setA({ ...a, [x.id]: e.target.value })}><option value="">Choose…</option>{(x.options ?? []).map((o) => <option key={o}>{o}</option>)}</select>
             : <input required={x.required} maxLength={300} type={x.type === "phone" ? "tel" : x.type} className={inp} value={a[x.id] ?? ""} onChange={(e) => setA({ ...a, [x.id]: e.target.value })} />}
       </label>)}

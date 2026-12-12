@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { resolveTarget } from "@/lib/business.functions";
 import { candidateSchema, checkAnswers, clientSchema, employeeSchema, formSchema, jobSchema, type FormField } from "@/lib/recruit";
 
+const UPLOAD_TYPES = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "image/jpeg", "image/png", "image/webp"];
 const tables = { clients: "recruit_clients", jobs: "recruit_jobs", candidates: "recruit_candidates", employees: "recruit_employees", forms: "recruit_forms" } as const;
 type Entity = keyof typeof tables;
 const schemas = { clients: clientSchema, jobs: jobSchema, candidates: candidateSchema, employees: employeeSchema, forms: formSchema };
@@ -99,20 +100,47 @@ export const getPublicForm = createServerFn({ method: "GET" })
   });
 
 export const submitPublicForm = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ slug: z.string().regex(/^[a-z0-9]{6,20}$/), answers: z.record(z.string().max(40), z.string().max(4000)), website: z.string().max(200).optional() }).parse(d))
+  .inputValidator((d: unknown) => {
+    if (!(d instanceof FormData)) throw new Error("Invalid form submission.");
+    const base = z.object({ slug: z.string().regex(/^[a-z0-9]{6,20}$/), answers: z.record(z.string().max(40), z.string().max(4000)), website: z.string().max(200).optional() }).parse(JSON.parse(String(d.get("payload") ?? "{}")));
+    const files: Record<string, File> = {};
+    for (const [k, v] of d.entries()) {
+      if (!k.startsWith("file:") || !(v instanceof File) || v.size === 0) continue;
+      if (v.size > 10 * 1024 * 1024) throw new Error("Each file must be under 10 MB.");
+      if (!UPLOAD_TYPES.includes(v.type)) throw new Error("Upload a PDF, Word document or image.");
+      files[k.slice(5)] = v;
+    }
+    return { ...base, files };
+  })
   .handler(async ({ data }) => {
     if (data.website) return { ok: true as const }; // honeypot
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
     const f = await db.from("recruit_forms").select("id,kind,fields,active,partner_id,job_id").eq("slug", data.slug).maybeSingle();
     if (!f.data || !f.data.active) return { ok: false as const, error: "This form is no longer accepting responses." };
-    const chk = checkAnswers(f.data.fields as FormField[], data.answers);
+    const fields = f.data.fields as FormField[];
+    const fileFields = fields.filter((x) => x.type === "file" && data.files[x.id]);
+    const raw: Record<string, string> = { ...data.answers };
+    for (const x of fields) if (x.type === "file") { const fl = data.files[x.id]; if (fl) raw[x.id] = fl.name; else delete raw[x.id]; }
+    const chk = checkAnswers(fields, raw);
     if (!chk.ok) return { ok: false as const, error: chk.error };
     const a = chk.answers;
+    const uploaded: { field: FormField; path: string; name: string; file: File }[] = [];
+    for (const x of fileFields) {
+      const file = data.files[x.id]!;
+      const name = file.name.replace(/[^a-zA-Z0-9._ -]/g, "_").slice(0, 150) || "document";
+      const path = `${f.data.partner_id}/forms/${crypto.randomUUID()}/${name}`;
+      const up = await db.storage.from("hr-documents").upload(path, await file.arrayBuffer(), { contentType: file.type, upsert: false });
+      if (up.error) { if (uploaded.length) await db.storage.from("hr-documents").remove(uploaded.map((u) => u.path)); return { ok: false as const, error: `Could not upload ${x.label}. Please try again.` }; }
+      uploaded.push({ field: x, path, name, file });
+      a[x.id] = `File: ${name}`;
+    }
     const r = await db.from("recruit_form_responses").insert({ partner_id: f.data.partner_id, form_id: f.data.id, answers: a }).select("id").single();
     if (r.error) return { ok: false as const, error: "Could not send your response. Please try again." };
     if (f.data.kind === "application" && a["name"]) {
       const extra = Object.entries(a).filter(([k]) => !["name", "email", "phone", "skills", "experience"].includes(k)).map(([k, v]) => `${k}: ${v}`).join("\n");
-      await db.from("recruit_candidates").insert({ partner_id: f.data.partner_id, job_id: f.data.job_id, name: a["name"], email: a["email"] ?? null, phone: a["phone"] ?? null, skills: a["skills"] ?? null, experience: a["experience"] ?? null, source: "Online form", notes: extra || null, response_id: r.data.id });
+      const c = await db.from("recruit_candidates").insert({ partner_id: f.data.partner_id, job_id: f.data.job_id, name: a["name"], email: a["email"] ?? null, phone: a["phone"] ?? null, skills: a["skills"] ?? null, experience: a["experience"] ?? null, source: "Online form", notes: extra || null, response_id: r.data.id }).select("id").single();
+      const owner = uploaded.length ? await db.from("hr_agencies").select("owner_user_id").eq("partner_id", f.data.partner_id).maybeSingle() : null;
+      if (c.data && owner?.data && uploaded.length) await db.from("hr_documents").insert(uploaded.map((u) => ({ partner_id: f.data!.partner_id, entity: "candidates", record_id: c.data.id, category: /cv|resume/i.test(u.field.id + u.field.label) ? "CV" : u.field.label.slice(0, 80), name: u.name, path: u.path, mime_type: u.file.type, size_bytes: u.file.size, uploaded_by: owner.data!.owner_user_id })));
     }
     if (f.data.kind === "client" && (a["company"] || a["name"])) {
       const notes = [a["role_needed"] && `Needs: ${a["role_needed"]}`, a["headcount"] && `Headcount: ${a["headcount"]}`, a["details"]].filter(Boolean).join("\n");
