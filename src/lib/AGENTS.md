@@ -2,3 +2,7 @@
 - HR operations use hr-operations.functions/server with active-agency and per-member feature checks; this isolates agency records.
 - Documents are private service-only Storage records with signed downloads; never expose durable public document URLs.
 - Salary fees snapshot first-month salary and spread a fixed total over collection_months; installments never generate recurring fees.
+- HR add-ons: catalog in `src/lib/hr-addons.ts`, owner buys via Paystack MoMo into service-only `hr_addon_purchases`; activate only after server amount/currency verification, 30 days.
+
+# Credits
+- Credits: wallet/ledger/purchases tables with SECURITY DEFINER credits_* SQL functions (service-role only); costs/packs live in src/lib/credits.ts and charging goes through credits.server.ts (charge before AI/post, refund on failure) — one atomic, auditable balance path.
