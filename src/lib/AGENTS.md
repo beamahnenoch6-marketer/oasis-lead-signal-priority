@@ -2,6 +2,7 @@
 - Candidate records use a stable register with read-only status indicators; original responses are linked by response_id and rendered separately from editable agency details so application answers stay unchanged.
 - HR operations use hr-operations.functions/server with active-agency and per-member feature checks; this isolates agency records.
 - Documents are private service-only Storage records with signed downloads; never expose durable public document URLs.
+- Application CV links resolve through response_id to candidate documents within the active agency and the requested candidate/forms feature; refresh short-lived attachment URLs while the record is open.
 - Salary fees snapshot first-month salary and spread a fixed total over collection_months; installments never generate recurring fees.
 - HR add-ons: catalog in `src/lib/hr-addons.ts`, owner buys via Paystack MoMo into service-only `hr_addon_purchases`; activate only after server amount/currency verification, 30 days.
 

@@ -19,6 +19,26 @@ export const saveHiringEvent = createServerFn({method:'POST'}).middleware([requi
 export const listAgencyDocuments = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async ({context})=>{
  const {operationsScope}=await import('./hr-operations.server');const s=await operationsScope(context.userId,'documents');const r=await s.db.from('hr_documents').select('*').eq('partner_id',s.partnerId).order('created_at',{ascending:false}).limit(1000);if(r.error)throw new Error('Could not load documents.');return r.data??[];
 });
+export const getApplicationDocuments = createServerFn({ method: 'POST' })
+ .middleware([requireSupabaseAuth])
+ .inputValidator((d: unknown) => z.object({ response_id: uuid, feature: z.enum(['candidates', 'forms']) }).parse(d))
+ .handler(async ({ data, context }) => {
+  const { operationsScope } = await import('./hr-operations.server');
+  const s = await operationsScope(context.userId, data.feature);
+  const response = await s.db.from('recruit_form_responses').select('answers').eq('id', data.response_id).eq('partner_id', s.partnerId).single();
+  if (response.error || !response.data) throw new Error('Application not found in your agency.');
+  const candidate = await s.db.from('recruit_candidates').select('id').eq('response_id', data.response_id).eq('partner_id', s.partnerId).maybeSingle();
+  if (candidate.error) throw new Error('Could not load application files.');
+  if (!candidate.data) return [];
+  const docs = await s.db.from('hr_documents').select('name,path').eq('partner_id', s.partnerId).eq('entity', 'candidates').eq('record_id', candidate.data.id);
+  if (docs.error) throw new Error('Could not load application files.');
+  const names = new Set(Object.values(response.data.answers as Record<string, string>).filter(v => v.startsWith('File: ')).map(v => v.slice(6)));
+  return Promise.all((docs.data ?? []).filter(d => names.has(d.name)).map(async d => {
+   const signed = await s.db.storage.from('hr-documents').createSignedUrl(d.path, 300, { download: d.name });
+   if (signed.error || !signed.data) throw new Error('Could not prepare the file download. Please try again.');
+   return { name: d.name, url: signed.data.signedUrl };
+  }));
+ });
 export const uploadAgencyDocument = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>{
  if(!(d instanceof FormData))throw new Error('Choose a document.'); const meta=z.object({entity:z.enum(['clients','candidates','employees']),record_id:uuid,category:z.string().trim().min(1).max(80)}).parse(Object.fromEntries(d));const file=d.get('file');if(!(file instanceof File)||file.size===0||file.size>10*1024*1024)throw new Error('Choose a file under 10 MB.');return {...meta,file};
 }).handler(async ({data,context})=>{

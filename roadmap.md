@@ -223,6 +223,8 @@
 - [ ] Verify signed-in navigation, search, account links, and phone/desktop layouts (external Supabase session cannot be minted)
 
 # Professional candidate records
+- [x] Add clickable private CV downloads to candidate records and original form responses
+- [ ] Verify CV download page checks and the running agency workspace
 - [x] Replace stage columns with a stable candidate register and status indicators
 - [x] Show complete original applications read-only in candidate records and form responses
 - [x] Verify candidate records and application display with page tests and a green preview build

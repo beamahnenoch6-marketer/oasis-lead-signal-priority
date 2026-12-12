@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Copy, ExternalLink, Plus, Trash2, UserCheck, X } from "lucide-react";
+import { Copy, Download, ExternalLink, Plus, Trash2, UserCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { deleteRecruit, getRecruitData, hireCandidate, saveRecruit, type Rec } from "@/lib/recruit.functions";
 import { candidateStages, fieldTypes, formKinds, formTemplates, jobStatuses, jobTypes, label, type FormField } from "@/lib/recruit";
+import { getApplicationDocuments } from "@/lib/hr-operations.functions";
 
 type M = "rclients" | "candidates" | "workforce" | "forms";
 type Data = Awaited<ReturnType<typeof getRecruitData>>;
@@ -132,12 +133,19 @@ function CandidateStatus({ stage }: { stage: string }) {
   const text = candidateStages.find((s) => s.key === stage)?.label ?? label(stage || "new");
   return <Pill tone={stage === "placed" ? "good" : ["screening", "interview", "offer"].includes(stage) ? "warn" : "muted"}><span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-current" />{text}</Pill>;
 }
-function SubmittedApplication({ response, form }: { response: Data["responses"][number] | undefined; form: Rec | undefined }) {
+function SubmittedApplication({ response, form, feature = "candidates" }: { response: Data["responses"][number] | undefined; form: Rec | undefined; feature?: "candidates" | "forms" }) {
+  const getFiles = useServerFn(getApplicationDocuments);
+  const hasFiles = Object.values(response?.answers ?? {}).some(v => v.startsWith("File: "));
+  const files = useQuery({ queryKey: ["hr-application-files", response?.id, feature], queryFn: () => getFiles({ data: { response_id: response!.id, feature } }), enabled: !!response && hasFiles, staleTime: 240_000, refetchInterval: 240_000 });
   const fields = (form?.fields ?? []) as FormField[];
   const keys = [...new Set([...fields.map((f) => f.id), ...Object.keys(response?.answers ?? {})])];
   return <section aria-label="Submitted application" className="rounded-lg border border-shop-line p-4">
     <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold">Submitted application</h4><Pill>Read-only original</Pill></div>
-    {response ? <><p className="mt-2 text-xs text-shop-muted">{form?.title || "Original application"} · Submitted {new Date(response.created_at).toLocaleString()}</p><p className="mt-1 text-xs text-shop-muted">Applicant answers are kept separately from agency notes and cannot be edited here.</p><dl className="mt-4 space-y-4">{keys.map((key) => <div key={key} className="border-t border-shop-line pt-3"><dt className="text-xs font-semibold text-shop-muted">{fields.find((f) => f.id === key)?.label || label(key)}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm">{response.answers[key] || "Not provided"}</dd></div>)}</dl></> : <p className="mt-3 text-sm text-shop-muted">No linked application is available for this candidate. Agency registrations may not have a submitted form.</p>}
+    {response ? <><p className="mt-2 text-xs text-shop-muted">{form?.title || "Original application"} · Submitted {new Date(response.created_at).toLocaleString()}</p><p className="mt-1 text-xs text-shop-muted">Applicant answers are kept separately from agency notes and cannot be edited here.</p><dl className="mt-4 space-y-4">{keys.map((key) => {
+      const answer = response.answers[key];
+      const file = answer?.startsWith("File: ") ? files.data?.find(d => d.name === answer.slice(6)) : undefined;
+      return <div key={key} className="border-t border-shop-line pt-3"><dt className="text-xs font-semibold text-shop-muted">{fields.find((f) => f.id === key)?.label || label(key)}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm">{file ? <a href={file.url} download={file.name} aria-label={`Download ${file.name}`} className="inline-flex max-w-full items-center gap-2 font-semibold text-shop-coral underline underline-offset-4"><Download aria-hidden="true" className="size-4 shrink-0" /><span className="break-all">{file.name}</span></a> : answer || "Not provided"}{answer?.startsWith("File: ") && !file && <p className="mt-1 text-xs text-shop-muted">{files.isLoading ? "Preparing download…" : files.isError ? "Could not load this download." : "The uploaded file is not available."}{files.isError && <button className="ml-2 underline" onClick={() => void files.refetch()}>Try again</button>}</p>}</dd></div>;
+    })}</dl></> : <p className="mt-3 text-sm text-shop-muted">No linked application is available for this candidate. Agency registrations may not have a submitted form.</p>}
   </section>;
 }
 const strip = (r: Rec) => Object.fromEntries(Object.entries(r).filter(([k]) => !["created_at", "updated_at", "partner_id", "slug", "response_id"].includes(k)));
@@ -190,7 +198,7 @@ function Responses({ form, d, onClose }: { form: Rec; d: Data; onClose: () => vo
     <div className="mb-4 flex items-center justify-between gap-2"><h3 className="min-w-0 truncate font-shop-display text-lg font-bold">{form.title} — responses</h3><div className="flex gap-2"><Button size="sm" variant="outline" disabled={!rows.length} onClick={csv}>Download CSV</Button><button aria-label="Close" onClick={onClose}><X className="size-5" /></button></div></div>
     {form.kind !== "general" && <p className="mb-3 text-xs text-shop-muted">{form.kind === "application" ? "Each application is saved in Candidate records. Original answers are read-only." : "Each request was also added to Clients as a lead."}</p>}
     <Table empty="No responses yet. Share the link to start collecting." cols={["Submitted", ...fields.slice(0, 5).map((f) => f.label), ""]} rows={rows.map((r) => [<span key="d" className="whitespace-nowrap text-xs tabular-nums">{new Date(r.created_at).toLocaleString()}</span>, ...fields.slice(0, 5).map((f) => <span key={f.id} className="line-clamp-3">{r.answers[f.id] ?? "—"}</span>), <Button key="x" size="sm" variant="outline" onClick={() => setSelected(r.id)}>View application</Button>])} />
-    {selected && <div className="mt-4"><SubmittedApplication response={rows.find((r) => r.id === selected)} form={form} /></div>}
+    {selected && <div className="mt-4"><SubmittedApplication response={rows.find((r) => r.id === selected)} form={form} feature="forms" /></div>}
   </div></div>;
 }
 
