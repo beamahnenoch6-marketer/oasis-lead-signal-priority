@@ -60,9 +60,9 @@ function Editor({ title, fields, initial, onClose, onSave }: { title: string; fi
   );
 }
 
-function Table({ cols, rows, empty }: { cols: string[]; rows: React.ReactNode[][]; empty: string }) {
+function Table({ cols, rows, empty, name }: { cols: string[]; rows: React.ReactNode[][]; empty: string; name?: string }) {
   if (!rows.length) return <p className="rounded-lg border border-dashed border-shop-line p-6 text-center text-sm text-shop-muted">{empty}</p>;
-  return <div className="overflow-x-auto rounded-lg border border-shop-line"><table className="w-full min-w-[640px] text-sm"><thead className="bg-shop-soft text-left text-[10px] uppercase tracking-[0.12em] text-shop-muted"><tr>{cols.map((c) => <th key={c} className="px-3 py-2 font-semibold">{c}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="border-t border-shop-line align-top">{r.map((c, j) => <td key={j} className="px-3 py-2">{c}</td>)}</tr>)}</tbody></table></div>;
+  return <div className="overflow-x-auto rounded-lg border border-shop-line"><table aria-label={name} className="w-full min-w-[640px] text-sm"><thead className="bg-shop-soft text-left text-[10px] uppercase tracking-[0.12em] text-shop-muted"><tr>{cols.map((c) => <th key={c} className="px-3 py-2 font-semibold">{c}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="border-t border-shop-line align-top">{r.map((c, j) => <td key={j} className="px-3 py-2">{c}</td>)}</tr>)}</tbody></table></div>;
 }
 const RowActions = ({ onEdit, onDelete, extra }: { onEdit: () => void; onDelete: () => void; extra?: React.ReactNode }) => <div className="flex justify-end gap-1">{extra}<Button size="sm" variant="outline" onClick={onEdit}>Edit</Button><Button size="sm" variant="ghost" aria-label="Delete" onClick={onDelete}><Trash2 className="size-4" /></Button></div>;
 const Pill = ({ children, tone = "muted" }: { children: React.ReactNode; tone?: "good" | "warn" | "muted" }) => <span className={cn("inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold", tone === "good" ? "border-tier1/40 bg-tier1/10 text-tier1" : tone === "warn" ? "border-tier2/40 bg-tier2/10 text-tier2" : "border-shop-line text-shop-muted")}>{children}</span>;
@@ -101,31 +101,43 @@ function Candidates({ d }: { d: Data }) {
   const hire = useServerFn(hireCandidate);
   const [edit, setEdit] = useState<Record<string, unknown> | null>(null);
   const [hiring, setHiring] = useState<Rec | null>(null);
+  const [record, setRecord] = useState<Rec | null>(null);
   const [job, setJob] = useState("");
   const [search, setSearch] = useState("");
   const jobName = (id: string | null) => d.jobs.find((j) => j.id === id)?.title ?? "General pool";
   const list = d.candidates.filter((c) => (!job || c.job_id === job) && (!search || `${c.name} ${c.skills ?? ""} ${c.email ?? ""}`.toLowerCase().includes(search.toLowerCase())));
-  const move = (c: Rec, stage: string) => a.save("candidates", { ...strip(c), stage });
+  const response = d.responses.find((r) => r.id === record?.response_id);
+  const submittedForm = d.forms.find((f) => f.id === response?.form_id);
   return <section className="space-y-4">
-    <Header kicker="Recruitment" title="Candidates & Pipeline" text="Every applicant from your forms and sourcing, moved stage by stage until they're placed." action={<AddBtn onClick={() => setEdit({ stage: "new", job_id: job || null })}>Add candidate</AddBtn>} />
+    <Header kicker="Recruitment" title="Candidate records" text="A permanent register of applicants, their current status and original submitted applications." action={<AddBtn onClick={() => setEdit({ stage: "new", job_id: job || null })}>Add candidate</AddBtn>} />
     <Stats items={[["Candidates", d.candidates.length], ["In interview", d.candidates.filter((c) => c.stage === "interview").length], ["Offers out", d.candidates.filter((c) => c.stage === "offer").length], ["Placed", d.candidates.filter((c) => c.stage === "placed").length]]} />
     <div className="grid gap-2 sm:grid-cols-2"><input className={inp} placeholder="Search name, skills or email" value={search} onChange={(e) => setSearch(e.target.value)} /><select aria-label="Filter by job" className={inp} value={job} onChange={(e) => setJob(e.target.value)}><option value="">All jobs</option>{d.jobs.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}</select></div>
-    <div className="flex gap-3 overflow-x-auto pb-2">
-      {candidateStages.map((s) => { const col = list.filter((c) => c.stage === s.key); return (
-        <div key={s.key} className="w-64 shrink-0 rounded-lg border border-shop-line bg-shop-soft p-2">
-          <p className="mb-2 flex justify-between px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-shop-muted"><span>{s.label}</span><span className="tabular-nums">{col.length}</span></p>
-          <div className="space-y-2">{col.map((c) => (
-            <div key={c.id} className="rounded-md border border-shop-line bg-shop-surface p-2 text-sm">
-              <button className="w-full text-left" onClick={() => setEdit(c)}><p className="truncate font-semibold">{c.name}</p><p className="truncate text-xs text-shop-muted">{jobName(c.job_id)}</p>{c.skills && <p className="mt-1 line-clamp-2 text-xs">{c.skills}</p>}<p className="mt-1 truncate text-xs text-shop-muted">{c.phone ?? c.email ?? ""}{c.source ? ` · ${c.source}` : ""}</p></button>
-              <div className="mt-2 flex items-center gap-1">
-                <select aria-label={`Stage for ${c.name}`} className="h-8 min-w-0 flex-1 rounded border border-shop-line bg-shop-surface px-1 text-xs" value={c.stage} onChange={(e) => move(c, e.target.value)}>{candidateStages.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select>
-                {c.stage !== "placed" && c.stage !== "rejected" && <Button size="sm" variant="outline" className="h-8 px-2" onClick={() => setHiring(c)}><UserCheck className="size-3.5" />Hire</Button>}
-              </div>
-            </div>))}</div>
-        </div>); })}
-    </div>
-    {edit && <Editor title={edit["id"] ? "Candidate" : "Add candidate"} initial={edit} onClose={() => setEdit(null)} onSave={(v) => a.save("candidates", v)} fields={[{ k: "name", l: "Full name", req: true }, { k: "job_id", l: "Applying for", opts: [{ v: "", l: "General pool" }, ...d.jobs.map((j) => ({ v: j.id, l: String(j.title) }))] }, { k: "phone", l: "Phone" }, { k: "email", l: "Email", type: "email" }, { k: "source", l: "Source (referral, walk-in, Facebook…)" }, { k: "stage", l: "Stage", opts: candidateStages.map((x) => ({ v: x.key, l: x.label })) }, { k: "skills", l: "Skills", type: "textarea" }, { k: "experience", l: "Experience", type: "textarea" }, { k: "notes", l: "Interview notes", type: "textarea" }]} />}
+    <Table name="Candidate register" empty="No candidates match. Add a candidate or share an application form." cols={["Candidate", "Job / company", "Contact", "Registered", "Current status", ""]} rows={list.map((c) => {
+      const vacancy = d.jobs.find((j) => j.id === c.job_id);
+      const company = d.clients.find((x) => x.id === vacancy?.client_id);
+      return [<div key="name"><p className="font-semibold">{c.name}</p><p className="mt-1 text-xs text-shop-muted">{c.source || "Agency registration"}</p></div>, <div key="job">{jobName(c.job_id)}<p className="text-xs text-shop-muted">{company?.name || "No hiring company assigned"}</p></div>, <div key="contact" className="text-xs">{c.phone || "—"}<br />{c.email || "—"}</div>, <span key="date" className="whitespace-nowrap text-xs">{c.created_at ? new Date(c.created_at).toLocaleDateString() : "—"}</span>, <CandidateStatus key="status" stage={c.stage} />, <Button key="view" size="sm" variant="outline" aria-label={`View record for ${c.name}`} onClick={() => setRecord(c)}>View record</Button>];
+    })} />
+    {record && <div role="dialog" aria-label={`Candidate record for ${record.name}`} className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"><div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-xl border border-shop-line bg-shop-surface p-4 sm:rounded-xl sm:p-6">
+      <div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-widest text-shop-muted">Candidate record</p><h3 className="mt-1 text-2xl font-bold">{record.name}</h3><p className="mt-1 text-sm text-shop-muted">{jobName(record.job_id)}</p></div><Button variant="ghost" onClick={() => setRecord(null)}>Close</Button></div>
+      <div className="my-4 flex flex-wrap items-center gap-3"><CandidateStatus stage={record.stage} /><span className="text-xs text-shop-muted">Status reflects your hiring activity; this record stays in the register.</span></div>
+      <dl className="grid gap-3 rounded-lg border border-shop-line bg-shop-soft p-4 sm:grid-cols-2">{[["Email", record.email], ["Phone", record.phone], ["Source", record.source], ["Skills", record.skills], ["Experience", record.experience], ["Agency notes", record.notes]].map(([k,v]) => <div key={k}><dt className="text-xs font-semibold text-shop-muted">{k}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm">{v || "Not recorded"}</dd></div>)}</dl>
+      <div className="my-4 flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => { setEdit(strip(record)); setRecord(null); }}>Edit agency record</Button>{!["placed", "rejected"].includes(record.stage) && <Button variant="outline" size="sm" onClick={() => {setHiring(record);setRecord(null);}}><UserCheck className="size-4" />Hire candidate</Button>}</div>
+      <SubmittedApplication response={response} form={submittedForm} />
+    </div></div>}
+    {edit && <Editor title={edit["id"] ? "Candidate" : "Add candidate"} initial={edit} onClose={() => setEdit(null)} onSave={(v) => a.save("candidates", v)} fields={[{ k: "name", l: "Full name", req: true }, { k: "job_id", l: "Applying for", opts: [{ v: "", l: "General pool" }, ...d.jobs.map((j) => ({ v: j.id, l: String(j.title) }))] }, { k: "phone", l: "Phone" }, { k: "email", l: "Email", type: "email" }, { k: "source", l: "Source (referral, walk-in, Facebook…)" }, { k: "skills", l: "Skills", type: "textarea" }, { k: "experience", l: "Experience", type: "textarea" }, { k: "notes", l: "Interview notes", type: "textarea" }]} />}
     {hiring && <Editor title={`Hire ${hiring.name}`} initial={{ start_date: new Date().toISOString().slice(0, 10) }} onClose={() => setHiring(null)} onSave={async (v) => { try { await hire({ data: { id: hiring.id, ...(v["start_date"] ? { start_date: String(v["start_date"]) } : {}), ...(v["pay_rate"] ? { pay_rate: Number(v["pay_rate"]) } : {}), ...(v["bill_rate"] ? { bill_rate: Number(v["bill_rate"]) } : {}) } }); toast.success(`${hiring.name} is now an employee`); await a.refresh(); return true; } catch (e) { toast.error(e instanceof Error ? e.message : "Could not hire"); return false; } }} fields={[{ k: "start_date", l: "Start date", type: "date" }, { k: "pay_rate", l: "Pay to employee (GH₵ / month)", type: "number" }, { k: "bill_rate", l: "Charge to client (GH₵ / month)", type: "number" }]} />}
+  </section>;
+}
+function CandidateStatus({ stage }: { stage: string }) {
+  const text = candidateStages.find((s) => s.key === stage)?.label ?? label(stage || "new");
+  return <Pill tone={stage === "placed" ? "good" : ["screening", "interview", "offer"].includes(stage) ? "warn" : "muted"}><span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-current" />{text}</Pill>;
+}
+function SubmittedApplication({ response, form }: { response: Data["responses"][number] | undefined; form: Rec | undefined }) {
+  const fields = (form?.fields ?? []) as FormField[];
+  const keys = [...new Set([...fields.map((f) => f.id), ...Object.keys(response?.answers ?? {})])];
+  return <section aria-label="Submitted application" className="rounded-lg border border-shop-line p-4">
+    <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold">Submitted application</h4><Pill>Read-only original</Pill></div>
+    {response ? <><p className="mt-2 text-xs text-shop-muted">{form?.title || "Original application"} · Submitted {new Date(response.created_at).toLocaleString()}</p><p className="mt-1 text-xs text-shop-muted">Applicant answers are kept separately from agency notes and cannot be edited here.</p><dl className="mt-4 space-y-4">{keys.map((key) => <div key={key} className="border-t border-shop-line pt-3"><dt className="text-xs font-semibold text-shop-muted">{fields.find((f) => f.id === key)?.label || label(key)}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm">{response.answers[key] || "Not provided"}</dd></div>)}</dl></> : <p className="mt-3 text-sm text-shop-muted">No linked application is available for this candidate. Agency registrations may not have a submitted form.</p>}
   </section>;
 }
 const strip = (r: Rec) => Object.fromEntries(Object.entries(r).filter(([k]) => !["created_at", "updated_at", "partner_id", "slug", "response_id"].includes(k)));
@@ -164,19 +176,21 @@ function Forms({ d }: { d: Data }) {
         <div className="mt-3 flex items-center gap-2 rounded-md border border-shop-line bg-shop-soft px-2 py-1.5 text-xs"><span className="min-w-0 flex-1 truncate font-mono">{link(f.slug)}</span><button aria-label="Copy link" onClick={() => { void navigator.clipboard.writeText(link(f.slug)); toast.success("Link copied"); }}><Copy className="size-4" /></button><a aria-label="Open form" href={`/f/${f.slug}`} target="_blank" rel="noreferrer"><ExternalLink className="size-4" /></a></div>
         <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => setView(f.id)}>Responses ({n})</Button><Button size="sm" variant="outline" onClick={() => setEdit(f)}>Edit</Button><a className="inline-flex h-8 items-center rounded-md border border-shop-line px-3 text-xs font-semibold" href={`https://wa.me/?text=${encodeURIComponent(`${f.title}: ${link(f.slug)}`)}`} target="_blank" rel="noreferrer">Share on WhatsApp</a><Button size="sm" variant="ghost" aria-label="Delete form" onClick={() => a.remove("forms", f.id)}><Trash2 className="size-4" /></Button></div>
       </div>); })}</div>
-    {viewing && <Responses form={viewing} d={d} onClose={() => setView(null)} onDelete={(id) => a.remove("responses", id)} />}
+    {viewing && <Responses form={viewing} d={d} onClose={() => setView(null)} />}
     {edit && <FormBuilder initial={edit} jobs={d.jobs} onClose={() => setEdit(null)} onSave={(v) => a.save("forms", v)} />}
   </section>;
 }
 
-function Responses({ form, d, onClose, onDelete }: { form: Rec; d: Data; onClose: () => void; onDelete: (id: string) => void }) {
+function Responses({ form, d, onClose }: { form: Rec; d: Data; onClose: () => void }) {
+  const [selected, setSelected] = useState<string | null>(null);
   const fields = (form.fields ?? []) as FormField[];
   const rows = d.responses.filter((r) => r.form_id === form.id);
   const csv = () => { const esc = (s: string) => `"${s.replace(/"/g, '""')}"`; const out = [["Submitted", ...fields.map((f) => f.label)].map(esc).join(","), ...rows.map((r) => [r.created_at, ...fields.map((f) => r.answers[f.id] ?? "")].map(esc).join(","))].join("\n"); const u = URL.createObjectURL(new Blob([out], { type: "text/csv" })); const el = document.createElement("a"); el.href = u; el.download = `${form.title}.csv`; el.click(); URL.revokeObjectURL(u); };
   return <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="dialog" aria-label="Responses"><div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-xl border border-shop-line bg-shop-surface p-4 sm:rounded-xl sm:p-6">
     <div className="mb-4 flex items-center justify-between gap-2"><h3 className="min-w-0 truncate font-shop-display text-lg font-bold">{form.title} — responses</h3><div className="flex gap-2"><Button size="sm" variant="outline" disabled={!rows.length} onClick={csv}>Download CSV</Button><button aria-label="Close" onClick={onClose}><X className="size-5" /></button></div></div>
-    {form.kind !== "general" && <p className="mb-3 text-xs text-shop-muted">{form.kind === "application" ? "Each application was also added to Candidates & Pipeline." : "Each request was also added to Clients as a lead."}</p>}
-    <Table empty="No responses yet. Share the link to start collecting." cols={["Submitted", ...fields.slice(0, 5).map((f) => f.label), ""]} rows={rows.map((r) => [<span key="d" className="whitespace-nowrap text-xs tabular-nums">{new Date(r.created_at).toLocaleString()}</span>, ...fields.slice(0, 5).map((f) => <span key={f.id} className="line-clamp-3">{r.answers[f.id] ?? "—"}</span>), <Button key="x" size="sm" variant="ghost" aria-label="Delete response" onClick={() => onDelete(r.id)}><Trash2 className="size-4" /></Button>])} />
+    {form.kind !== "general" && <p className="mb-3 text-xs text-shop-muted">{form.kind === "application" ? "Each application is saved in Candidate records. Original answers are read-only." : "Each request was also added to Clients as a lead."}</p>}
+    <Table empty="No responses yet. Share the link to start collecting." cols={["Submitted", ...fields.slice(0, 5).map((f) => f.label), ""]} rows={rows.map((r) => [<span key="d" className="whitespace-nowrap text-xs tabular-nums">{new Date(r.created_at).toLocaleString()}</span>, ...fields.slice(0, 5).map((f) => <span key={f.id} className="line-clamp-3">{r.answers[f.id] ?? "—"}</span>), <Button key="x" size="sm" variant="outline" onClick={() => setSelected(r.id)}>View application</Button>])} />
+    {selected && <div className="mt-4"><SubmittedApplication response={rows.find((r) => r.id === selected)} form={form} /></div>}
   </div></div>;
 }
 

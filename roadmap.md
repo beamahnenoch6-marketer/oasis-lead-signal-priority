@@ -221,3 +221,9 @@
 - [x] Replace the content-first landing page with a practical account and billing overview
 - [x] Verify the preview build, code-quality checks and signed-out admin protection
 - [ ] Verify signed-in navigation, search, account links, and phone/desktop layouts (external Supabase session cannot be minted)
+
+# Professional candidate records
+- [x] Replace stage columns with a stable candidate register and status indicators
+- [x] Show complete original applications read-only in candidate records and form responses
+- [x] Verify candidate records and application display with page tests and a green preview build
+- [ ] Verify the signed-in candidate screen with live agency data (external Supabase session cannot be minted)
