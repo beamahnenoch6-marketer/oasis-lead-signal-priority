@@ -17,7 +17,7 @@ const home = {
   members: [{ id: 'member-one', role: 'recruiter' as const, name: 'Rita Recruiter', email: 'rita@example.com', employee_id: null, active: true, created_at: '2026-12-12', features: null }],
   tasks: [{
     id: 'task-one', member_id: 'member-one', client_id: null, title: 'Screen Alex', preset: 'screen', instructions: 'Call and confirm availability.', due_date: null, priority: 'normal', status: 'in_progress', submission_note: null, submission_link: null, review_note: null, submitted_at: null, approved_at: null, created_at: '2026-12-12',
-    entity_type: 'candidates', entity_id: 'candidate-one', record_label: 'Alex Applicant', progress_note: 'Calling to confirm availability', progress_at: '2026-12-12T11:00:00Z', started_at: '2026-12-12T10:30:00Z',
+    entity_type: 'candidates' as const, entity_id: 'candidate-one', record_label: 'Alex Applicant', progress_note: 'Calling to confirm availability', progress_at: '2026-12-12T11:00:00Z', started_at: '2026-12-12T10:30:00Z',
   }],
   placement: null,
 };
@@ -32,6 +32,22 @@ function open(withAssignment = true) {
   const hr = { ...home, tasks: withAssignment ? home.tasks : [] };
   render(<QueryClientProvider client={client}><RecruitView m="candidates" hr={hr} /></QueryClientProvider>);
 }
+
+describe('Agency staff see only their own assignments', () => {
+  it('A recruiter cannot see another recruiter’s assignment on a candidate record', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    client.setQueryData(['recruit'], {
+      clients: [], jobs: [], employees: [], forms: [], responses: [],
+      candidates: [{ id: 'candidate-one', name: 'Alex Applicant', stage: 'new', source: 'Online form', created_at: '2026-12-12T10:00:00Z' }],
+    });
+    const otherTask = { ...home.tasks[0]!, id: 'task-other', member_id: 'member-other', progress_note: 'Another recruiter’s private update' };
+    const staffHome = { ...home, me: { ...home.me, role: 'recruiter' as const, memberId: 'member-one', name: 'Rita Recruiter' }, members: [], tasks: [otherTask, home.tasks[0]!] };
+    render(<QueryClientProvider client={client}><RecruitView m="candidates" hr={staffHome} /></QueryClientProvider>);
+    expect(screen.getByText('Assigned to you')).toBeTruthy();
+    expect(screen.getByText('Calling to confirm availability')).toBeTruthy();
+    expect(screen.queryByText('Another recruiter’s private update')).toBeNull();
+  });
+});
 
 describe('Agency owners can assign records with instructions and follow staff progress', () => {
   it('The agency owner sees who is assigned to a candidate and their latest progress', () => {

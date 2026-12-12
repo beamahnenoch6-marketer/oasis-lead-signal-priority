@@ -2591,13 +2591,19 @@ export type Database = {
           client_id: string | null
           created_at: string
           due_date: string | null
+          entity_id: string | null
+          entity_type: string
           id: string
           instructions: string | null
           member_id: string
           partner_id: string
           preset: string | null
           priority: string
+          progress_at: string | null
+          progress_note: string | null
+          record_label: string | null
           review_note: string | null
+          started_at: string | null
           status: string
           submission_link: string | null
           submission_note: string | null
@@ -2611,13 +2617,19 @@ export type Database = {
           client_id?: string | null
           created_at?: string
           due_date?: string | null
+          entity_id?: string | null
+          entity_type?: string
           id?: string
           instructions?: string | null
           member_id: string
           partner_id: string
           preset?: string | null
           priority?: string
+          progress_at?: string | null
+          progress_note?: string | null
+          record_label?: string | null
           review_note?: string | null
+          started_at?: string | null
           status?: string
           submission_link?: string | null
           submission_note?: string | null
@@ -2630,13 +2642,19 @@ export type Database = {
           client_id?: string | null
           created_at?: string
           due_date?: string | null
+          entity_id?: string | null
+          entity_type?: string
           id?: string
           instructions?: string | null
           member_id?: string
           partner_id?: string
           preset?: string | null
           priority?: string
+          progress_at?: string | null
+          progress_note?: string | null
+          record_label?: string | null
           review_note?: string | null
+          started_at?: string | null
           status?: string
           submission_link?: string | null
           submission_note?: string | null

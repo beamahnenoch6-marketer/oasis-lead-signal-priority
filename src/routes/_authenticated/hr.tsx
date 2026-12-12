@@ -7,11 +7,12 @@ import { Award, BadgeCheck, Building2, ClipboardList, Home as HomeIcon, ListChec
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { HiringDesk, AgencyDocuments, SalaryFees } from "@/components/hr/hr-operations";
+import { AssignmentDialog, TeamActivity } from "@/components/hr/hr-assignments";
 import { AddonStore, AddonTool, useHrAddons } from "@/components/hr/hr-addons";
 import { RecruitView } from "@/components/business/recruit-views";
-import { actOnHrTask, createHrMember, getHrHome, saveHrBrand, saveHrTask, updateHrMember } from "@/lib/hr.functions";
+import { actOnHrTask, createHrMember, getHrHome, saveHrBrand, updateHrMember } from "@/lib/hr.functions";
 import { getRecruitData } from "@/lib/recruit.functions";
-import { hrPresets, hrStatus, hrMemberFeatures, memberFeatures, type HrRole, type HrFeature } from "@/lib/hr";
+import { hrStatus, hrMemberFeatures, memberFeatures, type HrRole, type HrFeature } from "@/lib/hr";
 import { useSignOut } from "@/components/oasis/account-actions";
 
 type V = "home" | "team" | "tasks" | "work" | "rclients" | "candidates" | "workforce" | "forms" | "placement" | "addons" | "marketing" | "reports" | "messaging" | "payroll" | "brand" | "hiring" | "documents" | "fees";
@@ -57,9 +58,10 @@ function HrApp() {
     <header className="flex items-center justify-between border-b border-shop-line bg-shop-surface px-4 py-3 lg:hidden"><Brand h={h} /><button aria-label="Menu" onClick={() => setOpen(true)}><Menu className="size-5" /></button></header>
     {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setOpen(false)}><aside className="h-full w-72 bg-shop-surface p-4" onClick={(e) => e.stopPropagation()}><div className="flex justify-between"><Brand h={h} /><button aria-label="Close menu" onClick={() => setOpen(false)}><X className="size-5" /></button></div>{side}</aside></div>}
     <main className="min-w-0 p-3 sm:p-6">
+      <TeamActivity home={h} />
       {cur === "home" && (role === "owner" ? <Overview h={h} /> : <MyTasks h={h} />)}
       {cur === "hiring" && <HiringDesk />}
-      {cur === "documents" && <AgencyDocuments owner={role === "owner"} />}
+      {cur === "documents" && <AgencyDocuments owner={role === "owner"} home={h} />}
       {cur === "fees" && <SalaryFees />}
       {cur === "team" && <Team h={h} />}
       {cur === "brand" && <BrandSettings h={h} />}
@@ -68,7 +70,7 @@ function HrApp() {
       {cur === "placement" && <Placement h={h} />}
       {cur === "addons" && <AddonStore reference={reference} />}
       {(cur === "marketing" || cur === "reports" || cur === "messaging" || cur === "payroll") && <AddonTool k={cur} onOpen={() => void nav2({ to: "/hr", search: { v: "addons" } })} />}
-      {(cur === "rclients" || cur === "candidates" || cur === "workforce" || cur === "forms") && <RecruitView m={cur} />}
+      {(cur === "rclients" || cur === "candidates" || cur === "workforce" || cur === "forms") && <RecruitView m={cur} hr={h} />}
     </main>
   </div>;
 }
@@ -91,7 +93,7 @@ function BrandSettings({ h }: { h: Home }) {
 }
 function Title({ k, t, d, a }: { k: string; t: string; d: string; a?: React.ReactNode }) { return <div className="mb-4 grid gap-3 sm:flex sm:items-end sm:justify-between"><div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-shop-muted">{k}</p><h1 className="mt-1 font-shop-display text-2xl font-bold">{t}</h1><p className="mt-1 max-w-2xl text-sm text-shop-muted">{d}</p></div>{a}</div>; }
 function Stat({ k, v }: { k: string; v: string | number }) { return <div className="rounded-lg border border-shop-line bg-shop-surface p-3"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-shop-muted">{k}</p><p className="mt-1 text-2xl font-bold tabular-nums">{v}</p></div>; }
-const Pill = ({ s }: { s: string }) => <span className={cn("rounded-full border px-2 py-0.5 text-[11px] font-semibold", s === "approved" ? "border-tier1/40 bg-tier1/10 text-tier1" : s === "submitted" ? "border-tier2/40 bg-tier2/10 text-tier2" : s === "returned" ? "border-destructive/40 text-destructive" : "border-shop-line text-shop-muted")}>{hrStatus[s] ?? s}</span>;
+const Pill = ({ s }: { s: string }) => <span className={cn("rounded-full border px-2 py-0.5 text-[11px] font-semibold", s === "approved" ? "border-tier1/40 bg-tier1/10 text-tier1" : s === "submitted" || s === "in_progress" ? "border-tier2/40 bg-tier2/10 text-tier2" : s === "returned" ? "border-destructive/40 text-destructive" : "border-shop-line text-shop-muted")}>{hrStatus[s] ?? s}</span>;
 function useRefresh() { const qc = useQueryClient(); return () => qc.invalidateQueries({ queryKey: ["hr-home"] }); }
 async function run(p: Promise<unknown>, ok: string, after: () => unknown) { try { await p; toast.success(ok); await after(); return true; } catch (e) { toast.error(e instanceof Error ? e.message : "Something went wrong"); return false; } }
 
@@ -136,40 +138,32 @@ function Team({ h }: { h: Home }) {
 }
 
 function Assign({ h }: { h: Home }) {
-  const refresh = useRefresh(); const save = useServerFn(saveHrTask), act = useServerFn(actOnHrTask);
-  const rd = useServerFn(getRecruitData); const r = useQuery({ queryKey: ["recruit"], queryFn: () => rd() });
-  const [step, setStep] = useState<null | { member_id: string; preset: string; title: string; base: string; instructions: string; client_id: string; due_date: string; priority: "low" | "normal" | "high" }>(null);
-  const member = h.members.find((m) => m.id === step?.member_id);
-  const presets = member ? hrPresets[member.role] : [];
+  const refresh = useRefresh(); const act = useServerFn(actOnHrTask);
+  const [assign, setAssign] = useState(false);
   return <section>
-    <Title k="Assign & Review" t="Give work, approve results" d="Pick a person, choose a ready-made instruction, add your own notes if needed. Approved work appears in Work Delivered." a={<Button disabled={!h.members.length} className="bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90" onClick={() => setStep({ member_id: h.members[0]?.id ?? "", preset: "", title: "", base: "", instructions: "", client_id: "", due_date: "", priority: "normal" })}><Plus className="size-4" />Assign task</Button>} />
+    <Title k="Assign & Review" t="Give work, follow progress" d="Send a candidate, company, job, employee, form, document or general task with clear instructions. Staff see only their own assignments." a={<Button disabled={!h.members.some((m) => m.active)} className="bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90" onClick={() => setAssign(true)}><Plus className="size-4" />Assign work</Button>} />
     <TaskList tasks={h.tasks.filter((t) => t.status !== "approved")} h={h} owner onAct={(id, action, note) => run(act({ data: { id, action, ...(note ? { note } : {}) } }), action === "approve" ? "Approved" : action === "return" ? "Sent back" : "Deleted", refresh)} />
-    {step && <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-label="Assign task"><form className={cn(card, "grid max-h-[92vh] w-full max-w-lg gap-3 overflow-y-auto")} onSubmit={async (e) => { e.preventDefault(); const instr = [step.base, step.instructions].filter(Boolean).join("\n\nExtra instructions: "); if (await run(save({ data: { member_id: step.member_id, title: step.title, preset: step.preset || null, instructions: instr || null, client_id: step.client_id || null, due_date: step.due_date || null, priority: step.priority } }), "Task assigned", refresh)) setStep(null); }}>
-      <h2 className="font-shop-display text-lg font-bold">Assign task</h2>
-      <label className="text-xs font-semibold">1 · Who<select className={inp} value={step.member_id} onChange={(e) => setStep({ ...step, member_id: e.target.value, preset: "", title: "", base: "" })}>{h.members.filter((m) => m.active).map((m) => <option key={m.id} value={m.id}>{m.name} ({m.role})</option>)}</select></label>
-      <p className="text-xs font-semibold">2 · What (ready-made instructions)</p>
-      <div className="grid gap-2 sm:grid-cols-2">{presets.map((p) => <button type="button" key={p.key} onClick={() => setStep({ ...step, preset: p.key, title: p.title, base: p.text })} className={cn("rounded-md border p-2 text-left text-sm", step.preset === p.key ? "border-shop-coral bg-shop-coral/10" : "border-shop-line")}><p className="font-semibold">{p.title}</p><p className="line-clamp-2 text-xs text-shop-muted">{p.text}</p></button>)}<button type="button" onClick={() => setStep({ ...step, preset: "", title: "", base: "" })} className={cn("rounded-md border p-2 text-left text-sm", !step.preset ? "border-shop-coral bg-shop-coral/10" : "border-shop-line")}><p className="font-semibold">Custom task</p><p className="text-xs text-shop-muted">Write your own</p></button></div>
-      <label className="text-xs font-semibold">Task title<input required className={inp} value={step.title} onChange={(e) => setStep({ ...step, title: e.target.value })} /></label>
-      {step.base && <p className="rounded-md bg-shop-soft p-2 text-xs">{step.base}</p>}
-      <label className="text-xs font-semibold">3 · Your extra instructions (optional)<textarea className="min-h-20 w-full rounded-md border border-shop-line bg-shop-surface p-2 text-sm" value={step.instructions} onChange={(e) => setStep({ ...step, instructions: e.target.value })} /></label>
-      <div className="grid gap-2 sm:grid-cols-3"><label className="text-xs font-semibold">Client<select className={inp} value={step.client_id} onChange={(e) => setStep({ ...step, client_id: e.target.value })}><option value="">—</option>{r.data?.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label className="text-xs font-semibold">Due<input type="date" className={inp} value={step.due_date} onChange={(e) => setStep({ ...step, due_date: e.target.value })} /></label><label className="text-xs font-semibold">Priority<select className={inp} value={step.priority} onChange={(e) => setStep({ ...step, priority: e.target.value as "normal" })}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label></div>
-      <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setStep(null)}>Cancel</Button><Button type="submit" className="bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90">Assign</Button></div>
-    </form></div>}
+    {assign && <AssignmentDialog home={h} onClose={() => setAssign(false)} />}
   </section>;
 }
 
-function TaskList({ tasks, h, owner, onAct }: { tasks: Task[]; h: Home; owner?: boolean; onAct: (id: string, action: "submit" | "approve" | "return" | "delete", note?: string, link?: string) => Promise<boolean> }) {
+function TaskList({ tasks, h, owner, onAct }: { tasks: Task[]; h: Home; owner?: boolean; onAct: (id: string, action: "start" | "progress" | "submit" | "approve" | "return" | "delete", note?: string, link?: string) => Promise<boolean> }) {
   const [sub, setSub] = useState<Record<string, { note: string; link: string }>>({});
+  const [progress, setProgress] = useState<Record<string, string>>({});
   if (!tasks.length) return <p className={cn(card, "text-center text-sm text-shop-muted")}>No open tasks.</p>;
   return <div className="space-y-3">{tasks.map((t) => { const s = sub[t.id] ?? { note: t.submission_note ?? "", link: t.submission_link ?? "" }; return (
     <div key={t.id} className={card}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><div className="min-w-0"><p className="font-semibold">{t.title}</p><p className="text-xs text-shop-muted">{owner ? `${h.members.find((m) => m.id === t.member_id)?.name ?? "—"} · ` : ""}{t.due_date ? `Due ${t.due_date}` : "No due date"} · {t.priority} priority</p></div><Pill s={t.status} /></div>
+      {t.record_label && <p className="mt-2 text-xs font-semibold text-shop-coral">Linked record: {t.record_label}</p>}
       {t.instructions && <p className="mt-2 whitespace-pre-line rounded-md bg-shop-soft p-2 text-sm">{t.instructions}</p>}
+      {t.progress_note && <div className="mt-2 rounded-md border border-shop-line p-2 text-sm"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-shop-muted">Latest progress{t.progress_at ? ` · ${new Date(t.progress_at).toLocaleString()}` : ""}</p><p className="mt-1 whitespace-pre-line">{t.progress_note}</p></div>}
       {t.review_note && t.status === "returned" && <p className="mt-2 text-sm text-destructive">Owner's note: {t.review_note}</p>}
       {owner ? <>
         {t.submission_note && <div className="mt-2 border-t border-shop-line pt-2 text-sm"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-shop-muted">Submitted work</p><p className="whitespace-pre-line">{t.submission_note}</p>{t.submission_link && <a className="text-xs underline" href={t.submission_link} target="_blank" rel="noreferrer">{t.submission_link}</a>}</div>}
         <div className="mt-3 flex flex-wrap justify-end gap-2">{t.status === "submitted" && <><Button size="sm" variant="outline" onClick={() => { const n = prompt("What should be changed?"); if (n) void onAct(t.id, "return", n); }}>Send back</Button><Button size="sm" className="bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90" onClick={() => void onAct(t.id, "approve")}>Approve</Button></>}<Button size="sm" variant="ghost" aria-label="Delete task" onClick={() => { if (confirm("Delete this task?")) void onAct(t.id, "delete"); }}><Trash2 className="size-4" /></Button></div>
       </> : <div className="mt-3 grid gap-2">
+        {(t.status === "todo" || t.status === "returned") && <div><Button size="sm" variant="outline" onClick={() => void onAct(t.id, "start")}>Start work</Button></div>}
+        {t.status === "in_progress" && <div className="grid gap-2 rounded-md border border-shop-line p-3"><label className="text-xs font-semibold">Progress update<textarea aria-label={`Progress update for ${t.title}`} placeholder="What are you working on now?" className="mt-1 min-h-20 w-full rounded-md border border-shop-line bg-shop-surface p-2 text-sm" value={progress[t.id] ?? ""} onChange={(e) => setProgress({ ...progress, [t.id]: e.target.value })} /></label><div><Button size="sm" variant="outline" onClick={() => void onAct(t.id, "progress", progress[t.id])}>Post progress update</Button></div></div>}
         <textarea aria-label="Describe your work" placeholder="Describe what you did" className="min-h-20 w-full rounded-md border border-shop-line bg-shop-surface p-2 text-sm" value={s.note} onChange={(e) => setSub({ ...sub, [t.id]: { ...s, note: e.target.value } })} />
         <input aria-label="Proof link" placeholder="Link to proof (optional, https://…)" className={inp} value={s.link} onChange={(e) => setSub({ ...sub, [t.id]: { ...s, link: e.target.value } })} />
         <div className="flex justify-end"><Button size="sm" className="bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90" onClick={() => void onAct(t.id, "submit", s.note, s.link)}>{t.status === "submitted" ? "Update submission" : "Submit work"}</Button></div>
@@ -181,8 +175,8 @@ function MyTasks({ h }: { h: Home }) {
   const refresh = useRefresh(); const act = useServerFn(actOnHrTask);
   const open = h.tasks.filter((t) => t.status !== "approved");
   return <section><Title k={`Hi ${h.me.name.split(" ")[0]}`} t="My tasks" d="Follow the instructions, then submit what you did. Your agency reviews and approves it." />
-    <div className="mb-4 grid grid-cols-3 gap-2"><Stat k="To do" v={open.filter((t) => t.status === "todo" || t.status === "returned").length} /><Stat k="Waiting review" v={open.filter((t) => t.status === "submitted").length} /><Stat k="Approved" v={h.tasks.length - open.length} /></div>
-    <TaskList tasks={open} h={h} onAct={(id, action, note, link) => run(act({ data: { id, action, ...(note ? { note } : {}), ...(link ? { link } : {}) } }), "Work submitted", refresh)} /></section>;
+    <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4"><Stat k="To do" v={open.filter((t) => t.status === "todo" || t.status === "returned").length} /><Stat k="In progress" v={open.filter((t) => t.status === "in_progress").length} /><Stat k="Waiting review" v={open.filter((t) => t.status === "submitted").length} /><Stat k="Approved" v={h.tasks.length - open.length} /></div>
+    <TaskList tasks={open} h={h} onAct={(id, action, note, link) => run(act({ data: { id, action, ...(note ? { note } : {}), ...(link ? { link } : {}) } }), action === "start" ? "Work started" : action === "progress" ? "Progress shared with your agency" : "Work submitted", refresh)} /></section>;
 }
 
 function Work({ h }: { h: Home }) {

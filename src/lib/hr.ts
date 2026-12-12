@@ -14,7 +14,12 @@ export const hrPresets = {
   ],
 } as const;
 export type HrRole = "owner" | "recruiter" | "employee";
-export const hrStatus: Record<string, string> = { todo: "To do", submitted: "Waiting review", approved: "Approved", returned: "Needs changes" };
+export const hrStatus: Record<string, string> = { todo: "To do", in_progress: "In progress", submitted: "Waiting review", approved: "Approved", returned: "Needs changes" };
+export const hrRecordTypes = [
+  { key: "general", label: "General work" }, { key: "candidates", label: "Candidate" }, { key: "clients", label: "Hiring company" },
+  { key: "jobs", label: "Job order" }, { key: "employees", label: "Employee" }, { key: "forms", label: "Form" }, { key: "documents", label: "Document" },
+] as const;
+export type HrRecordType = (typeof hrRecordTypes)[number]["key"];
 
 /** Pages the agency owner can switch on per team member; "My tasks" and "Delivered work" are always on. */
 export const hrMemberFeatures = [

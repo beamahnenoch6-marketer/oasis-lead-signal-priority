@@ -39,7 +39,7 @@ export const getHrHome = createServerFn({ method: "POST" }).middleware([requireS
     me,
     brand,
     members: (members.data ?? []) as { id: string; role: "recruiter" | "employee"; name: string; email: string; employee_id: string | null; active: boolean; created_at: string; features: string[] | null }[],
-    tasks: (tasks.data ?? []) as { id: string; member_id: string; client_id: string | null; title: string; preset: string | null; instructions: string | null; due_date: string | null; priority: string; status: string; submission_note: string | null; submission_link: string | null; review_note: string | null; submitted_at: string | null; approved_at: string | null; created_at: string }[],
+    tasks: (tasks.data ?? []) as { id: string; member_id: string; client_id: string | null; title: string; preset: string | null; instructions: string | null; due_date: string | null; priority: string; status: string; submission_note: string | null; submission_link: string | null; review_note: string | null; submitted_at: string | null; approved_at: string | null; created_at: string; entity_type: "general" | "candidates" | "clients" | "jobs" | "employees" | "forms" | "documents"; entity_id: string | null; record_label: string | null; progress_note: string | null; progress_at: string | null; started_at: string | null }[],
     placement: placement.data ? { ...(placement.data as { name: string; role: string | null; start_date: string | null; end_date: string | null; status: string }), client: clientName } : null,
   };
 });
@@ -72,24 +72,51 @@ export const updateHrMember = createServerFn({ method: "POST" }).middleware([req
   });
 
 export const saveHrTask = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ member_id: z.string().uuid(), client_id: z.string().uuid().nullable().optional(), title: z.string().trim().min(1).max(150), preset: z.string().max(40).nullable().optional(), instructions: z.string().trim().max(4000).nullable().optional(), due_date: z.string().max(10).nullable().optional(), priority: z.enum(["low", "normal", "high"]).default("normal") }).parse(d))
+  .inputValidator((d: unknown) => z.object({
+    member_id: z.string().uuid(), client_id: z.string().uuid().nullable().optional(), title: z.string().trim().min(1).max(150), preset: z.string().max(40).nullable().optional(),
+    instructions: z.string().trim().min(1, "Add clear instructions for the assigned person.").max(4000), due_date: z.string().max(10).nullable().optional(), priority: z.enum(["low", "normal", "high"]).default("normal"),
+    entity_type: z.enum(["general", "candidates", "clients", "jobs", "employees", "forms", "documents"]).default("general"), entity_id: z.string().uuid().nullable().optional(), record_label: z.string().trim().max(180).nullable().optional(),
+  }).parse(d))
   .handler(async ({ data, context }) => {
     const me = await owner(context.supabase, context.userId);
     const d = await db();
-    const m = await d.from("hr_members").select("id").eq("id", data.member_id).eq("partner_id", me.partnerId).maybeSingle();
-    if (!m.data) throw new Error("Choose a team member from your agency.");
-    const r = await d.from("hr_tasks").insert({ ...data, preset: data.preset ?? null, instructions: data.instructions ?? null, client_id: data.client_id ?? null, due_date: data.due_date || null, partner_id: me.partnerId });
+    const m = await d.from("hr_members").select("id").eq("id", data.member_id).eq("partner_id", me.partnerId).eq("active", true).maybeSingle();
+    if (!m.data) throw new Error("Choose an active team member from your agency.");
+    if (data.entity_type === "general" && data.entity_id) throw new Error("General work cannot be linked to a record.");
+    if (data.entity_type !== "general" && !data.entity_id) throw new Error("Choose the record to assign.");
+    let recordLabel = data.record_label || null;
+    if (data.entity_type !== "general") {
+      const tables = { candidates: "recruit_candidates", clients: "recruit_clients", jobs: "recruit_jobs", employees: "recruit_employees", forms: "recruit_forms", documents: "hr_documents" } as const;
+      const record = await d.from(tables[data.entity_type]).select("*").eq("id", data.entity_id!).eq("partner_id", me.partnerId).maybeSingle();
+      if (!record.data) throw new Error("That record does not belong to your agency.");
+      const row = record.data as { name?: string | null; title?: string | null };
+      recordLabel = row.name ?? row.title ?? recordLabel ?? "Linked record";
+    }
+    const r = await d.from("hr_tasks").insert({
+      member_id: data.member_id, title: data.title, preset: data.preset ?? null, instructions: data.instructions, due_date: data.due_date || null, priority: data.priority,
+      entity_type: data.entity_type, entity_id: data.entity_type === "general" ? null : data.entity_id!, record_label: data.entity_type === "general" ? null : recordLabel,
+      client_id: data.entity_type === "clients" ? data.entity_id! : data.client_id ?? null, partner_id: me.partnerId,
+    });
     if (r.error) throw new Error("Could not assign the task.");
     return { ok: true };
   });
 
 export const actOnHrTask = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), action: z.enum(["submit", "approve", "return", "delete"]), note: z.string().trim().max(4000).optional(), link: z.string().trim().max(500).url().or(z.literal("")).optional() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), action: z.enum(["start", "progress", "submit", "approve", "return", "delete"]), note: z.string().trim().max(4000).optional(), link: z.string().trim().max(500).url().or(z.literal("")).optional() }).parse(d))
   .handler(async ({ data, context }) => {
     const me = await who(context.supabase, context.userId);
     const d = await db();
     const t = await d.from("hr_tasks").select("id,member_id,status").eq("id", data.id).eq("partner_id", me.partnerId).maybeSingle();
     if (!t.data) throw new Error("Task not found.");
+    if (data.action === "start" || data.action === "progress") {
+      if (t.data.member_id !== me.memberId) throw new Error("Only the assigned person can update this task.");
+      if (t.data.status === "approved" || t.data.status === "submitted") throw new Error("This task is already waiting for review or approved.");
+      if (data.action === "progress" && !data.note) throw new Error("Write a short progress update.");
+      const now = new Date().toISOString();
+      const r = await d.from("hr_tasks").update({ status: "in_progress", progress_note: data.note || "Work started", progress_at: now, ...(t.data.status === "todo" || t.data.status === "returned" ? { started_at: now } : {}) }).eq("id", data.id);
+      if (r.error) throw new Error("Could not save your progress.");
+      return { ok: true };
+    }
     if (data.action === "submit") {
       if (t.data.member_id !== me.memberId) throw new Error("Only the assigned person can submit this task.");
       if (t.data.status === "approved") throw new Error("This task is already approved.");
