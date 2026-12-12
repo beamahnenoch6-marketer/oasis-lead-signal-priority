@@ -228,7 +228,7 @@
 - [x] Replace stage columns with a stable candidate register and status indicators
 - [x] Show complete original applications read-only in candidate records and form responses
 - [x] Verify candidate records and application display with page tests and a green preview build
-- [ ] Verify the signed-in candidate screen with live agency data (external Supabase session cannot be minted)
+- [x] Verify the signed-in candidate screen with live agency data and a real record-specific assignment
 
 # HR team assignments and progress
 - [x] Link assignments to candidates, companies, jobs, employees, forms, documents or general work
