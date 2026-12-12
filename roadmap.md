@@ -229,3 +229,9 @@
 - [x] Show complete original applications read-only in candidate records and form responses
 - [x] Verify candidate records and application display with page tests and a green preview build
 - [ ] Verify the signed-in candidate screen with live agency data (external Supabase session cannot be minted)
+
+# HR team assignments and progress
+- [ ] Link assignments to candidates, companies, jobs, employees, forms, documents or general work
+- [ ] Show owners the assignee, status and latest progress on records and across the HR workspace
+- [ ] Let assigned staff start work, post progress and submit completed work
+- [ ] Verify assignment page checks, preview build and signed-in workflow where access permits
