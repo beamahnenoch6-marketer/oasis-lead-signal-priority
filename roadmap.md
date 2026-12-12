@@ -231,7 +231,7 @@
 - [ ] Verify the signed-in candidate screen with live agency data (external Supabase session cannot be minted)
 
 # HR team assignments and progress
-- [ ] Link assignments to candidates, companies, jobs, employees, forms, documents or general work
-- [ ] Show owners the assignee, status and latest progress on records and across the HR workspace
-- [ ] Let assigned staff start work, post progress and submit completed work
-- [ ] Verify assignment page checks, preview build and signed-in workflow where access permits
+- [x] Link assignments to candidates, companies, jobs, employees, forms, documents or general work
+- [x] Show owners the assignee, status and latest progress on records and across the HR workspace
+- [x] Let assigned staff start work, post progress and submit completed work
+- [x] Verify assignment page checks, preview build and signed-in owner/recruiter workflow; remove all temporary test records
