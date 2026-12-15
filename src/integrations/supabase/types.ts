@@ -2585,6 +2585,127 @@ export type Database = {
           },
         ]
       }
+      hr_shortlist_decisions: {
+        Row: {
+          candidate_id: string
+          created_at: string
+          decision: string
+          id: string
+          note: string | null
+          partner_id: string
+          shortlist_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          candidate_id: string
+          created_at?: string
+          decision: string
+          id?: string
+          note?: string | null
+          partner_id: string
+          shortlist_id: string
+          updated_at?: string
+        }
+        Update: {
+          candidate_id?: string
+          created_at?: string
+          decision?: string
+          id?: string
+          note?: string | null
+          partner_id?: string
+          shortlist_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_shortlist_decisions_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_shortlist_decisions_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_shortlist_decisions_shortlist_id_fkey"
+            columns: ["shortlist_id"]
+            isOneToOne: false
+            referencedRelation: "hr_shortlists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_shortlists: {
+        Row: {
+          candidate_ids: string[]
+          client_id: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          job_id: string | null
+          note: string | null
+          partner_id: string
+          title: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          candidate_ids: string[]
+          client_id?: string | null
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          job_id?: string | null
+          note?: string | null
+          partner_id: string
+          title: string
+          token: string
+        }
+        Update: {
+          candidate_ids?: string[]
+          client_id?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          job_id?: string | null
+          note?: string | null
+          partner_id?: string
+          title?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_shortlists_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_shortlists_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "recruit_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_shortlists_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hr_tasks: {
         Row: {
           approved_at: string | null
@@ -3756,11 +3877,20 @@ export type Database = {
       }
       recruit_candidates: {
         Row: {
+          accommodation: string | null
+          age: number | null
+          ai_action: string | null
+          ai_reason: string | null
+          ai_score: number | null
+          ai_screened_at: string | null
+          children: number | null
           created_at: string
           email: string | null
           experience: string | null
+          hometown: string | null
           id: string
           job_id: string | null
+          marital_status: string | null
           name: string
           notes: string | null
           partner_id: string
@@ -3770,14 +3900,24 @@ export type Database = {
           source: string | null
           stage: string
           updated_at: string
+          years_experience: number | null
         }
         ComputedFields: never
         Insert: {
+          accommodation?: string | null
+          age?: number | null
+          ai_action?: string | null
+          ai_reason?: string | null
+          ai_score?: number | null
+          ai_screened_at?: string | null
+          children?: number | null
           created_at?: string
           email?: string | null
           experience?: string | null
+          hometown?: string | null
           id?: string
           job_id?: string | null
+          marital_status?: string | null
           name: string
           notes?: string | null
           partner_id: string
@@ -3787,13 +3927,23 @@ export type Database = {
           source?: string | null
           stage?: string
           updated_at?: string
+          years_experience?: number | null
         }
         Update: {
+          accommodation?: string | null
+          age?: number | null
+          ai_action?: string | null
+          ai_reason?: string | null
+          ai_score?: number | null
+          ai_screened_at?: string | null
+          children?: number | null
           created_at?: string
           email?: string | null
           experience?: string | null
+          hometown?: string | null
           id?: string
           job_id?: string | null
+          marital_status?: string | null
           name?: string
           notes?: string | null
           partner_id?: string
@@ -3803,6 +3953,7 @@ export type Database = {
           source?: string | null
           stage?: string
           updated_at?: string
+          years_experience?: number | null
         }
         Relationships: [
           {
