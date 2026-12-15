@@ -35,6 +35,8 @@ export const screenCandidates = createServerFn({ method: "POST" }).middleware([r
   .handler(async ({ data, context }) => {
     const s = await scope(context.userId);
     const { screenApplicants, toBase64 } = await import("./hr-shortlist.server");
+    const { agencyAddons } = await import("./hr-addons.server");
+    if (!(await agencyAddons(s.partnerId) as unknown as { active?: Record<string, unknown> } & Record<string, unknown>)["ai_screening"]) throw new Error("AI screening is a paid add-on. Your agency owner can activate it under Add-ons.");
     const cands = await s.db.from("recruit_candidates").select("id,job_id,skills,experience,years_experience,response_id").eq("partner_id", s.partnerId).in("id", data.ids);
     if (cands.error || !cands.data?.length) throw new Error("Could not load these applicants.");
     const list = cands.data;

@@ -235,3 +235,12 @@
 - [x] Show owners the assignee, status and latest progress on records and across the HR workspace
 - [x] Let assigned staff start work, post progress and submit completed work
 - [x] Verify assignment page checks, preview build and signed-in owner/recruiter workflow; remove all temporary test records
+
+# HR visual profiles, AI shortlisting and employer sharing
+- [x] Add candidate profile facts, AI score fields, employer shortlist links and employer replies to the database
+- [x] Add server actions for candidate photos/CV previews, list moves, AI screening, shortlists and the employer link
+- [ ] Sell AI screening as a paid add-on (owner chose paid add-on; monthly price still needed) — screening stays locked until then
+- [ ] Build the candidate list tabs, photo profile cards and in-app CV/photo viewer
+- [ ] Build AI screening and "Shortlist top 10" controls on the candidates page
+- [ ] Build WhatsApp sending and the employer review page at /shortlist/<link>
+- [ ] Add requirement tests and verify the signed-in and employer flows

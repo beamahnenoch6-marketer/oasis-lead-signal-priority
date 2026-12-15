@@ -43,7 +43,6 @@ export async function screenApplicants(list: ScreenInput[]): Promise<ScreenResul
       model: "openai/gpt-6-astra",
       input: [{ role: "system", content: SYSTEM }, { role: "user", content }],
       text: { format: { type: "json_schema", name: "screening", schema: jsonSchema, strict: true } },
-      store: false,
     });
     let out = "";
     for await (const ev of stream) if (ev.type === "response.output_text.delta") out += ev.delta;
