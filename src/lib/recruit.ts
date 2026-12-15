@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const candidateStages = [
-  { key: "new", label: "New" }, { key: "screening", label: "Screening" }, { key: "interview", label: "Interview" },
+  { key: "new", label: "New" }, { key: "shortlisted", label: "Shortlisted" }, { key: "screening", label: "Screening" }, { key: "interview", label: "Interview" },
   { key: "offer", label: "Offer" }, { key: "placed", label: "Placed" }, { key: "rejected", label: "Not suitable" },
 ] as const;
 export const jobStatuses = ["open", "on_hold", "filled", "closed"] as const;
@@ -20,7 +20,8 @@ const id = z.string().uuid().optional().nullable().transform((v) => v ?? null);
 
 export const clientSchema = z.object({ id: z.string().uuid().optional(), name: t(150).min(1, "Add the company name"), contact_name: opt(120), email: opt(200), phone: opt(40), industry: opt(100), status: z.enum(["lead", "active", "inactive"]).default("active"), notes: opt(2000) });
 export const jobSchema = z.object({ id: z.string().uuid().optional(), client_id: id, title: t(150).min(1, "Add the job title"), location: opt(150), job_type: z.enum(jobTypes).default("full_time"), openings: z.coerce.number().int().min(1).max(10000).default(1), salary: opt(100), description: opt(4000), status: z.enum(jobStatuses).default("open") });
-export const candidateSchema = z.object({ id: z.string().uuid().optional(), job_id: id, name: t(150).min(1, "Add the candidate's name"), email: opt(200), phone: opt(40), skills: opt(1000), experience: opt(2000), source: opt(100), stage: z.enum(["new", "screening", "interview", "offer", "placed", "rejected"]).default("new"), notes: opt(4000) });
+export const candidateSchema = z.object({ id: z.string().uuid().optional(), job_id: id, name: t(150).min(1, "Add the candidate's name"), email: opt(200), phone: opt(40), skills: opt(1000), experience: opt(2000), source: opt(100), stage: z.enum(["new", "shortlisted", "screening", "interview", "offer", "placed", "rejected"]).default("new"), notes: opt(4000),
+  age: z.coerce.number().int().min(14).max(100).optional().nullable(), hometown: opt(120), marital_status: opt(40), children: z.coerce.number().int().min(0).max(30).optional().nullable(), years_experience: z.coerce.number().min(0).max(80).optional().nullable(), accommodation: opt(40) });
 export const employeeSchema = z.object({ id: z.string().uuid().optional(), candidate_id: id, client_id: id, job_id: id, name: t(150).min(1, "Add the employee's name"), role: opt(150), email: opt(200), phone: opt(40), start_date: opt(10), end_date: opt(10), pay_rate: z.coerce.number().min(0).max(1e9).optional().nullable(), bill_rate: z.coerce.number().min(0).max(1e9).optional().nullable(), status: z.enum(["active", "on_leave", "ended"]).default("active"), notes: opt(2000) });
 export const formFieldSchema = z.object({ id: z.string().regex(/^[a-z0-9_]{1,40}$/), label: t(120).min(1), type: z.enum(fieldTypes), required: z.boolean().default(false), options: z.array(t(80)).max(30).optional() });
 export const formSchema = z.object({ id: z.string().uuid().optional(), title: t(150).min(1, "Add a form title"), description: opt(1000), kind: z.enum(["application", "client", "general"]), job_id: id, active: z.boolean().default(true), fields: z.array(formFieldSchema).min(1).max(40) });
@@ -40,6 +41,57 @@ export const formTemplates: Record<string, FormField[]> = {
   ],
   general: [{ id: "name", label: "Full name", type: "text", required: true }, { id: "email", label: "Email", type: "email", required: false }, { id: "message", label: "Message", type: "textarea", required: false }],
 };
+
+/** The lists agency staff sort candidates into; several stages can share one list. */
+export const candidateLists = [
+  { key: "all", label: "All applicants", stages: null },
+  { key: "shortlisted", label: "Shortlisted", stages: ["shortlisted", "screening"] },
+  { key: "interview", label: "In interview", stages: ["interview", "offer"] },
+  { key: "selected", label: "Selected", stages: ["placed"] },
+  { key: "rejected", label: "Rejected", stages: ["rejected"] },
+] as const;
+export type CandidateList = (typeof candidateLists)[number]["key"];
+export function inList(list: CandidateList, stage: string | null | undefined) {
+  const stages = candidateLists.find((l) => l.key === list)?.stages as readonly string[] | null | undefined;
+  return !stages || stages.includes(stage || "new");
+}
+
+/** Optional quick-scan questions for domestic and skilled workers; their ids fill the candidate's profile card. */
+export const profileFields: FormField[] = [
+  { id: "photo", label: "Your photo", type: "file", required: false },
+  { id: "age", label: "Age", type: "number", required: false },
+  { id: "hometown", label: "Hometown", type: "text", required: false },
+  { id: "marital_status", label: "Marital status", type: "select", required: false, options: ["Single", "Married", "Divorced", "Widowed"] },
+  { id: "children", label: "Number of children", type: "number", required: false },
+  { id: "years_experience", label: "Years of experience", type: "number", required: false },
+  { id: "accommodation", label: "Live-in or live-out", type: "select", required: false, options: ["Live-in", "Live-out", "Either"] },
+];
+export const profileKeys = ["age", "hometown", "marital_status", "children", "years_experience", "accommodation"] as const;
+export function profileFromAnswers(a: Record<string, string>) {
+  const num = (v: string | undefined, min: number, max: number, int: boolean) => { const n = Number(v); return v && Number.isFinite(n) && n >= min && n <= max ? (int ? Math.round(n) : n) : null; };
+  const text = (v: string | undefined, n: number) => (v ? v.slice(0, n) : null);
+  return { age: num(a["age"], 14, 100, true), hometown: text(a["hometown"], 120), marital_status: text(a["marital_status"], 40), children: num(a["children"], 0, 30, true), years_experience: num(a["years_experience"], 0, 80, false), accommodation: text(a["accommodation"], 40) };
+}
+type ProfileSource = { id: string; name: string; age?: number | null; hometown?: string | null; marital_status?: string | null; children?: number | null; years_experience?: number | null; accommodation?: string | null; skills?: string | null; experience?: string | null };
+/** Short facts shown on a profile card, in reading order. */
+export function profileFacts(c: Omit<ProfileSource, "id" | "name">): string[] {
+  return [c.age != null && `${c.age} yrs`, c.hometown, c.marital_status, c.children != null && `${c.children} ${Number(c.children) === 1 ? "child" : "children"}`, c.years_experience != null && `${c.years_experience} yrs experience`, c.accommodation].filter((x): x is string => !!x);
+}
+/** What an employer may see on a shared shortlist: never phone, email, notes or documents. */
+export function publicProfile(c: ProfileSource) {
+  return { id: c.id, name: c.name, age: c.age ?? null, hometown: c.hometown ?? null, marital_status: c.marital_status ?? null, children: c.children ?? null, years_experience: c.years_experience ?? null, accommodation: c.accommodation ?? null, skills: c.skills ?? null, experience: c.experience ?? null };
+}
+/** WhatsApp text an agency sends to an employer with the shortlist link. */
+export function shortlistMessage(o: { agency: string; title: string; contact?: string | null; link: string; candidates: ProfileSource[] }) {
+  const lines = o.candidates.map((c, i) => `${i + 1}. ${[c.name, ...profileFacts(c).slice(0, 3)].join(" · ")}${c.skills ? ` — ${c.skills.replace(/\s+/g, " ").slice(0, 80)}` : ""}`);
+  return `Hello${o.contact ? ` ${o.contact}` : ""}, here ${lines.length === 1 ? "is 1 shortlisted candidate" : `are ${lines.length} shortlisted candidates`} for ${o.title} from ${o.agency}:\n\n${lines.join("\n")}\n\nSee their photos and profiles, and tell us who to interview:\n${o.link}`;
+}
+/** Ghana-friendly WhatsApp link; without a usable phone it opens the contact picker. */
+export function whatsappLink(phone: string | null | undefined, text: string) {
+  let d = (phone ?? "").replace(/\D/g, "");
+  if (d.length === 10 && d.startsWith("0")) d = `233${d.slice(1)}`;
+  return `https://wa.me/${d.length >= 10 ? d : ""}?text=${encodeURIComponent(text)}`;
+}
 
 /** Validates public answers against the form's own fields. Returns an error message or the cleaned answers. */
 export function checkAnswers(fields: FormField[], raw: Record<string, unknown>): { ok: true; answers: Record<string, string> } | { ok: false; error: string } {

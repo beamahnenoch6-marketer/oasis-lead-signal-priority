@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { resolveTarget } from "@/lib/business.functions";
-import { candidateSchema, checkAnswers, clientSchema, employeeSchema, formSchema, jobSchema, type FormField } from "@/lib/recruit";
+import { profileFromAnswers, profileKeys, candidateSchema, checkAnswers, clientSchema, employeeSchema, formSchema, jobSchema, type FormField } from "@/lib/recruit";
 
 const UPLOAD_TYPES = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "image/jpeg", "image/png", "image/webp"];
 const tables = { clients: "recruit_clients", jobs: "recruit_jobs", candidates: "recruit_candidates", employees: "recruit_employees", forms: "recruit_forms" } as const;
@@ -36,7 +36,7 @@ export const getRecruitData = createServerFn({ method: "POST" })
       responses: (responses.data ?? []) as { id: string; form_id: string; answers: Record<string, string>; created_at: string }[],
     } as { clients: Rec[]; jobs: Rec[]; candidates: Rec[]; employees: Rec[]; forms: Rec[]; responses: { id: string; form_id: string; answers: Record<string, string>; created_at: string }[] };
   });
-type K = "name" | "title" | "status" | "stage" | "email" | "phone" | "industry" | "contact_name" | "notes" | "location" | "salary" | "job_type" | "openings" | "description" | "client_id" | "job_id" | "candidate_id" | "skills" | "experience" | "source" | "role" | "start_date" | "end_date" | "pay_rate" | "bill_rate" | "kind" | "slug" | "active" | "fields" | "created_at" | "response_id";
+type K = "name" | "title" | "status" | "stage" | "email" | "phone" | "industry" | "contact_name" | "notes" | "location" | "salary" | "job_type" | "openings" | "description" | "client_id" | "job_id" | "candidate_id" | "skills" | "experience" | "source" | "role" | "start_date" | "end_date" | "pay_rate" | "bill_rate" | "kind" | "slug" | "active" | "fields" | "created_at" | "response_id" | "age" | "hometown" | "marital_status" | "children" | "years_experience" | "accommodation" | "ai_score" | "ai_reason" | "ai_action" | "ai_screened_at";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Rec = { id: string } & { [P in K]: any };
 
@@ -137,10 +137,10 @@ export const submitPublicForm = createServerFn({ method: "POST" })
     const r = await db.from("recruit_form_responses").insert({ partner_id: f.data.partner_id, form_id: f.data.id, answers: a }).select("id").single();
     if (r.error) return { ok: false as const, error: "Could not send your response. Please try again." };
     if (f.data.kind === "application" && a["name"]) {
-      const extra = Object.entries(a).filter(([k]) => !["name", "email", "phone", "skills", "experience"].includes(k)).map(([k, v]) => `${k}: ${v}`).join("\n");
-      const c = await db.from("recruit_candidates").insert({ partner_id: f.data.partner_id, job_id: f.data.job_id, name: a["name"], email: a["email"] ?? null, phone: a["phone"] ?? null, skills: a["skills"] ?? null, experience: a["experience"] ?? null, source: "Online form", notes: extra || null, response_id: r.data.id }).select("id").single();
+      const extra = Object.entries(a).filter(([k]) => !["name", "email", "phone", "skills", "experience", ...profileKeys].includes(k)).map(([k, v]) => `${k}: ${v}`).join("\n");
+      const c = await db.from("recruit_candidates").insert({ partner_id: f.data.partner_id, job_id: f.data.job_id, name: a["name"], email: a["email"] ?? null, phone: a["phone"] ?? null, skills: a["skills"] ?? null, experience: a["experience"] ?? null, source: "Online form", notes: extra || null, response_id: r.data.id, ...profileFromAnswers(a) }).select("id").single();
       const owner = uploaded.length ? await db.from("hr_agencies").select("owner_user_id").eq("partner_id", f.data.partner_id).maybeSingle() : null;
-      if (c.data && owner?.data && uploaded.length) await db.from("hr_documents").insert(uploaded.map((u) => ({ partner_id: f.data!.partner_id, entity: "candidates", record_id: c.data.id, category: /cv|resume/i.test(u.field.id + u.field.label) ? "CV" : u.field.label.slice(0, 80), name: u.name, path: u.path, mime_type: u.file.type, size_bytes: u.file.size, uploaded_by: owner.data!.owner_user_id })));
+      if (c.data && owner?.data && uploaded.length) await db.from("hr_documents").insert(uploaded.map((u) => ({ partner_id: f.data!.partner_id, entity: "candidates", record_id: c.data.id, category: /photo|picture|headshot/i.test(u.field.id + u.field.label) && u.file.type.startsWith("image/") ? "Photo" : /cv|resume/i.test(u.field.id + u.field.label) ? "CV" : u.field.label.slice(0, 80), name: u.name, path: u.path, mime_type: u.file.type, size_bytes: u.file.size, uploaded_by: owner.data!.owner_user_id })));
     }
     if (f.data.kind === "client" && (a["company"] || a["name"])) {
       const notes = [a["role_needed"] && `Needs: ${a["role_needed"]}`, a["headcount"] && `Headcount: ${a["headcount"]}`, a["details"]].filter(Boolean).join("\n");

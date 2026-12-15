@@ -176,7 +176,7 @@ function RootComponent() {
     pathname === "/reels" ||
     pathname === "/team" ||
     pathname.startsWith("/l/") ||
-    pathname.startsWith("/f/")
+    pathname.startsWith("/f/") || pathname.startsWith("/shortlist/")
   ) {
     return (
       <QueryClientProvider client={queryClient}>
