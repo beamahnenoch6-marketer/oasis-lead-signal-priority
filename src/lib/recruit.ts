@@ -77,6 +77,13 @@ type ProfileSource = { id: string; name: string; age?: number | null; hometown?:
 export function profileFacts(c: Omit<ProfileSource, "id" | "name">): string[] {
   return [c.age != null && `${c.age} yrs`, c.hometown, c.marital_status, c.children != null && `${c.children} ${Number(c.children) === 1 ? "child" : "children"}`, c.years_experience != null && `${c.years_experience} yrs experience`, c.accommodation].filter((x): x is string => !!x);
 }
+/** What the AI may read about an applicant: skills, experience and other job answers; never identity or family details. */
+export const hiddenFromAi = ["name", "email", "phone", "age", "hometown", "marital_status", "children", "photo"];
+export function screeningText(c: { skills?: string | null; experience?: string | null; years_experience?: number | null }, answers: Record<string, string>) {
+  const own = ["skills", "experience", "years_experience"];
+  return [c.skills && `Skills: ${c.skills}`, c.experience && `Experience: ${c.experience}`, c.years_experience != null && `Years of experience: ${c.years_experience}`,
+    ...Object.entries(answers).filter(([k, v]) => !hiddenFromAi.includes(k) && !own.includes(k) && !String(v).startsWith("File: ")).map(([k, v]) => `${k.replace(/_/g, " ")}: ${v}`)].filter(Boolean).join("\n").slice(0, 6000);
+}
 /** What an employer may see on a shared shortlist: never phone, email, notes or documents. */
 export function publicProfile(c: ProfileSource) {
   return { id: c.id, name: c.name, age: c.age ?? null, hometown: c.hometown ?? null, marital_status: c.marital_status ?? null, children: c.children ?? null, years_experience: c.years_experience ?? null, accommodation: c.accommodation ?? null, skills: c.skills ?? null, experience: c.experience ?? null };

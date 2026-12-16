@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { publicProfile } from "@/lib/recruit";
+import { publicProfile, screeningText } from "@/lib/recruit";
 
 const uuid = z.string().uuid();
 const token = z.string().regex(/^[a-f0-9]{32}$/);
@@ -36,7 +36,7 @@ export const screenCandidates = createServerFn({ method: "POST" }).middleware([r
     const s = await scope(context.userId);
     const { screenApplicants, toBase64 } = await import("./hr-shortlist.server");
     const { agencyAddons } = await import("./hr-addons.server");
-    if (!(await agencyAddons(s.partnerId) as unknown as { active?: Record<string, unknown> } & Record<string, unknown>)["ai_screening"]) throw new Error("AI screening is a paid add-on. Your agency owner can activate it under Add-ons.");
+    if (!(await agencyAddons(s.partnerId)).ai_screening) throw new Error("AI screening is a paid add-on. Your agency owner can activate it under Add-ons.");
     const cands = await s.db.from("recruit_candidates").select("id,job_id,skills,experience,years_experience,response_id").eq("partner_id", s.partnerId).in("id", data.ids);
     if (cands.error || !cands.data?.length) throw new Error("Could not load these applicants.");
     const list = cands.data;
@@ -47,12 +47,11 @@ export const screenCandidates = createServerFn({ method: "POST" }).middleware([r
       respIds.length ? s.db.from("recruit_form_responses").select("id,answers").eq("partner_id", s.partnerId).in("id", respIds) : Promise.resolve({ data: [] }),
       s.db.from("hr_documents").select("record_id,name,path,size_bytes").eq("partner_id", s.partnerId).eq("entity", "candidates").eq("category", "CV").eq("mime_type", "application/pdf").in("record_id", list.map((c) => c.id)),
     ]);
-    const hidden = ["name", "email", "phone", "age", "hometown", "marital_status", "children", "photo"];
     let budget = 12 * 1024 * 1024;
     const inputs = await Promise.all(list.map(async (c, i) => {
       const job = (jobs.data ?? []).find((j) => j.id === c.job_id);
       const answers = ((resps.data ?? []).find((r) => r.id === c.response_id)?.answers ?? {}) as Record<string, string>;
-      const application = [c.skills && `Skills: ${c.skills}`, c.experience && `Experience: ${c.experience}`, c.years_experience != null && `Years of experience: ${c.years_experience}`, ...Object.entries(answers).filter(([k, v]) => !hidden.includes(k) && !["skills", "experience", "years_experience"].includes(k) && !String(v).startsWith("File: ")).map(([k, v]) => `${k.replace(/_/g, " ")}: ${v}`)].filter(Boolean).join("\n").slice(0, 6000);
+      const application = screeningText(c, answers);
       const doc = (docs.data ?? []).find((d) => d.record_id === c.id && (d.size_bytes ?? 0) <= 4 * 1024 * 1024);
       let cv: { filename: string; data: string } | undefined;
       if (doc && budget - (doc.size_bytes ?? 0) >= 0) {

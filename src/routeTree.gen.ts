@@ -83,6 +83,7 @@ import { Route as GoSlugRouteImport } from './routes/go.$slug'
 import { Route as LHandleRouteImport } from './routes/l.$handle'
 import { Route as MarketIndexRouteImport } from './routes/market.index'
 import { Route as MarketHandleRouteImport } from './routes/market.$handle'
+import { Route as ShortlistTokenRouteImport } from './routes/shortlist.$token'
 import { Route as SupermarketIndexRouteImport } from './routes/supermarket.index'
 import { Route as SupermarketGiveawaysRouteImport } from './routes/supermarket.giveaways'
 import { Route as AdminPartnersIndexRouteImport } from './routes/admin.partners.index'
@@ -480,6 +481,11 @@ const MarketHandleRoute = MarketHandleRouteImport.update({
   path: '/market/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShortlistTokenRoute = ShortlistTokenRouteImport.update({
+  id: '/shortlist/$token',
+  path: '/shortlist/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SupermarketIndexRoute = SupermarketIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -683,6 +689,7 @@ export interface FileRoutesByFullPath {
   '/go/$slug': typeof GoSlugRoute
   '/l/$handle': typeof LHandleRoute
   '/market/$handle': typeof MarketHandleRoute
+  '/shortlist/$token': typeof ShortlistTokenRoute
   '/supermarket/giveaways': typeof SupermarketGiveawaysRoute
   '/admin/': typeof AdminIndexRoute
   '/market/': typeof MarketIndexRoute
@@ -780,6 +787,7 @@ export interface FileRoutesByTo {
   '/go/$slug': typeof GoSlugRoute
   '/l/$handle': typeof LHandleRoute
   '/market/$handle': typeof MarketHandleRoute
+  '/shortlist/$token': typeof ShortlistTokenRoute
   '/supermarket/giveaways': typeof SupermarketGiveawaysRoute
   '/admin': typeof AdminIndexRoute
   '/market': typeof MarketIndexRoute
@@ -881,6 +889,7 @@ export interface FileRoutesById {
   '/go/$slug': typeof GoSlugRoute
   '/l/$handle': typeof LHandleRoute
   '/market/$handle': typeof MarketHandleRoute
+  '/shortlist/$token': typeof ShortlistTokenRoute
   '/supermarket/giveaways': typeof SupermarketGiveawaysRoute
   '/admin/': typeof AdminIndexRoute
   '/market/': typeof MarketIndexRoute
@@ -982,6 +991,7 @@ export interface FileRouteTypes {
     | '/go/$slug'
     | '/l/$handle'
     | '/market/$handle'
+    | '/shortlist/$token'
     | '/supermarket/giveaways'
     | '/admin/'
     | '/market/'
@@ -1079,6 +1089,7 @@ export interface FileRouteTypes {
     | '/go/$slug'
     | '/l/$handle'
     | '/market/$handle'
+    | '/shortlist/$token'
     | '/supermarket/giveaways'
     | '/admin'
     | '/market'
@@ -1179,6 +1190,7 @@ export interface FileRouteTypes {
     | '/go/$slug'
     | '/l/$handle'
     | '/market/$handle'
+    | '/shortlist/$token'
     | '/supermarket/giveaways'
     | '/admin/'
     | '/market/'
@@ -1235,6 +1247,7 @@ export interface RootRouteChildren {
   GoSlugRoute: typeof GoSlugRoute
   LHandleRoute: typeof LHandleRoute
   MarketHandleRoute: typeof MarketHandleRoute
+  ShortlistTokenRoute: typeof ShortlistTokenRoute
   MarketIndexRoute: typeof MarketIndexRoute
   ApiPublicSocialWebhookRoute: typeof ApiPublicSocialWebhookRoute
   ApiPublicSocialWebhookRetryRoute: typeof ApiPublicSocialWebhookRetryRoute
@@ -1777,6 +1790,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shortlist/$token': {
+      id: '/shortlist/$token'
+      path: '/shortlist/$token'
+      fullPath: '/shortlist/$token'
+      preLoaderRoute: typeof ShortlistTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/supermarket/': {
       id: '/supermarket/'
       path: '/'
@@ -2113,6 +2133,7 @@ const rootRouteChildren: RootRouteChildren = {
   GoSlugRoute: GoSlugRoute,
   LHandleRoute: LHandleRoute,
   MarketHandleRoute: MarketHandleRoute,
+  ShortlistTokenRoute: ShortlistTokenRoute,
   MarketIndexRoute: MarketIndexRoute,
   ApiPublicSocialWebhookRoute: ApiPublicSocialWebhookRoute,
   ApiPublicSocialWebhookRetryRoute: ApiPublicSocialWebhookRetryRoute,

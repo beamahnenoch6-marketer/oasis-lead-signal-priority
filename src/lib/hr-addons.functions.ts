@@ -9,7 +9,7 @@ export const getHrAddons = createServerFn({ method: "POST" }).middleware([requir
 });
 
 export const buyHrAddon = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ addon: z.enum(["marketing", "reports", "messaging", "payroll"]), callback_url: z.string().url().max(500) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ addon: z.enum(["marketing", "reports", "messaging", "payroll", "ai_screening"]), callback_url: z.string().url().max(500) }).parse(d))
   .handler(async ({ data, context }) => {
     const s = await import("@/lib/hr-addons.server");
     const me = await s.hrScope(context.userId);
