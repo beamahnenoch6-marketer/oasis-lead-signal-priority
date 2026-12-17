@@ -70,7 +70,7 @@ function HrApp() {
       {cur === "placement" && <Placement h={h} />}
       {cur === "addons" && <AddonStore reference={reference} />}
       {(cur === "marketing" || cur === "reports" || cur === "messaging" || cur === "payroll") && <AddonTool k={cur} onOpen={() => void nav2({ to: "/hr", search: { v: "addons" } })} />}
-      {(cur === "rclients" || cur === "candidates" || cur === "workforce" || cur === "forms") && <RecruitView m={cur} hr={h} />}
+      {(cur === "rclients" || cur === "candidates" || cur === "workforce" || cur === "forms") && <RecruitView m={cur} hr={h} onAddons={role === "owner" ? () => void nav2({ to: "/hr", search: { v: "addons" } }) : undefined} />}
     </main>
   </div>;
 }
