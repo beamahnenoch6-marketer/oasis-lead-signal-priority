@@ -2309,6 +2309,7 @@ export type Database = {
           created_by: string | null
           owner_user_id: string
           partner_id: string
+          screening_rules: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2321,6 +2322,7 @@ export type Database = {
           created_by?: string | null
           owner_user_id: string
           partner_id: string
+          screening_rules?: string | null
         }
         Update: {
           active?: boolean
@@ -2332,6 +2334,7 @@ export type Database = {
           created_by?: string | null
           owner_user_id?: string
           partner_id?: string
+          screening_rules?: string | null
         }
         Relationships: []
       }
@@ -2584,6 +2587,43 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      hr_screening_guides: {
+        Row: {
+          created_at: string
+          id: string
+          mime_type: string
+          name: string
+          partner_id: string
+          path: string
+          size_bytes: number
+          updated_at: string
+          uploaded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          mime_type: string
+          name: string
+          partner_id: string
+          path: string
+          size_bytes: number
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mime_type?: string
+          name?: string
+          partner_id?: string
+          path?: string
+          size_bytes?: number
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Relationships: []
       }
       hr_shortlist_decisions: {
         Row: {

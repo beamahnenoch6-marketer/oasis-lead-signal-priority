@@ -23,6 +23,8 @@ vi.mock("@/lib/hr-shortlist.functions", () => ({
   listShortlists: vi.fn(async () => []),
   deleteShortlist: vi.fn(),
   respondSharedShortlist: vi.fn(async () => ({ ok: true })),
+  getScreeningGuide: vi.fn(async () => ({ owner: true, rules: "", documents: [] })),
+  saveScreeningRules: vi.fn(), uploadScreeningGuide: vi.fn(), deleteScreeningGuide: vi.fn(),
 }));
 
 const paid = { ai_screening: "2099-01-01T00:00:00Z" };

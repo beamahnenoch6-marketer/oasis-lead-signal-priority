@@ -34,7 +34,7 @@ export const screenCandidates = createServerFn({ method: "POST" }).middleware([r
   .inputValidator((d: unknown) => z.object({ ids: z.array(uuid).min(1).max(6) }).parse(d))
   .handler(async ({ data, context }) => {
     const s = await scope(context.userId);
-    const { screenApplicants, toBase64 } = await import("./hr-shortlist.server");
+    const { screenApplicants, toBase64, loadScreeningGuide } = await import("./hr-shortlist.server");
     const { agencyAddons } = await import("./hr-addons.server");
     if (!(await agencyAddons(s.partnerId)).ai_screening) throw new Error("AI screening is a paid add-on. Your agency owner can activate it under Add-ons.");
     const cands = await s.db.from("recruit_candidates").select("id,job_id,skills,experience,years_experience,response_id").eq("partner_id", s.partnerId).in("id", data.ids);
@@ -61,7 +61,7 @@ export const screenCandidates = createServerFn({ method: "POST" }).middleware([r
       }
       return { ref: `a${i + 1}`, id: c.id, job: job ? `${job.title}${job.location ? `, ${job.location}` : ""}` : "General pool (no specific job)", requirements: (job?.description ?? "").slice(0, 4000), application, ...(cv ? { cv } : {}) };
     }));
-    const results = await screenApplicants(inputs.map(({ id: _id, ...x }) => x));
+    const results = await screenApplicants(inputs.map(({ id: _id, ...x }) => x), await loadScreeningGuide(s.db, s.partnerId));
     const now = new Date().toISOString();
     let screened = 0;
     for (const r of results) {
@@ -161,4 +161,64 @@ export const respondSharedShortlist = createServerFn({ method: "POST" })
     if (!x || !x.l.candidate_ids.includes(data.candidate_id)) return { ok: false as const, error: "This link is no longer available." };
     const r = await x.db.from("hr_shortlist_decisions").upsert({ shortlist_id: x.l.id, partner_id: x.l.partner_id, candidate_id: data.candidate_id, decision: data.decision, note: data.note || null, updated_at: new Date().toISOString() }, { onConflict: "shortlist_id,candidate_id" });
     return r.error ? { ok: false as const, error: "Could not send your answer. Please try again." } : { ok: true as const };
+  });
+
+
+const ownerOnly = "Only the agency owner can change the screening guide.";
+/** The agency's own screening standard: written rules plus uploaded guide documents the AI follows. */
+export const getScreeningGuide = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const s = await scope(context.userId);
+  const [agency, docs] = await Promise.all([
+    s.db.from("hr_agencies").select("screening_rules").eq("partner_id", s.partnerId).maybeSingle(),
+    s.db.from("hr_screening_guides").select("id,name,mime_type,size_bytes,created_at").eq("partner_id", s.partnerId).order("created_at"),
+  ]);
+  if (agency.error || docs.error) throw new Error("Could not load the screening guide.");
+  return { owner: s.owner, rules: agency.data?.screening_rules ?? "", documents: docs.data ?? [] };
+});
+
+export const saveScreeningRules = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ rules: z.string().trim().max(6000, "Keep the written rules under 6,000 characters.") }).parse(d))
+  .handler(async ({ data, context }) => {
+    const s = await scope(context.userId);
+    if (!s.owner) throw new Error(ownerOnly);
+    const r = await s.db.from("hr_agencies").update({ screening_rules: data.rules || null }).eq("partner_id", s.partnerId);
+    if (r.error) throw new Error("Could not save the screening rules.");
+    return { ok: true };
+  });
+
+export const uploadScreeningGuide = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => {
+    if (!(d instanceof FormData)) throw new Error("Choose a document.");
+    const file = d.get("file");
+    if (!(file instanceof File) || file.size === 0) throw new Error("Choose a document.");
+    if (file.size > 4 * 1024 * 1024) throw new Error("Choose a file under 4 MB.");
+    if (!["application/pdf", "text/plain"].includes(file.type)) throw new Error("Use a PDF or a plain text (.txt) file. Paste Word documents into the written rules.");
+    return { file };
+  })
+  .handler(async ({ data, context }) => {
+    const s = await scope(context.userId);
+    if (!s.owner) throw new Error(ownerOnly);
+    const count = await s.db.from("hr_screening_guides").select("id", { count: "exact", head: true }).eq("partner_id", s.partnerId);
+    if ((count.count ?? 0) >= 5) throw new Error("You can keep up to 5 screening documents. Remove one first.");
+    const name = data.file.name.replace(/[^a-zA-Z0-9._ -]/g, "_").slice(0, 150);
+    const path = `${s.partnerId}/screening/${crypto.randomUUID()}/${name}`;
+    const bucket = s.db.storage.from("hr-documents");
+    const up = await bucket.upload(path, await data.file.arrayBuffer(), { contentType: data.file.type, upsert: false });
+    if (up.error) throw new Error("Document upload failed.");
+    const r = await s.db.from("hr_screening_guides").insert({ partner_id: s.partnerId, name, path, mime_type: data.file.type, size_bytes: data.file.size, uploaded_by: context.userId });
+    if (r.error) { await bucket.remove([path]); throw new Error("Could not save the screening document."); }
+    return { ok: true };
+  });
+
+export const deleteScreeningGuide = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: uuid }).parse(d))
+  .handler(async ({ data, context }) => {
+    const s = await scope(context.userId);
+    if (!s.owner) throw new Error(ownerOnly);
+    const d = await s.db.from("hr_screening_guides").select("path").eq("id", data.id).eq("partner_id", s.partnerId).maybeSingle();
+    if (!d.data) throw new Error("Document not found.");
+    await s.db.storage.from("hr-documents").remove([d.data.path]);
+    const r = await s.db.from("hr_screening_guides").delete().eq("id", data.id).eq("partner_id", s.partnerId);
+    if (r.error) throw new Error("Could not remove the document.");
+    return { ok: true };
   });

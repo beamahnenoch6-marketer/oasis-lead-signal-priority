@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Copy, Download, Eye, FileText, Lock, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { BookOpen, Copy, Download, Eye, FileText, Lock, Trash2, MessageCircle, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Rec } from "@/lib/recruit.functions";
-import { createShortlist, deleteShortlist, getCandidateFiles, listShortlists, screenCandidates, setCandidateStage, shortlistTop } from "@/lib/hr-shortlist.functions";
+import { createShortlist, deleteScreeningGuide, deleteShortlist, getCandidateFiles, getScreeningGuide, listShortlists, saveScreeningRules, screenCandidates, setCandidateStage, shortlistTop, uploadScreeningGuide } from "@/lib/hr-shortlist.functions";
 import { hrAddon } from "@/lib/hr-addons";
 import { profileFacts, shortlistMessage, whatsappLink } from "@/lib/recruit";
 
@@ -92,12 +92,17 @@ export function AiPanel({ candidates, jobId, active, loading, onAddons }: { cand
   const [progress, setProgress] = useState<null | { done: number; total: number }>(null);
   const [n, setN] = useState(10); const [busy, setBusy] = useState(false);
   const a = hrAddon("ai_screening")!;
+  const [guideOpen, setGuideOpen] = useState(false);
+  const loadGuide = useServerFn(getScreeningGuide);
+  const guide = useQuery({ queryKey: ["hr-screening-guide"], queryFn: () => loadGuide(), enabled: active });
   if (loading) return null;
   if (!active) return <section aria-label="AI screening" className={cn(card, "grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center")}><Lock aria-hidden="true" className="size-6 text-shop-muted" /><div className="min-w-0"><p className="font-semibold">AI Screening is a paid add-on</p><p className="text-sm text-shop-muted">{a.blurb} GHS {a.price} per 30 days.</p></div>{onAddons && <Button onClick={onAddons}>See add-ons</Button>}</section>;
   const waiting = candidates.filter((c) => c.ai_score == null && !["placed", "rejected"].includes(c.stage));
   const scored = candidates.filter((c) => c.ai_score != null && (c.stage || "new") === "new").length;
-  const run = async () => {
-    const ids = waiting.map((c) => c.id); let done = 0;
+  const open = candidates.filter((c) => !["placed", "rejected"].includes(c.stage));
+  const g = guide.data; const docs = g?.documents.length ?? 0; const trained = !!g && (docs > 0 || !!g.rules.trim());
+  const run = async (all = false) => {
+    const ids = (all ? open : waiting).map((c) => c.id); let done = 0;
     setProgress({ done, total: ids.length });
     try { for (let i = 0; i < ids.length; i += 6) { const r = await screen({ data: { ids: ids.slice(i, i + 6) } }); done += r.screened; setProgress({ done, total: ids.length }); await qc.invalidateQueries({ queryKey: ["recruit"] }); } toast.success(`AI screened ${done} applicant${done === 1 ? "" : "s"}.`); }
     catch (e) { fail(e, "AI screening could not finish."); await qc.invalidateQueries({ queryKey: ["recruit"] }); }
@@ -106,11 +111,31 @@ export function AiPanel({ candidates, jobId, active, loading, onAddons }: { cand
   const shortlist = async () => { setBusy(true); try { const r = await top({ data: { job_id: jobId || null, top: n } }); toast.success(r.shortlisted ? `${r.shortlisted} top applicant${r.shortlisted === 1 ? "" : "s"} moved to Shortlisted.` : "No scored new applicants to shortlist."); await qc.invalidateQueries({ queryKey: ["recruit"] }); } catch (e) { fail(e, "Could not shortlist."); } setBusy(false); };
   return <section aria-label="AI screening" className={cn(card, "space-y-3")}>
     <div className="grid gap-3 sm:flex sm:items-center sm:justify-between"><div className="min-w-0"><p className="flex items-center gap-2 font-semibold"><Sparkles aria-hidden="true" className="size-4 shrink-0" />AI screening</p><p className="text-sm text-shop-muted">{waiting.length ? `${waiting.length} applicant${waiting.length === 1 ? "" : "s"} in this view not scored yet.` : "Everyone in this view has been scored."} {scored > 0 && `${scored} scored and still in new applicants.`}</p></div>
-      <div className="flex flex-wrap items-center gap-2"><Button disabled={!waiting.length || !!progress} onClick={() => void run()}>{progress ? `Screening ${progress.done} of ${progress.total}…` : `Screen ${waiting.length || ""} with AI`}</Button>
+      <div className="flex flex-wrap items-center gap-2">{trained && open.length > waiting.length && <Button variant="ghost" disabled={!!progress} onClick={() => void run(true)}>Screen everyone again</Button>}<Button disabled={!waiting.length || !!progress} onClick={() => void run()}>{progress ? `Screening ${progress.done} of ${progress.total}…` : `Screen ${waiting.length || ""} with AI`}</Button>
         <label className="flex items-center gap-1 text-xs font-semibold">Top<input type="number" min={1} max={50} aria-label="How many to shortlist" className="h-9 w-16 rounded-md border border-shop-line bg-shop-surface px-2 text-sm" value={n} onChange={(e) => setN(Math.max(1, Math.min(50, Number(e.target.value) || 1)))} /></label>
         <Button variant="outline" disabled={busy || !!progress || !scored} onClick={() => void shortlist()}>Shortlist top {n}</Button></div></div>
-    <p className="text-xs text-shop-muted">AI scores skills and experience against the job only — never age, family or hometown. Scores are a guide; you make the final decision.</p>
+    <div className="grid gap-2 rounded-md border border-shop-line p-3 sm:flex sm:items-center sm:justify-between"><p className="flex min-w-0 items-start gap-2 text-sm"><BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0" /><span>{guide.isLoading ? "Loading your screening guide…" : trained ? `AI is trained on your screening guide: ${[docs ? `${docs} document${docs === 1 ? "" : "s"}` : "", g!.rules.trim() ? "your written rules" : ""].filter(Boolean).join(" and ")}.` : "No screening guide yet. Add your agency's screening document so AI scores applicants your way."}</span></p>{g && <Button size="sm" variant="outline" className="shrink-0" onClick={() => setGuideOpen(true)}>{g.owner ? (trained ? "Manage screening guide" : "Add screening guide") : "View screening guide"}</Button>}</div>
+    <p className="text-xs text-shop-muted">AI scores skills and experience against the job and your screening guide only — never age, family or hometown. Scores are a guide; you make the final decision.</p>
+    {guideOpen && g && <ScreeningGuide guide={g} onClose={() => setGuideOpen(false)} />}
   </section>;
+}
+
+/** The agency's own screening standard the AI follows: written rules plus up to 5 PDF or text documents. */
+function ScreeningGuide({ guide, onClose }: { guide: Awaited<ReturnType<typeof getScreeningGuide>>; onClose: () => void }) {
+  const qc = useQueryClient(); const save = useServerFn(saveScreeningRules), upload = useServerFn(uploadScreeningGuide), remove = useServerFn(deleteScreeningGuide);
+  const [rules, setRules] = useState(guide.rules); const [busy, setBusy] = useState(false);
+  const refresh = () => qc.invalidateQueries({ queryKey: ["hr-screening-guide"] });
+  const act = async (work: () => Promise<unknown>, ok: string, bad: string) => { setBusy(true); try { await work(); toast.success(ok); await refresh(); } catch (e) { fail(e, bad); } setBusy(false); };
+  return <div role="dialog" aria-label="Screening guide" className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"><div className="max-h-[92vh] w-full max-w-xl space-y-4 overflow-y-auto rounded-t-xl border border-shop-line bg-shop-surface p-4 sm:rounded-xl sm:p-6">
+    <div className="flex items-center justify-between"><h3 className="font-shop-display text-lg font-bold">Screening guide</h3><button aria-label="Close" onClick={onClose}><X className="size-5" /></button></div>
+    <p className="text-sm text-shop-muted">AI reads this guide every time it screens applicants and scores them by your agency's standards — your must-haves, red flags and what makes a strong candidate.{!guide.owner && " Only the agency owner can change it."}</p>
+    <div><p className="text-xs font-semibold">Screening documents ({guide.documents.length} of 5)</p>
+      {guide.documents.length ? <ul className="mt-1 space-y-1.5">{guide.documents.map((d) => <li key={d.id} className="flex items-center justify-between gap-2 rounded-md border border-shop-line px-3 py-2 text-sm"><span className="flex min-w-0 items-center gap-2"><FileText aria-hidden="true" className="size-4 shrink-0" /><span className="truncate">{d.name}</span></span>{guide.owner && <button aria-label={`Remove ${d.name}`} disabled={busy} onClick={() => void act(() => remove({ data: { id: d.id } }), "Document removed.", "Could not remove the document.")}><Trash2 className="size-4" /></button>}</li>)}</ul> : <p className="mt-1 text-sm text-shop-muted">No documents uploaded yet.</p>}
+      {guide.owner && guide.documents.length < 5 && <label className="mt-2 block text-xs font-semibold">Upload screening document (PDF or .txt, up to 4 MB)<input type="file" accept="application/pdf,text/plain,.pdf,.txt" disabled={busy} className="mt-1 block w-full text-sm" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (!file) return; const fd = new FormData(); fd.set("file", file); void act(() => upload({ data: fd }), "Screening document added.", "Document upload failed."); }} /></label>}</div>
+    <label className="block text-xs font-semibold">Written screening rules<textarea readOnly={!guide.owner} maxLength={6000} rows={7} className="mt-1 w-full rounded-md border border-shop-line bg-shop-surface p-3 text-sm font-normal" placeholder="Example: Drivers must hold a valid licence and 3+ years of commercial driving. Reject applicants with no verifiable referee. Prefer candidates who have worked in a hotel." value={rules} onChange={(e) => setRules(e.target.value)} /></label>
+    <p className="text-xs text-shop-muted">Have a Word document? Paste its text into the rules above. AI ignores any rule about age, gender, family, religion, hometown or appearance.</p>
+    <div className="flex justify-end gap-2"><Button variant="outline" onClick={onClose}>Close</Button>{guide.owner && <Button disabled={busy || rules === guide.rules} onClick={() => void act(() => save({ data: { rules } }), "Screening rules saved.", "Could not save the screening rules.")}>Save rules</Button>}</div>
+  </div></div>;
 }
 
 /** Creates a private employer link for the selected candidates and offers it for WhatsApp. */
