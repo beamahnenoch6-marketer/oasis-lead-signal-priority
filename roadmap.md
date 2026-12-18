@@ -239,8 +239,9 @@
 # HR visual profiles, AI shortlisting and employer sharing
 - [x] Add candidate profile facts, AI score fields, employer shortlist links and employer replies to the database
 - [x] Add server actions for candidate photos/CV previews, list moves, AI screening, shortlists and the employer link
-- [ ] Sell AI screening as a paid add-on (owner chose paid add-on; monthly price still needed) — screening stays locked until then
-- [ ] Build the candidate list tabs, photo profile cards and in-app CV/photo viewer
-- [ ] Build AI screening and "Shortlist top 10" controls on the candidates page
-- [ ] Build WhatsApp sending and the employer review page at /shortlist/<link>
-- [ ] Add requirement tests and verify the signed-in and employer flows
+- [x] Sell AI screening as a paid add-on at GHS 200 per 30 days
+- [x] Build the candidate list tabs, photo profile cards and in-app CV/photo viewer
+- [x] Build AI screening and "Shortlist top 10" controls on the candidates page
+- [x] Build WhatsApp sending and the employer review page at /shortlist/<link>
+- [x] Add requirement tests and verify the signed-in and employer flows
+- [ ] Confirm a real AI score once workspace AI credits are topped up (gateway answered 402, out of credits)
