@@ -6433,6 +6433,10 @@ export type Database = {
         Args: { _body: string; _link: string; _title: string }
         Returns: undefined
       }
+      notify_hr_owner: {
+        Args: { _body: string; _link: string; _partner: string; _title: string }
+        Returns: undefined
+      }
       notify_partner: {
         Args: { _body: string; _link: string; _partner: string; _title: string }
         Returns: undefined

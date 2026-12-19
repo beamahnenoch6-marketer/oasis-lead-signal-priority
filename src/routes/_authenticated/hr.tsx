@@ -13,7 +13,7 @@ import { RecruitView } from "@/components/business/recruit-views";
 import { actOnHrTask, createHrMember, getHrHome, saveHrBrand, updateHrMember } from "@/lib/hr.functions";
 import { getRecruitData } from "@/lib/recruit.functions";
 import { hrStatus, hrMemberFeatures, memberFeatures, type HrRole, type HrFeature } from "@/lib/hr";
-import { useSignOut } from "@/components/oasis/account-actions";
+import { NotificationBell, useSignOut } from "@/components/oasis/account-actions";
 
 type V = "home" | "team" | "tasks" | "work" | "rclients" | "candidates" | "workforce" | "forms" | "placement" | "addons" | "marketing" | "reports" | "messaging" | "payroll" | "brand" | "hiring" | "documents" | "fees";
 const views: V[] = ["home", "team", "tasks", "work", "rclients", "candidates", "workforce", "forms", "placement", "addons", "marketing", "reports", "messaging", "payroll", "brand", "hiring", "documents", "fees"];
@@ -55,9 +55,10 @@ function HrApp() {
     <button onClick={() => void signOut()} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-shop-line/40"><LogOut className="size-4" />Sign out</button></nav>;
   return <div style={h.brand.color ? ({ "--shop-coral": h.brand.color, "--shop-on-coral": onColor(h.brand.color) } as CSSProperties) : undefined} className="min-h-screen bg-shop-soft text-foreground lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
     <aside className="hidden border-r border-shop-line bg-shop-surface p-4 lg:block"><Brand h={h} />{side}</aside>
-    <header className="flex items-center justify-between border-b border-shop-line bg-shop-surface px-4 py-3 lg:hidden"><Brand h={h} /><button aria-label="Menu" onClick={() => setOpen(true)}><Menu className="size-5" /></button></header>
+    <header className="flex items-center justify-between border-b border-shop-line bg-shop-surface px-4 py-3 lg:hidden"><Brand h={h} /><div className="flex items-center gap-2"><NotificationBell /><button aria-label="Menu" onClick={() => setOpen(true)}><Menu className="size-5" /></button></div></header>
     {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setOpen(false)}><aside className="h-full w-72 bg-shop-surface p-4" onClick={(e) => e.stopPropagation()}><div className="flex justify-between"><Brand h={h} /><button aria-label="Close menu" onClick={() => setOpen(false)}><X className="size-5" /></button></div>{side}</aside></div>}
     <main className="min-w-0 p-3 sm:p-6">
+      <div className="mb-3 hidden items-center justify-end lg:flex"><NotificationBell /></div>
       <TeamActivity home={h} />
       {cur === "home" && (role === "owner" ? <Overview h={h} /> : <MyTasks h={h} />)}
       {cur === "hiring" && <HiringDesk />}

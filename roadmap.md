@@ -251,3 +251,10 @@
 - [x] Feed the guide to AI with every applicant; ignore personal-trait rules
 - [x] Verify saving rules, uploading and removing a document as the test agency owner
 - [ ] Check the recruiter's read-only view live (the saved recruiter test password no longer signs in)
+
+# In-app notifications
+- [x] Preserve existing alerts and add HR applications, assignments, progress and employer replies
+- [x] Add seller requests, worker assignments and payment confirmation alerts
+- [x] Add HR bell and improve unread totals, older alerts and error recovery
+- [ ] Verify database triggers, recipient isolation and notification inbox actions
+- [ ] Test the signed-in HR bell and save all changes
