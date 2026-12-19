@@ -20,7 +20,7 @@ vi.mock("@/lib/hr-operations.functions", () => ({
 vi.mock("@/lib/hr.functions", () => ({ saveHrTask: vi.fn(async () => ({ ok: true })) }));
 
 vi.mock("@/lib/hr-addons.functions", () => ({ getHrAddons: vi.fn(async () => ({ owner: true, active: {} })), buyHrAddon: vi.fn(), verifyHrAddon: vi.fn() }));
-vi.mock("@/lib/hr-shortlist.functions", () => ({ getCandidateFiles: vi.fn(async () => []), setCandidateStage: vi.fn(), screenCandidates: vi.fn(), shortlistTop: vi.fn(), createShortlist: vi.fn(), listShortlists: vi.fn(async () => []), deleteShortlist: vi.fn() }));
+vi.mock("@/lib/hr-shortlist.functions", () => ({ getCandidateFiles: vi.fn(async () => []), setCandidateStage: vi.fn(), screenCandidates: vi.fn(), shortlistTop: vi.fn(), createShortlist: vi.fn(), listShortlists: vi.fn(async () => []), deleteShortlist: vi.fn(), getScreeningGuide: vi.fn(async () => ({ owner: true, rules: "", documents: [] })), saveScreeningRules: vi.fn(), uploadScreeningGuide: vi.fn(), deleteScreeningGuide: vi.fn() }));
 const home = {
   me: {
     role: "owner" as const,

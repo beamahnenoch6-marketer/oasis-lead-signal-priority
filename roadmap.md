@@ -245,3 +245,9 @@
 - [x] Build WhatsApp sending and the employer review page at /shortlist/<link>
 - [x] Add requirement tests and verify the signed-in and employer flows
 - [ ] Confirm a real AI score once workspace AI credits are topped up (gateway answered 402, out of credits)
+
+# AI screening guide
+- [x] Store the agency's screening documents and written rules, owner-only editing
+- [x] Feed the guide to AI with every applicant; ignore personal-trait rules
+- [x] Verify saving rules, uploading and removing a document as the test agency owner
+- [ ] Check the recruiter's read-only view live (the saved recruiter test password no longer signs in)
