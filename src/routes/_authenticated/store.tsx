@@ -21,6 +21,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { copyLink } from "@/components/market/share-bar";
+import { storeShortUrl } from "@/lib/store-link";
 import { GalleryEditor } from "@/components/market/gallery-editor";
 import { ImageField } from "@/components/market/image-field";
 import {
@@ -456,7 +457,7 @@ function StoreEditor() {
             {form.avatar_url ? <img src={form.avatar_url} alt="Store logo" className="size-14 shrink-0 rounded-sm border border-border object-cover" /> : <span className="flex size-14 shrink-0 items-center justify-center rounded-sm bg-muted text-lg font-bold">{initialsOf(form.display_name || "Store")}</span>}
             <div className="min-w-0"><h2 className="break-words font-semibold">{data?.store?.display_name || "Your store"}</h2><p className="text-sm text-muted-foreground">{services.length} listings · {services.filter((s) => s.active).length} live</p></div>
           </div>
-          {data?.store && <Button variant="outline" disabled={!data.store.published} onClick={() => void copyLink(`https://knlmall.knltechnologies.com/market/${data.store.handle}`)}><Copy className="size-4" />Copy store link</Button>}
+          {data?.store && <Button variant="outline" disabled={!data.store.published} onClick={() => void copyLink(storeShortUrl(data.store.handle))}><Copy className="size-4" />Copy store link</Button>}
         </div>
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-sm bg-muted p-1">
@@ -475,7 +476,7 @@ function StoreEditor() {
               <h2 className="font-semibold">Store details</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2"><Label htmlFor="store-name">Store name</Label><Input id="store-name" value={form.display_name} onChange={(e) => set("display_name", e.target.value)} aria-invalid={Boolean(errors["display_name"])} />{fieldError("display_name")}</div>
-                <div className="space-y-2"><Label htmlFor="store-handle">Store handle</Label><Input id="store-handle" value={form.handle} onBlur={() => normalizeField("handle")} onChange={(e) => set("handle", e.target.value)} aria-invalid={Boolean(errors["handle"])} />{fieldError("handle")}</div>
+                <div className="space-y-2"><Label htmlFor="store-handle">Store handle</Label><Input id="store-handle" value={form.handle} onBlur={() => normalizeField("handle")} onChange={(e) => set("handle", e.target.value)} aria-invalid={Boolean(errors["handle"])} />{form.handle && <p className="break-all text-xs text-muted-foreground">Your store link: <span className="font-mono text-foreground">{storeShortUrl(normalizeHandle(form.handle)).replace("https://", "")}</span></p>}{fieldError("handle")}</div>
                 <div className="space-y-2 sm:col-span-2"><Label htmlFor="store-tagline">Short description</Label><Input id="store-tagline" value={form.tagline} onChange={(e) => set("tagline", e.target.value)} />{fieldError("tagline")}</div>
                 <div className="space-y-2 sm:col-span-2"><Label htmlFor="store-about">About your store</Label><Textarea id="store-about" rows={3} value={form.bio} onChange={(e) => set("bio", e.target.value)} />{fieldError("bio")}</div>
                 <div className="space-y-2"><Label htmlFor="store-location">Location</Label><Input id="store-location" value={form.location} onChange={(e) => set("location", e.target.value)} />{fieldError("location")}</div>

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BrandRouteImport } from './routes/$brand'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -112,6 +113,11 @@ import { Route as ApiPublicSocialOauthPlatformRouteImport } from './routes/api/p
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandRoute = BrandRouteImport.update({
+  id: '/$brand',
+  path: '/$brand',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -619,6 +625,7 @@ const ApiPublicSocialOauthPlatformRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$brand': typeof BrandRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
   '/business-os': typeof BusinessOsRoute
@@ -719,6 +726,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$brand': typeof BrandRoute
   '/auth': typeof AuthRouteWithChildren
   '/business-os': typeof BusinessOsRoute
   '/capture': typeof CaptureRoute
@@ -819,6 +827,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/$brand': typeof BrandRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
   '/business-os': typeof BusinessOsRoute
@@ -921,6 +930,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$brand'
     | '/admin'
     | '/auth'
     | '/business-os'
@@ -1021,6 +1031,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$brand'
     | '/auth'
     | '/business-os'
     | '/capture'
@@ -1120,6 +1131,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/$brand'
     | '/admin'
     | '/auth'
     | '/business-os'
@@ -1222,6 +1234,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  BrandRoute: typeof BrandRoute
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
   BusinessOsRoute: typeof BusinessOsRoute
@@ -1277,6 +1290,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$brand': {
+      id: '/$brand'
+      path: '/$brand'
+      fullPath: '/$brand'
+      preLoaderRoute: typeof BrandRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -2108,6 +2128,7 @@ const SupermarketRouteWithChildren = SupermarketRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  BrandRoute: BrandRoute,
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   BusinessOsRoute: BusinessOsRoute,

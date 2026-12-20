@@ -208,6 +208,21 @@ export const listMarketDeals = createServerFn({ method: "GET" }).handler(
 
 
 
+/** Published store handle for a branded short link, or null when no such store is live. */
+export const findStoreHandle = createServerFn({ method: "GET" })
+  .inputValidator((input: unknown) =>
+    z.object({ handle: z.string().min(1).max(40) }).parse(input),
+  )
+  .handler(async ({ data }): Promise<string | null> => {
+    const { data: store } = await publicClient()
+      .from("storefronts")
+      .select("handle")
+      .eq("handle", data.handle.toLowerCase())
+      .eq("published", true)
+      .maybeSingle();
+    return (store as { handle: string } | null)?.handle ?? null;
+  });
+
 /** Public storefront by handle. */
 export const getStorefront = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) =>

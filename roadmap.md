@@ -258,3 +258,8 @@
 - [x] Add HR bell and improve unread totals, older alerts and error recovery
 - [ ] Verify database triggers, recipient isolation and notification inbox actions
 - [ ] Test the signed-in HR bell and save all changes
+
+# Branded store links
+- [x] Short link /<store-handle> opens the seller's storefront; app pages keep priority
+- [x] "Copy store link" and the store details page use the short link
+- [x] Verified with a live store, an unknown link and existing pages in the preview
