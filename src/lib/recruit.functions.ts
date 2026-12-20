@@ -14,7 +14,7 @@ const entity = z.enum(["clients", "jobs", "candidates", "employees", "forms"]);
 async function partner(sb: any, userId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const seat = await supabaseAdmin.from("hr_members").select("partner_id,role,active").eq("user_id", userId).maybeSingle();
-  if (seat.data) { if (seat.data.active && seat.data.role === "recruiter") return seat.data.partner_id as string; throw new Error("You don't have access to agency records."); }
+  if (seat.data) { if (seat.data.active && seat.data.role === "recruiter") { await (await import("./hr-plan.server")).assertAgencyPlan(seat.data.partner_id as string); return seat.data.partner_id as string; } throw new Error("You don't have access to agency records."); }
   const { assertUserModule } = await import("./business-modules.server");
   const t = await resolveTarget(sb, userId, {});
   await Promise.any(["rclients", "candidates", "workforce", "forms"].map((k) => assertUserModule(sb, userId, k as never))).catch(() => { throw new Error("Turn on the recruitment tools in Settings first."); });

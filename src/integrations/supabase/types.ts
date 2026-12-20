@@ -2521,6 +2521,63 @@ export type Database = {
           },
         ]
       }
+      hr_plan_payments: {
+        Row: {
+          active_until: string | null
+          amount: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          id: string
+          method: string
+          note: string | null
+          paid_at: string | null
+          partner_id: string
+          reference: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_until?: string | null
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          method?: string
+          note?: string | null
+          paid_at?: string | null
+          partner_id: string
+          reference?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          active_until?: string | null
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          method?: string
+          note?: string | null
+          paid_at?: string | null
+          partner_id?: string
+          reference?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_plan_payments_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "hr_agencies"
+            referencedColumns: ["partner_id"]
+          },
+        ]
+      }
       hr_salary_fees: {
         Row: {
           agreement: string

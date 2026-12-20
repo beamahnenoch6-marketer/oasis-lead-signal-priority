@@ -6,7 +6,12 @@ import { memberFeatures, hrMemberFeatures, type HrRole, type HrFeature } from "@
 type Me = { role: HrRole; partnerId: string; memberId: string | null; name: string; agency: string; employeeId: string | null; features: HrFeature[] | null };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function who(_sb: any, userId: string): Promise<Me> {
+async function who(_sb: any, userId: string, opts: { allowUnpaid?: boolean } = {}): Promise<Me> {
+  const me = await identify(userId);
+  if (!opts.allowUnpaid) await (await import("./hr-plan.server")).assertAgencyPlan(me.partnerId);
+  return me;
+}
+async function identify(userId: string): Promise<Me> {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const seat = await db.from("hr_members").select("*").eq("user_id", userId).maybeSingle();
   if (seat.data) {
@@ -24,19 +29,21 @@ const owner = async (sb: unknown, uid: string) => { const me = await who(sb, uid
 const db = async () => (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 
 export const getHrHome = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const me = await who(context.supabase, context.userId);
+  const me = await who(context.supabase, context.userId, { allowUnpaid: true });
   const d = await db();
+  const plan = await (await import("./hr-plan.server")).agencyPlan(me.partnerId);
   const tq = d.from("hr_tasks").select("*").eq("partner_id", me.partnerId).order("created_at", { ascending: false }).limit(1000);
   const [members, tasks, placement] = await Promise.all([
-    me.role === "owner" ? d.from("hr_members").select("id,role,name,email,employee_id,active,created_at,features").eq("partner_id", me.partnerId).order("created_at") : Promise.resolve({ data: [] }),
-    me.role === "owner" ? tq : tq.eq("member_id", me.memberId!),
-    me.employeeId ? d.from("recruit_employees").select("name,role,start_date,end_date,status,client_id").eq("id", me.employeeId).maybeSingle() : Promise.resolve({ data: null }),
+    plan.active && me.role === "owner" ? d.from("hr_members").select("id,role,name,email,employee_id,active,created_at,features").eq("partner_id", me.partnerId).order("created_at") : Promise.resolve({ data: [] }),
+    !plan.active ? Promise.resolve({ data: [] }) : me.role === "owner" ? tq : tq.eq("member_id", me.memberId!),
+    plan.active && me.employeeId ? d.from("recruit_employees").select("name,role,start_date,end_date,status,client_id").eq("id", me.employeeId).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const ag = await d.from("hr_agencies").select("brand_name,brand_tagline,brand_color,brand_logo").eq("partner_id", me.partnerId).maybeSingle();
   const brand = { name: (ag.data?.brand_name as string | null) ?? null, tagline: (ag.data?.brand_tagline as string | null) ?? null, color: (ag.data?.brand_color as string | null) ?? null, logo: (ag.data?.brand_logo as string | null) ?? null };
   const clientName = placement.data?.client_id ? (await d.from("recruit_clients").select("name").eq("id", placement.data.client_id).maybeSingle()).data?.name ?? null : null;
   return {
     me,
+    plan,
     brand,
     members: (members.data ?? []) as { id: string; role: "recruiter" | "employee"; name: string; email: string; employee_id: string | null; active: boolean; created_at: string; features: string[] | null }[],
     tasks: (tasks.data ?? []) as { id: string; member_id: string; client_id: string | null; title: string; preset: string | null; instructions: string | null; due_date: string | null; priority: string; status: string; submission_note: string | null; submission_link: string | null; review_note: string | null; submitted_at: string | null; approved_at: string | null; created_at: string; entity_type: "general" | "candidates" | "clients" | "jobs" | "employees" | "forms" | "documents"; entity_id: string | null; record_label: string | null; progress_note: string | null; progress_at: string | null; started_at: string | null }[],

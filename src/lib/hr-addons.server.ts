@@ -2,12 +2,10 @@ import { activeAddons, hrAddon, renewedUntil } from "@/lib/hr-addons";
 const db = async () => (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 
 export async function hrScope(userId: string) {
-  const d = await db();
-  const seat = await d.from("hr_members").select("partner_id,role,active").eq("user_id", userId).maybeSingle();
-  if (seat.data) { if (!seat.data.active) throw new Error("Your access is paused."); return { partnerId: seat.data.partner_id as string, owner: false }; }
-  const ag = await d.from("hr_agencies").select("partner_id,active").eq("owner_user_id", userId).maybeSingle();
-  if (!ag.data || !ag.data.active) throw new Error("The HR dashboard is only for agencies registered by KnL.");
-  return { partnerId: ag.data.partner_id as string, owner: true };
+  const { planScope, assertAgencyPlan } = await import("@/lib/hr-plan.server");
+  const me = await planScope(userId);
+  await assertAgencyPlan(me.partnerId);
+  return me;
 }
 export async function agencyAddons(partnerId: string) {
   const { data } = await (await db()).from("hr_addon_purchases").select("addon,status,active_until").eq("partner_id", partnerId).eq("status", "paid");

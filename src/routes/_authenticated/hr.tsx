@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { HiringDesk, AgencyDocuments, SalaryFees } from "@/components/hr/hr-operations";
 import { AssignmentDialog, TeamActivity } from "@/components/hr/hr-assignments";
 import { AddonStore, AddonTool, useHrAddons } from "@/components/hr/hr-addons";
+import { PlanGate, PlanStatus, usePlanReturn } from "@/components/hr/hr-plan";
 import { RecruitView } from "@/components/business/recruit-views";
 import { actOnHrTask, createHrMember, getHrHome, saveHrBrand, updateHrMember } from "@/lib/hr.functions";
 import { getRecruitData } from "@/lib/recruit.functions";
@@ -47,8 +48,10 @@ function HrApp() {
   const q = useHr();
   const [open, setOpen] = useState(false);
   const signOut = useSignOut();
+  const checkingPayment = usePlanReturn(reference);
   if (q.isLoading) return <main className="grid min-h-screen place-items-center bg-shop-soft text-sm text-shop-muted">Loading your HR workspace…</main>;
   if (q.error || !q.data) return <main className="grid min-h-screen place-items-center bg-shop-soft p-6 text-center"><div><p className="text-sm">{q.error instanceof Error ? q.error.message : "Could not load."}</p><button onClick={() => void signOut()} className="mt-3 inline-block text-sm underline">Sign out</button></div></main>;
+  if (!q.data.plan.active) return <PlanGate plan={q.data.plan} owner={q.data.me.role === "owner"} agency={q.data.brand.name ?? q.data.me.agency} checking={checkingPayment} onSignOut={() => void signOut()} />;
   const h = q.data, role = h.me.role, items = role === "owner" ? nav.owner : [...nav[role].filter((x) => x.v === "home" || x.v === "work"), ...allPages.filter((x) => h.me.features?.includes(x.v as HrFeature))];
   const cur = items.some((x) => x.v === v) ? v : "home";
   const side = <nav className="space-y-1">{items.map((x) => (["marketing", "reports", "messaging", "payroll"] as V[]).includes(x.v) && !ad.data?.active[x.v as "marketing"] && role !== "owner" ? null : <Link key={x.v} to="/hr" search={{ v: x.v }} onClick={() => setOpen(false)} className={cn("flex items-center gap-2 rounded-md px-3 py-2 text-sm", cur === x.v ? "bg-shop-coral text-shop-on-coral" : "hover:bg-shop-line/40")}><x.i className="size-4 shrink-0" />{x.l}{(["marketing", "reports", "messaging", "payroll"] as V[]).includes(x.v) && !ad.data?.active[x.v as "marketing"] && <span className="ml-auto text-[10px] uppercase opacity-70">Locked</span>}</Link>)}
@@ -59,6 +62,7 @@ function HrApp() {
     {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setOpen(false)}><aside className="h-full w-72 bg-shop-surface p-4" onClick={(e) => e.stopPropagation()}><div className="flex justify-between"><Brand h={h} /><button aria-label="Close menu" onClick={() => setOpen(false)}><X className="size-5" /></button></div>{side}</aside></div>}
     <main className="min-w-0 p-3 sm:p-6">
       <div className="mb-3 hidden items-center justify-end lg:flex"><NotificationBell /></div>
+      {role === "owner" && cur === "home" && <PlanStatus plan={h.plan} />}
       <TeamActivity home={h} />
       {cur === "home" && (role === "owner" ? <Overview h={h} /> : <MyTasks h={h} />)}
       {cur === "hiring" && <HiringDesk />}

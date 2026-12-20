@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireAdminScope } from "@/lib/account-scope.server";
+import { planActiveUntil } from "@/lib/hr-plan";
 
 const admin = async () => (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 
@@ -11,15 +12,16 @@ export const listHrAgencies = createServerFn({ method: "GET" }).middleware([requ
   const ag = await d.from("hr_agencies").select("partner_id,owner_user_id,active,created_at").order("created_at", { ascending: false });
   const ids = (ag.data ?? []).map((a) => a.partner_id);
   if (!ids.length) return [];
-  const [p, prof, mem, emp] = await Promise.all([
+  const [p, prof, mem, emp, pay] = await Promise.all([
     d.from("partners").select("id,name,contact_email,contact_name").in("id", ids),
     d.from("profiles").select("id,email").in("id", (ag.data ?? []).map((a) => a.owner_user_id)),
     d.from("hr_members").select("partner_id,role").in("partner_id", ids),
     d.from("recruit_employees").select("partner_id,status").in("partner_id", ids),
+    d.from("hr_plan_payments").select("partner_id,status,active_until").in("partner_id", ids).eq("status", "paid"),
   ]);
   return (ag.data ?? []).map((a) => {
     const pr = p.data?.find((x) => x.id === a.partner_id);
-    return { partnerId: a.partner_id, active: a.active, createdAt: a.created_at, name: pr?.name ?? "—", contact: pr?.contact_name ?? null, email: prof.data?.find((x) => x.id === a.owner_user_id)?.email ?? pr?.contact_email ?? "",
+    return { partnerId: a.partner_id, paidUntil: planActiveUntil((pay.data ?? []).filter((x) => x.partner_id === a.partner_id)), active: a.active, createdAt: a.created_at, name: pr?.name ?? "—", contact: pr?.contact_name ?? null, email: prof.data?.find((x) => x.id === a.owner_user_id)?.email ?? pr?.contact_email ?? "",
       recruiters: mem.data?.filter((m) => m.partner_id === a.partner_id && m.role === "recruiter").length ?? 0,
       employees: emp.data?.filter((m) => m.partner_id === a.partner_id && m.status === "active").length ?? 0 };
   });
@@ -51,4 +53,15 @@ export const updateHrAgency = createServerFn({ method: "POST" }).middleware([req
     if (data.password) { const r = await d.auth.admin.updateUserById(a.data.owner_user_id, { password: data.password }); if (r.error) throw new Error("Could not set the password."); }
     if (data.active !== undefined) await d.from("hr_agencies").update({ active: data.active }).eq("partner_id", data.partnerId);
     return { ok: true };
+  });
+
+/** Admin records a month the agency paid outside the app (or a free month): adds 30 days. */
+export const addHrAgencyMonth = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ partnerId: z.string().uuid(), note: z.string().trim().max(200).optional() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireAdminScope(context.supabase, context.userId);
+    const a = await (await admin()).from("hr_agencies").select("partner_id").eq("partner_id", data.partnerId).maybeSingle();
+    if (!a.data) throw new Error("Agency not found.");
+    const { recordManualMonth } = await import("./hr-plan.server");
+    return { until: await recordManualMonth(data.partnerId, context.userId, data.note ?? "") };
   });

@@ -34,13 +34,14 @@ export async function modulesForPartner(partnerId: string): Promise<ModuleSummar
   const requests = Object.fromEntries((reqs.data ?? []).map(x => [x.module_id, x.status])) as Record<string,string>;
   // Extra tools are unlocked by admin approval of a request (or automatically on a plan that includes them).
   const available = eligible.filter(x => !paid.includes(x) || requests[x] === 'approved' || ((subscription || partner.is_internal) && features.includes('content')));
-  const recruitOn = Boolean(bp.data?.active);
+  // An agency's recruitment tools need both KnL registration and a paid month.
+  const recruitOn = Boolean(bp.data?.active) && Boolean(await (await import('./hr-plan.server')).agencyPlanUntil(partnerId));
   const availableFinal = available.filter(x => recruitOn || !(recruitModules as readonly string[]).includes(x));
   available.length = 0; available.push(...availableFinal);
   if (storeStatus === 'approved' && (subscription || partner.is_internal) && features.includes('store')) available.push('store');
   const preferences = Object.fromEntries((prefs.data ?? []).map(x => [x.module_id,x.enabled]));
   // Recruitment tools belong only to HR agencies registered by KnL admins.
-  const recruit = Boolean(bp.data?.active);
+  const recruit = recruitOn;
   for (const k of recruitModules) if (!recruit) preferences[k] = false; else if (preferences[k] === undefined) preferences[k] = true;
   if (preferences['agent'] === false) preferences['assistants'] = false;
   return {partnerId,available,enabled:effectiveModules(preferences,available),storeStatus,billing:subscription || Boolean(app?.wants_store && app.store_plan !== ''),requests,recruit};
