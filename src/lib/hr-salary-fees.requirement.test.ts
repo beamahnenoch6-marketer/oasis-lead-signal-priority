@@ -12,7 +12,7 @@ const employee='00000000-0000-4000-8000-000000000002';
 beforeEach(()=>{
  state.bodies.length=0;
  const db=createClient('https://agency.example.test','public-test-key',{global:{fetch:async(url,init)=>{
- const address=String(url); if(!init?.body){const row=address.includes('hr_members')?null:address.includes('hr_agencies')?{partner_id:employee,active:true}:{id:employee};return new Response(JSON.stringify(row),{status:200,headers:{'Content-Type':'application/json'}});}
+ const address=String(url); if(!init?.body){const row=address.includes('hr_plan_payments')?[{status:'paid',active_until:'2999-01-01T00:00:00Z'}]:address.includes('hr_members')?null:address.includes('hr_agencies')?{partner_id:employee,active:true}:{id:employee};return new Response(JSON.stringify(row),{status:200,headers:{'Content-Type':'application/json'}});}
  const row=JSON.parse(String(init?.body)) as Record<string,unknown>;state.bodies.push(row);
  return new Response(JSON.stringify({...row,id:'fee',amount:Math.round(Number(row['salary'])*Number(row['percentage']))/100}),{status:200,headers:{'Content-Type':'application/json'}});
  }}});state.db=db;

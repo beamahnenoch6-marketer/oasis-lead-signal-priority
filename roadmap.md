@@ -263,3 +263,11 @@
 - [x] Short link /<store-handle> opens the seller's storefront; app pages keep priority
 - [x] "Copy store link" and the store details page use the short link
 - [x] Verified with a live store, an unknown link and existing pages in the preview
+
+# HR agency monthly plan (GHS 600)
+- [x] Lock an unpaid agency's workspace; owner pays GHS 600 by Mobile Money for 30 days
+- [x] KnL Admin shows paid-until dates and can add a paid month by hand
+- [x] Checks for the payment rule; fixed the salary-fee and assignment checks
+- [x] Tested the locked screen and Mobile Money checkout opening as the test agency owner
+- [ ] Complete one real GHS 600 Mobile Money payment and try "Add paid month" in KnL Admin
+- [ ] Owner to decide: should public application forms and employer links also lock for unpaid agencies?

@@ -32,6 +32,7 @@ const home = {
     features: null,
   },
   brand: { name: null, tagline: null, color: null, logo: null },
+  plan: { active: true, until: "2999-01-01T00:00:00Z", price: 600 },
   members: [
     {
       id: "member-one",
