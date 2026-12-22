@@ -2744,6 +2744,7 @@ export type Database = {
           client_id: string | null
           created_at: string
           created_by: string
+          customer_slug: string | null
           expires_at: string
           id: string
           job_id: string | null
@@ -2758,6 +2759,7 @@ export type Database = {
           client_id?: string | null
           created_at?: string
           created_by: string
+          customer_slug?: string | null
           expires_at: string
           id?: string
           job_id?: string | null
@@ -2771,6 +2773,7 @@ export type Database = {
           client_id?: string | null
           created_at?: string
           created_by?: string
+          customer_slug?: string | null
           expires_at?: string
           id?: string
           job_id?: string | null

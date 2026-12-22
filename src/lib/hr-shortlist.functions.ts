@@ -88,7 +88,7 @@ export const shortlistTop = createServerFn({ method: "POST" }).middleware([requi
   });
 
 export const createShortlist = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ title: z.string().trim().min(1, "Add a title for the employer.").max(150), candidate_ids: z.array(uuid).min(1).max(20), client_id: uuid.nullable(), job_id: uuid.nullable(), note: z.string().trim().max(1000) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ title: z.string().trim().min(1, "Add a title for the employer.").max(150), candidate_ids: z.array(uuid).min(1).max(20), client_id: uuid.nullable(), job_id: uuid.nullable(), note: z.string().trim().max(1000), customer_slug: z.string().max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).nullable().optional() }).parse(d))
   .handler(async ({ data, context }) => {
     const s = await scope(context.userId);
     const ids = [...new Set(data.candidate_ids)];
@@ -97,15 +97,15 @@ export const createShortlist = createServerFn({ method: "POST" }).middleware([re
     if (data.client_id) await (await import("./hr-operations.server")).assertAgencyRecord(s, "clients", data.client_id);
     if (data.job_id && !(await s.db.from("recruit_jobs").select("id").eq("id", data.job_id).eq("partner_id", s.partnerId).maybeSingle()).data) throw new Error("Job not found in your agency.");
     const tk = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
-    const r = await s.db.from("hr_shortlists").insert({ partner_id: s.partnerId, token: tk, title: data.title, client_id: data.client_id, job_id: data.job_id, candidate_ids: ids, note: data.note || null, created_by: context.userId, expires_at: new Date(Date.now() + 30 * 864e5).toISOString() });
+    const r = await s.db.from("hr_shortlists").insert({ partner_id: s.partnerId, token: tk, title: data.title, client_id: data.client_id, job_id: data.job_id, candidate_ids: ids, note: data.note || null, customer_slug: data.customer_slug ?? null, created_by: context.userId, expires_at: new Date(Date.now() + 30 * 864e5).toISOString() });
     if (r.error) throw new Error("Could not create the employer link.");
-    return { token: tk };
+    return { token: tk, customer_slug: data.customer_slug ?? null };
   });
 
 export const listShortlists = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const s = await scope(context.userId);
   const [lists, decisions] = await Promise.all([
-    s.db.from("hr_shortlists").select("id,token,title,client_id,candidate_ids,expires_at,created_at").eq("partner_id", s.partnerId).order("created_at", { ascending: false }).limit(100),
+    s.db.from("hr_shortlists").select("id,token,title,client_id,customer_slug,candidate_ids,expires_at,created_at").eq("partner_id", s.partnerId).order("created_at", { ascending: false }).limit(100),
     s.db.from("hr_shortlist_decisions").select("shortlist_id,candidate_id,decision,note,updated_at").eq("partner_id", s.partnerId).limit(2000),
   ]);
   if (lists.error || decisions.error) throw new Error("Could not load what you sent to employers.");

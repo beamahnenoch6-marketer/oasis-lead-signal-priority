@@ -8,6 +8,9 @@ import { SharedShortlist } from "@/components/hr/shared-shortlist";
 import { getHrAddons } from "@/lib/hr-addons.functions";
 import { createShortlist, respondSharedShortlist, screenCandidates, setCandidateStage } from "@/lib/hr-shortlist.functions";
 import { publicProfile, screeningText } from "@/lib/recruit";
+import { SendToEmployer, SentShortlists } from "@/components/hr/candidate-pipeline";
+import { listShortlists } from "@/lib/hr-shortlist.functions";
+import type { Rec } from "@/lib/recruit.functions";
 
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/recruit.functions", () => ({ getRecruitData: vi.fn(), saveRecruit: vi.fn(), deleteRecruit: vi.fn(), hireCandidate: vi.fn() }));
@@ -114,5 +117,36 @@ describe("Employers see shortlisted candidate profiles without contact details",
     fireEvent.click(screen.getByRole("button", { name: "Interview Ama Newcomer" }));
     await waitFor(() => expect(respondSharedShortlist).toHaveBeenCalledWith({ data: { token: "a".repeat(32), candidate_id: "c-new", decision: "interview", note: "" } }));
     expect(await screen.findByText(/You asked to interview Ama Newcomer/)).toBeTruthy();
+  });
+});
+
+describe("Agencies share customer-named links that open the correct candidate review", () => {
+  const clients = [{ id: "client-one", name: "Harbour Hotel" }] as Rec[];
+  function share() {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><SendToEmployer candidates={[{ id: "c-one", name: "Alex Cook" } as Rec]} clients={clients} jobs={[]} jobId="" agency="Example Agency" onClose={() => {}} /></QueryClientProvider>);
+  }
+  it("A recruiter choosing a hiring company gets its name in the link and WhatsApp message", async () => {
+    share();
+    fireEvent.change(screen.getByRole("combobox", { name: "Hiring company" }), { target: { value: "client-one" } });
+    expect((screen.getByRole("textbox", { name: "Customer name in link" }) as HTMLInputElement).value).toBe("harbour-hotel");
+    fireEvent.click(screen.getByRole("button", { name: "Create employer link" }));
+    const url = `https://knlmall.knltechnologies.com/shortlist/harbour-hotel/${"a".repeat(32)}`;
+    expect((await screen.findByRole("textbox", { name: "Employer link" }) as HTMLInputElement).value).toBe(url);
+    expect(decodeURIComponent(screen.getByRole("link", { name: "Send on WhatsApp" }).getAttribute("href")!)).toContain(url);
+    expect(createShortlist).toHaveBeenCalledWith({ data: expect.objectContaining({ client_id: "client-one", customer_slug: "harbour-hotel" }) });
+  });
+  it("A recruiter can customise the customer name before sharing the review", async () => {
+    share();
+    fireEvent.change(screen.getByRole("textbox", { name: "Customer name in link" }), { target: { value: "Harbour Suites" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create employer link" }));
+    expect((await screen.findByRole("textbox", { name: "Employer link" }) as HTMLInputElement).value).toContain(`/shortlist/harbour-suites/${"a".repeat(32)}`);
+    expect(createShortlist).toHaveBeenCalledWith({ data: expect.objectContaining({ customer_slug: "harbour-suites" }) });
+  });
+  it("A recruiter reopening sent reviews sees the saved customer name rather than a renamed company", async () => {
+    vi.mocked(listShortlists).mockResolvedValueOnce([{ id: "l-one", token: "a".repeat(32), title: "Cooks", client_id: "client-one", customer_slug: "original-hotel", candidate_ids: [], expires_at: "2099-01-01", created_at: "2026-12-22", decisions: [] }]);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><SentShortlists candidates={[]} clients={clients} /></QueryClientProvider>);
+    expect((await screen.findByRole("link", { name: "Preview" })).getAttribute("href")).toBe(`https://knlmall.knltechnologies.com/shortlist/original-hotel/${"a".repeat(32)}`);
   });
 });

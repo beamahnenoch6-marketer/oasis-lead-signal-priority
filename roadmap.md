@@ -1,5 +1,10 @@
 # SEO roadmap
 
+# Agency customer-named review links
+- [x] Save an editable customer name in employer links and reuse it when copying older shares
+- [x] Redirect customer-named links to the correct private candidate review; preserve existing links
+- [x] Verify 21 sharing/redirect/store regression checks and unavailable-link handling in the running app; signed-in agency sharing not exercised live
+
 # Admin Meta Ads dashboard
 - [x] Build saved campaign drafts, product selection, review and paused campaign creation
 - [x] Add campaign controls, account-currency performance and Meta billing access

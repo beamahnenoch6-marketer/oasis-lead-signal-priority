@@ -92,6 +92,7 @@ import { Route as AdminPartnersSlugRouteImport } from './routes/admin.partners.$
 import { Route as ApiPublicSocialWebhookRouteImport } from './routes/api/public/social-webhook'
 import { Route as ApiPublicSocialWebhookRetryRouteImport } from './routes/api/public/social-webhook-retry'
 import { Route as MarketCategoryCategoryRouteImport } from './routes/market.category.$category'
+import { Route as ShortlistCustomerTokenRouteImport } from './routes/shortlist.$customer.$token'
 import { Route as SupermarketProductProductIdRouteImport } from './routes/supermarket.product.$productId'
 import { Route as ApiPublicAffiliateRunRouteImport } from './routes/api/public/affiliate/run'
 import { Route as ApiPublicAwarenessRunRouteImport } from './routes/api/public/awareness/run'
@@ -528,6 +529,11 @@ const MarketCategoryCategoryRoute = MarketCategoryCategoryRouteImport.update({
   path: '/market/category/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShortlistCustomerTokenRoute = ShortlistCustomerTokenRouteImport.update({
+  id: '/shortlist/$customer/$token',
+  path: '/shortlist/$customer/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SupermarketProductProductIdRoute =
   SupermarketProductProductIdRouteImport.update({
     id: '/product/$productId',
@@ -705,6 +711,7 @@ export interface FileRoutesByFullPath {
   '/api/public/social-webhook': typeof ApiPublicSocialWebhookRoute
   '/api/public/social-webhook-retry': typeof ApiPublicSocialWebhookRetryRoute
   '/market/category/$category': typeof MarketCategoryCategoryRoute
+  '/shortlist/$customer/$token': typeof ShortlistCustomerTokenRoute
   '/supermarket/product/$productId': typeof SupermarketProductProductIdRoute
   '/admin/partners/': typeof AdminPartnersIndexRoute
   '/api/public/affiliate/run': typeof ApiPublicAffiliateRunRoute
@@ -804,6 +811,7 @@ export interface FileRoutesByTo {
   '/api/public/social-webhook': typeof ApiPublicSocialWebhookRoute
   '/api/public/social-webhook-retry': typeof ApiPublicSocialWebhookRetryRoute
   '/market/category/$category': typeof MarketCategoryCategoryRoute
+  '/shortlist/$customer/$token': typeof ShortlistCustomerTokenRoute
   '/supermarket/product/$productId': typeof SupermarketProductProductIdRoute
   '/admin/partners': typeof AdminPartnersIndexRoute
   '/api/public/affiliate/run': typeof ApiPublicAffiliateRunRoute
@@ -907,6 +915,7 @@ export interface FileRoutesById {
   '/api/public/social-webhook': typeof ApiPublicSocialWebhookRoute
   '/api/public/social-webhook-retry': typeof ApiPublicSocialWebhookRetryRoute
   '/market/category/$category': typeof MarketCategoryCategoryRoute
+  '/shortlist/$customer/$token': typeof ShortlistCustomerTokenRoute
   '/supermarket/product/$productId': typeof SupermarketProductProductIdRoute
   '/admin/partners/': typeof AdminPartnersIndexRoute
   '/api/public/affiliate/run': typeof ApiPublicAffiliateRunRoute
@@ -1010,6 +1019,7 @@ export interface FileRouteTypes {
     | '/api/public/social-webhook'
     | '/api/public/social-webhook-retry'
     | '/market/category/$category'
+    | '/shortlist/$customer/$token'
     | '/supermarket/product/$productId'
     | '/admin/partners/'
     | '/api/public/affiliate/run'
@@ -1109,6 +1119,7 @@ export interface FileRouteTypes {
     | '/api/public/social-webhook'
     | '/api/public/social-webhook-retry'
     | '/market/category/$category'
+    | '/shortlist/$customer/$token'
     | '/supermarket/product/$productId'
     | '/admin/partners'
     | '/api/public/affiliate/run'
@@ -1211,6 +1222,7 @@ export interface FileRouteTypes {
     | '/api/public/social-webhook'
     | '/api/public/social-webhook-retry'
     | '/market/category/$category'
+    | '/shortlist/$customer/$token'
     | '/supermarket/product/$productId'
     | '/admin/partners/'
     | '/api/public/affiliate/run'
@@ -1265,6 +1277,7 @@ export interface RootRouteChildren {
   ApiPublicSocialWebhookRoute: typeof ApiPublicSocialWebhookRoute
   ApiPublicSocialWebhookRetryRoute: typeof ApiPublicSocialWebhookRetryRoute
   MarketCategoryCategoryRoute: typeof MarketCategoryCategoryRoute
+  ShortlistCustomerTokenRoute: typeof ShortlistCustomerTokenRoute
   ApiPublicAffiliateRunRoute: typeof ApiPublicAffiliateRunRoute
   ApiPublicAwarenessRunRoute: typeof ApiPublicAwarenessRunRoute
   ApiPublicEngineContentResultRoute: typeof ApiPublicEngineContentResultRoute
@@ -1866,6 +1879,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketCategoryCategoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shortlist/$customer/$token': {
+      id: '/shortlist/$customer/$token'
+      path: '/shortlist/$customer/$token'
+      fullPath: '/shortlist/$customer/$token'
+      preLoaderRoute: typeof ShortlistCustomerTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/supermarket/product/$productId': {
       id: '/supermarket/product/$productId'
       path: '/product/$productId'
@@ -2159,6 +2179,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSocialWebhookRoute: ApiPublicSocialWebhookRoute,
   ApiPublicSocialWebhookRetryRoute: ApiPublicSocialWebhookRetryRoute,
   MarketCategoryCategoryRoute: MarketCategoryCategoryRoute,
+  ShortlistCustomerTokenRoute: ShortlistCustomerTokenRoute,
   ApiPublicAffiliateRunRoute: ApiPublicAffiliateRunRoute,
   ApiPublicAwarenessRunRoute: ApiPublicAwarenessRunRoute,
   ApiPublicEngineContentResultRoute: ApiPublicEngineContentResultRoute,
