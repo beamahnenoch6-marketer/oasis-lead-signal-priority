@@ -48,7 +48,7 @@ function open(extraCandidates: Rec[] = []) {
   render(<QueryClientProvider client={client}><RecruitView m="candidates" /></QueryClientProvider>);
 }
 
-describe("Candidates are sorted into applicant, shortlisted, interview, selected and rejected lists", () => {
+describe("Candidates are sorted into applicant, shortlisted, interview, hired and rejected lists", () => {
   it("A recruiter opening the Shortlisted list sees only shortlisted candidates", () => {
     open();
     fireEvent.click(screen.getByRole("button", { name: "Shortlisted (1)" }));

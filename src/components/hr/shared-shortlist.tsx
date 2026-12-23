@@ -9,7 +9,7 @@ import { profileFacts } from "@/lib/recruit";
 export type SharedShortlistData = NonNullable<Awaited<ReturnType<typeof getSharedShortlist>>>;
 type Decision = "interview" | "approve" | "decline";
 const choices: { key: Decision; label: string; done: string }[] = [
-  { key: "interview", label: "Interview", done: "You asked to interview" }, { key: "approve", label: "Approve", done: "You approved" }, { key: "decline", label: "Decline", done: "You declined" },
+  { key: "interview", label: "Interview", done: "You asked to interview" }, { key: "approve", label: "Approve & hire", done: "You approved and hired" }, { key: "decline", label: "Decline", done: "You declined" },
 ];
 function onColor(hex: string) { const n = parseInt(hex.slice(1), 16); const l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; return l > 0.6 ? "#111111" : "#ffffff"; }
 
@@ -30,7 +30,7 @@ export function SharedShortlist({ token, data }: { token: string; data: SharedSh
     <div className="mx-auto max-w-5xl">
       <header className="flex items-center gap-3">{data.agency.logo && <img src={data.agency.logo} alt="" className="size-12 shrink-0 rounded-md border border-shop-line bg-white object-contain" />}<div className="min-w-0"><p className="truncate font-shop-display text-lg font-bold">{data.agency.name}</p>{data.agency.tagline && <p className="truncate text-xs text-shop-muted">{data.agency.tagline}</p>}</div></header>
       <h1 className="mt-6 font-shop-display text-2xl font-bold sm:text-3xl">{data.title}</h1>
-      <p className="mt-1 text-sm text-shop-muted">{data.candidates.length} shortlisted candidate{data.candidates.length === 1 ? "" : "s"}{data.job ? ` for ${data.job}` : ""}. Tell us who you would like to interview, approve or decline.</p>
+      <p className="mt-1 text-sm text-shop-muted">{data.candidates.length} shortlisted candidate{data.candidates.length === 1 ? "" : "s"}{data.job ? ` for ${data.job}` : ""}. Tell us who you would like to interview, hire or decline.</p>
       {data.note && <p className="mt-3 whitespace-pre-wrap rounded-lg border border-shop-line bg-shop-surface p-3 text-sm">{data.note}</p>}
       {error && <p role="alert" className="mt-3 rounded-md border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{data.candidates.map((c) => { const mine = answers[c.id]; const facts = profileFacts(c); return <article key={c.id} aria-label={`Profile of ${c.name}`} className="flex flex-col overflow-hidden rounded-lg border border-shop-line bg-shop-surface">

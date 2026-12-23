@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const candidateStages = [
   { key: "new", label: "New" }, { key: "shortlisted", label: "Shortlisted" }, { key: "screening", label: "Screening" }, { key: "interview", label: "Interview" },
-  { key: "offer", label: "Offer" }, { key: "placed", label: "Placed" }, { key: "rejected", label: "Not suitable" },
+  { key: "offer", label: "Offer" }, { key: "placed", label: "Hired" }, { key: "rejected", label: "Not suitable" },
 ] as const;
 export const jobStatuses = ["open", "on_hold", "filled", "closed"] as const;
 export const jobTypes = ["full_time", "part_time", "contract", "temporary", "internship"] as const;
@@ -47,7 +47,7 @@ export const candidateLists = [
   { key: "all", label: "All applicants", stages: null },
   { key: "shortlisted", label: "Shortlisted", stages: ["shortlisted", "screening"] },
   { key: "interview", label: "In interview", stages: ["interview", "offer"] },
-  { key: "selected", label: "Selected", stages: ["placed"] },
+  { key: "selected", label: "Hired", stages: ["placed"] },
   { key: "rejected", label: "Rejected", stages: ["rejected"] },
 ] as const;
 export type CandidateList = (typeof candidateLists)[number]["key"];

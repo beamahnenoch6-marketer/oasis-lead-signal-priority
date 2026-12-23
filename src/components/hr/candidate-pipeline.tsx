@@ -168,7 +168,7 @@ export function SendToEmployer({ candidates, clients, jobs, jobId, agency, onClo
   </div></div>;
 }
 
-const decisionLabel: Record<string, string> = { interview: "Wants an interview", approve: "Approved", decline: "Declined" };
+const decisionLabel: Record<string, string> = { interview: "Wants an interview", approve: "Approved — hired", decline: "Declined" };
 /** What was sent to employers and what they answered. */
 export function SentShortlists({ candidates, clients }: { candidates: Rec[]; clients: Rec[] }) {
   const qc = useQueryClient(); const list = useServerFn(listShortlists), del = useServerFn(deleteShortlist);

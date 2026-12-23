@@ -131,7 +131,7 @@ function Candidates({ d, hr, onAddons }: { d: Data; hr?: HrHome | undefined; onA
   const pill = (on: boolean) => cn("rounded-full border px-3 py-1 text-xs font-semibold", on ? "border-shop-coral bg-shop-coral/15" : "border-shop-line");
   return <section className="space-y-4">
     <Header kicker="Recruitment" title="Candidate records" text="Every applicant with their photo, profile and CV. Sort them into lists, shortlist the best and send them to employers." action={<AddBtn onClick={() => setEdit({ stage: "new", job_id: job || null })}>Add candidate</AddBtn>} />
-    <Stats items={[["Applicants", d.candidates.length], ["Shortlisted", count("shortlisted")], ["In interview", count("interview")], ["Selected", count("selected")]]} />
+    <Stats items={[["Applicants", d.candidates.length], ["Shortlisted", count("shortlisted")], ["In interview", count("interview")], ["Hired", count("selected")]]} />
     <AiPanel candidates={scoped} jobId={job} active={!!addons.data?.active.ai_screening} loading={addons.isLoading} onAddons={onAddons} />
     <div className="grid gap-2 sm:grid-cols-2"><input className={inp} placeholder="Search name, skills, hometown or email" value={search} onChange={(e) => setSearch(e.target.value)} /><select aria-label="Filter by job" className={inp} value={job} onChange={(e) => setJob(e.target.value)}><option value="">All jobs</option>{d.jobs.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}</select></div>
     <div className="grid gap-2 lg:flex lg:items-center lg:justify-between">
