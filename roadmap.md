@@ -282,3 +282,10 @@
 - [x] Prevent duplicate placements and hiring events when an approval is repeated
 - [x] Repair the existing approved candidate and preserve the original approval date
 - [x] Verify all 55 requirement checks and the real employer review; signed-in agency browser session unavailable
+
+# Business OS social media sequences
+- [x] Confirm one item daily at a chosen time and save private sequence records
+- [ ] Add multi-media uploads, ordering, individual captions and daily schedule preview
+- [ ] Save and reopen sequences; pause/resume and post the next item safely
+- [ ] Verify page requirement checks, server checks and preview
+- [ ] Enable unattended daily posting (awaits a scheduler connection; Inngest connection was declined)

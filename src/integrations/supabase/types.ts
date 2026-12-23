@@ -5011,6 +5011,108 @@ export type Database = {
           },
         ]
       }
+      social_sequence_items: {
+        Row: {
+          caption: string
+          content_id: string | null
+          created_at: string
+          error: string | null
+          file_name: string
+          id: string
+          media_kind: string
+          media_url: string
+          planned_at: string
+          position: number
+          result: Json | null
+          sequence_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          caption: string
+          content_id?: string | null
+          created_at?: string
+          error?: string | null
+          file_name: string
+          id?: string
+          media_kind: string
+          media_url: string
+          planned_at: string
+          position: number
+          result?: Json | null
+          sequence_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          caption?: string
+          content_id?: string | null
+          created_at?: string
+          error?: string | null
+          file_name?: string
+          id?: string
+          media_kind?: string
+          media_url?: string
+          planned_at?: string
+          position?: number
+          result?: Json | null
+          sequence_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_sequence_items_sequence_id_fkey"
+            columns: ["sequence_id"]
+            isOneToOne: false
+            referencedRelation: "social_sequences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_sequences: {
+        Row: {
+          channel_ids: string[]
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          partner_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel_ids: string[]
+          created_at?: string
+          created_by: string
+          id?: string
+          name: string
+          partner_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          channel_ids?: string[]
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          partner_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_sequences_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_automation: {
         Row: {
           admin_paused: boolean
@@ -6436,6 +6538,31 @@ export type Database = {
         Args: { _lease_token: string }
         Returns: boolean
       }
+      claim_social_sequence_item: {
+        Args: { _partner: string; _sequence: string }
+        Returns: {
+          caption: string
+          content_id: string | null
+          created_at: string
+          error: string | null
+          file_name: string
+          id: string
+          media_kind: string
+          media_url: string
+          planned_at: string
+          position: number
+          result: Json | null
+          sequence_id: string
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "social_sequence_items"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       credits_add: {
         Args: {
           _amount: number
@@ -6525,6 +6652,16 @@ export type Database = {
       release_home_style_automation: {
         Args: { _lease_token: string }
         Returns: undefined
+      }
+      save_social_sequence: {
+        Args: {
+          _channels: string[]
+          _items: Json
+          _name: string
+          _partner: string
+          _user: string
+        }
+        Returns: string
       }
       set_guest_reel_like: {
         Args: { _liked: boolean; _reel: string; _visitor: string }
