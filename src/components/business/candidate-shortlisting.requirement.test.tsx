@@ -34,7 +34,7 @@ const paid = { ai_screening: "2099-01-01T00:00:00Z" };
 beforeEach(() => { vi.mocked(getHrAddons).mockResolvedValue({ owner: true, active: {} }); });
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
-function open() {
+function open(extraCandidates: Rec[] = []) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   client.setQueryData(["recruit"], {
     clients: [{ id: "client-one", name: "Harbour Hotel", contact_name: "Mr Mensah", phone: "0240000000" }], jobs: [], employees: [], forms: [], responses: [],
@@ -42,6 +42,7 @@ function open() {
       { id: "c-new", name: "Ama Newcomer", stage: "new", skills: "Cooking, childcare", age: 29, hometown: "Kumasi", phone: "0241111111", email: "ama@example.com", created_at: "2026-12-12T10:00:00Z" },
       { id: "c-short", name: "Kofi Shortlisted", stage: "shortlisted", skills: "Driving", created_at: "2026-12-11T10:00:00Z" },
       { id: "c-rej", name: "Esi Declined", stage: "rejected", created_at: "2026-12-10T10:00:00Z" },
+      ...extraCandidates,
     ],
   });
   render(<QueryClientProvider client={client}><RecruitView m="candidates" /></QueryClientProvider>);
@@ -117,6 +118,23 @@ describe("Employers see shortlisted candidate profiles without contact details",
     fireEvent.click(screen.getByRole("button", { name: "Interview Ama Newcomer" }));
     await waitFor(() => expect(respondSharedShortlist).toHaveBeenCalledWith({ data: { token: "a".repeat(32), candidate_id: "c-new", decision: "interview", note: "" } }));
     expect(await screen.findByText(/You asked to interview Ama Newcomer/)).toBeTruthy();
+  });
+});
+
+describe("Employer-approved candidates are recorded as hired", () => {
+  it("The agency register shows an approved candidate in the Hired list with a Hired status", () => {
+    open([{ id: "c-hired", name: "Ama Hired", stage: "placed", created_at: "2026-12-22T10:00:00Z" } as Rec]);
+    fireEvent.click(screen.getByRole("button", { name: "Hired (1)" }));
+    const register = within(screen.getByRole("table", { name: "Candidate register" }));
+    const row = register.getByText("Ama Hired").closest("tr");
+    if (!row) throw new Error("Hired candidate row not found");
+    expect(within(row).getByText("Hired", { exact: true })).toBeTruthy();
+  });
+  it("The employer's approval control clearly says that it hires the candidate", async () => {
+    render(<SharedShortlist token={"a".repeat(32)} data={{ title: "Cooks", note: null, job: null, agency: { name: "Prime Staffing", tagline: null, color: null, logo: null }, candidates: [{ id: "c-new", name: "Ama Newcomer", age: 29, hometown: "Kumasi", marital_status: null, children: null, years_experience: null, accommodation: null, skills: "Cooking", experience: null, photo: null }], decisions: [] }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Approve & hire Ama Newcomer" }));
+    await waitFor(() => expect(respondSharedShortlist).toHaveBeenCalledWith({ data: { token: "a".repeat(32), candidate_id: "c-new", decision: "approve", note: "" } }));
+    expect(await screen.findByText(/You approved and hired Ama Newcomer/)).toBeTruthy();
   });
 });
 
