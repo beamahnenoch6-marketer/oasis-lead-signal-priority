@@ -43,11 +43,11 @@ export function SharedShortlist({ token, data }: { token: string; data: SharedSh
           <div className="mt-auto space-y-2 pt-2">
             {mine && <p className="flex items-center gap-1.5 text-sm font-semibold"><Check aria-hidden="true" className="size-4" />{choices.find((x) => x.key === mine.decision)?.done} {c.name}</p>}
             <input aria-label={`Note about ${c.name}`} placeholder="Add a note (optional)" maxLength={500} className="h-10 w-full rounded-md border border-shop-line bg-shop-surface px-3 text-sm" value={notes[c.id] ?? ""} onChange={(e) => setNotes({ ...notes, [c.id]: e.target.value })} />
-            <div className="grid grid-cols-3 gap-1.5">{choices.map((x) => <Button key={x.key} size="sm" disabled={busy === c.id} aria-label={`${x.label} ${c.name}`} aria-pressed={mine?.decision === x.key} variant={mine?.decision === x.key ? "default" : "outline"} className={cn(mine?.decision === x.key && "bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90")} onClick={() => void answer(c.id, x.key)}>{x.label}</Button>)}</div>
+            <div className="grid grid-cols-3 gap-1.5">{choices.map((x) => <Button key={x.key} size="sm" disabled={busy === c.id || (mine?.decision === "approve" && x.key !== "approve")} aria-label={`${x.label} ${c.name}`} aria-pressed={mine?.decision === x.key} variant={mine?.decision === x.key ? "default" : "outline"} className={cn(mine?.decision === x.key && "bg-shop-coral text-shop-on-coral hover:bg-shop-coral/90")} onClick={() => void answer(c.id, x.key)}>{x.label}</Button>)}</div>
           </div>
         </div>
       </article>; })}</div>
-      <p className="mt-6 text-center text-xs text-shop-muted">Your answers go straight to {data.agency.name}. You can change an answer at any time while this link is open.</p>
+      <p className="mt-6 text-center text-xs text-shop-muted">Your answers go straight to {data.agency.name}. You can change an answer while this link is open. Once a candidate is hired, contact the agency to change that decision.</p>
     </div>
   </main>;
 }

@@ -276,3 +276,9 @@
 - [x] Tested the locked screen and Mobile Money checkout opening as the test agency owner
 - [ ] Complete one real GHS 600 Mobile Money payment and try "Add paid month" in KnL Admin
 - [ ] Owner to decide: should public application forms and employer links also lock for unpaid agencies?
+
+# Employer approval completes hiring
+- [x] Atomically mark employer-approved candidates Hired and create their active placement and hiring-desk outcome
+- [x] Prevent duplicate placements and hiring events when an approval is repeated
+- [x] Repair the existing approved candidate and preserve the original approval date
+- [x] Verify all 55 requirement checks and the real employer review; signed-in agency browser session unavailable

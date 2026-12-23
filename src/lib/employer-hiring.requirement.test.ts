@@ -1,12 +1,34 @@
 // @vitest-environment node
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import type { PGlite } from "@electric-sql/pglite";
-import { testDb } from "../test/db";
+import { PGlite } from "@electric-sql/pglite";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 
 let db: PGlite;
 beforeAll(async () => {
-  db = await testDb();
+  db = new PGlite({ extensions: { pgcrypto } });
+  // The restored project contains duplicate legacy snapshots, so replay this workflow's real migrations in isolation.
+  await db.exec(`
+    CREATE EXTENSION pgcrypto;
+    CREATE ROLE anon NOLOGIN;
+    CREATE ROLE authenticated NOLOGIN;
+    CREATE ROLE service_role NOLOGIN BYPASSRLS;
+    CREATE SCHEMA auth;
+    CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULL::uuid $$;
+    CREATE FUNCTION public.current_partner_id() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULL::uuid $$;
+    CREATE FUNCTION public.has_role(uuid, text) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false $$;
+    CREATE TABLE public.partners (id uuid PRIMARY KEY, name text NOT NULL, slug text NOT NULL UNIQUE);
+  `);
+  const migrations = [
+    "20261211191101_5e5d0181-38c2-4836-ae67-a41439b95a67.sql",
+    "20261211192430_d745a8f0-bcd0-4a52-af3c-66e026e065ff.sql",
+    "20261211213928_015b7734-a69f-46ca-92f0-6064ace10644.sql",
+    "20261215120639_5442d8d8-6456-4fe0-8ab9-6af3378db3e0.sql",
+    "20261223000159_49d4dcaf-d063-44e2-9966-d5d9c72c41a9.sql",
+  ];
+  for (const file of migrations) await db.exec(readFileSync(join(process.cwd(), "supabase/migrations", file), "utf8"));
 }, 60_000);
 
 async function seedShortlist() {

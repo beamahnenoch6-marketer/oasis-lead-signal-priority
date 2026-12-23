@@ -91,7 +91,7 @@ export function publicProfile(c: ProfileSource) {
 /** WhatsApp text an agency sends to an employer with the shortlist link. */
 export function shortlistMessage(o: { agency: string; title: string; contact?: string | null; link: string; candidates: ProfileSource[] }) {
   const lines = o.candidates.map((c, i) => `${i + 1}. ${[c.name, ...profileFacts(c).slice(0, 3)].join(" · ")}${c.skills ? ` — ${c.skills.replace(/\s+/g, " ").slice(0, 80)}` : ""}`);
-  return `Hello${o.contact ? ` ${o.contact}` : ""}, here ${lines.length === 1 ? "is 1 shortlisted candidate" : `are ${lines.length} shortlisted candidates`} for ${o.title} from ${o.agency}:\n\n${lines.join("\n")}\n\nSee their photos and profiles, and tell us who to interview:\n${o.link}`;
+  return `Hello${o.contact ? ` ${o.contact}` : ""}, here ${lines.length === 1 ? "is 1 shortlisted candidate" : `are ${lines.length} shortlisted candidates`} for ${o.title} from ${o.agency}:\n\n${lines.join("\n")}\n\nSee their photos and profiles, and tell us who to interview or hire:\n${o.link}`;
 }
 /** Ghana-friendly WhatsApp link; without a usable phone it opens the contact picker. */
 export function whatsappLink(phone: string | null | undefined, text: string) {
