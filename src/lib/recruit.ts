@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { jobCategories } from "./hr-matching";
 
 export const candidateStages = [
   { key: "new", label: "New" }, { key: "shortlisted", label: "Shortlisted" }, { key: "screening", label: "Screening" }, { key: "interview", label: "Interview" },
@@ -18,9 +19,9 @@ const t = (n: number) => z.string().trim().max(n);
 const opt = (n: number) => t(n).optional().nullable().transform((v) => (v ? v : null));
 const id = z.string().uuid().optional().nullable().transform((v) => v ?? null);
 
-export const clientSchema = z.object({ id: z.string().uuid().optional(), name: t(150).min(1, "Add the company name"), contact_name: opt(120), email: opt(200), phone: opt(40), industry: opt(100), status: z.enum(["lead", "active", "inactive"]).default("active"), notes: opt(2000) });
-export const jobSchema = z.object({ id: z.string().uuid().optional(), client_id: id, title: t(150).min(1, "Add the job title"), location: opt(150), job_type: z.enum(jobTypes).default("full_time"), openings: z.coerce.number().int().min(1).max(10000).default(1), salary: opt(100), description: opt(4000), status: z.enum(jobStatuses).default("open") });
-export const candidateSchema = z.object({ id: z.string().uuid().optional(), job_id: id, name: t(150).min(1, "Add the candidate's name"), email: opt(200), phone: opt(40), skills: opt(1000), experience: opt(2000), source: opt(100), stage: z.enum(["new", "shortlisted", "screening", "interview", "offer", "placed", "rejected"]).default("new"), notes: opt(4000),
+export const clientSchema = z.object({ id: z.string().uuid().optional(), name: t(150).min(1, "Add the company name"), contact_name: opt(120), email: opt(200), phone: opt(40), industry: opt(100), location: opt(150), requirements: opt(3000), status: z.enum(["lead", "active", "inactive"]).default("active"), notes: opt(2000) });
+export const jobSchema = z.object({ id: z.string().uuid().optional(), client_id: id, title: t(150).min(1, "Add the job title"), location: opt(150), category: opt(80), job_type: z.enum(jobTypes).default("full_time"), openings: z.coerce.number().int().min(1).max(10000).default(1), salary: opt(100), description: opt(4000), status: z.enum(jobStatuses).default("open") });
+export const candidateSchema = z.object({ id: z.string().uuid().optional(), job_id: id, name: t(150).min(1, "Add the candidate's name"), email: opt(200), phone: opt(40), skills: opt(1000), experience: opt(2000), source: opt(100), stage: z.enum(["new", "shortlisted", "screening", "interview", "offer", "placed", "rejected"]).default("new"), notes: opt(4000), job_category: opt(80), preferred_location: opt(150),
   age: z.coerce.number().int().min(14).max(100).optional().nullable(), hometown: opt(120), marital_status: opt(40), children: z.coerce.number().int().min(0).max(30).optional().nullable(), years_experience: z.coerce.number().min(0).max(80).optional().nullable(), accommodation: opt(40) });
 export const employeeSchema = z.object({ id: z.string().uuid().optional(), candidate_id: id, client_id: id, job_id: id, name: t(150).min(1, "Add the employee's name"), role: opt(150), email: opt(200), phone: opt(40), start_date: opt(10), end_date: opt(10), pay_rate: z.coerce.number().min(0).max(1e9).optional().nullable(), bill_rate: z.coerce.number().min(0).max(1e9).optional().nullable(), status: z.enum(["active", "on_leave", "ended"]).default("active"), notes: opt(2000) });
 export const formFieldSchema = z.object({ id: z.string().regex(/^[a-z0-9_]{1,40}$/), label: t(120).min(1), type: z.enum(fieldTypes), required: z.boolean().default(false), options: z.array(t(80)).max(30).optional() });
@@ -30,7 +31,9 @@ export type FormField = z.infer<typeof formFieldSchema>;
 export const formTemplates: Record<string, FormField[]> = {
   application: [
     { id: "name", label: "Full name", type: "text", required: true }, { id: "email", label: "Email", type: "email", required: true },
-    { id: "phone", label: "Phone number", type: "phone", required: true }, { id: "skills", label: "Key skills", type: "textarea", required: false },
+    { id: "phone", label: "Phone number", type: "phone", required: true },
+    { id: "job_category", label: "Type of job you want", type: "select", required: true, options: [...jobCategories] }, { id: "preferred_location", label: "Preferred work location", type: "text", required: true },
+    { id: "skills", label: "Key skills", type: "textarea", required: false },
     { id: "experience", label: "Work experience", type: "textarea", required: false }, { id: "cv", label: "Upload your CV", type: "file", required: false },
   ],
   client: [
@@ -65,12 +68,14 @@ export const profileFields: FormField[] = [
   { id: "children", label: "Number of children", type: "number", required: false },
   { id: "years_experience", label: "Years of experience", type: "number", required: false },
   { id: "accommodation", label: "Live-in or live-out", type: "select", required: false, options: ["Live-in", "Live-out", "Either"] },
+  { id: "job_category", label: "Type of job you want", type: "select", required: false, options: [...jobCategories] },
+  { id: "preferred_location", label: "Preferred work location", type: "text", required: false },
 ];
-export const profileKeys = ["age", "hometown", "marital_status", "children", "years_experience", "accommodation"] as const;
+export const profileKeys = ["age", "hometown", "marital_status", "children", "years_experience", "accommodation", "job_category", "preferred_location"] as const;
 export function profileFromAnswers(a: Record<string, string>) {
   const num = (v: string | undefined, min: number, max: number, int: boolean) => { const n = Number(v); return v && Number.isFinite(n) && n >= min && n <= max ? (int ? Math.round(n) : n) : null; };
   const text = (v: string | undefined, n: number) => (v ? v.slice(0, n) : null);
-  return { age: num(a["age"], 14, 100, true), hometown: text(a["hometown"], 120), marital_status: text(a["marital_status"], 40), children: num(a["children"], 0, 30, true), years_experience: num(a["years_experience"], 0, 80, false), accommodation: text(a["accommodation"], 40) };
+  return { age: num(a["age"], 14, 100, true), hometown: text(a["hometown"], 120), marital_status: text(a["marital_status"], 40), children: num(a["children"], 0, 30, true), years_experience: num(a["years_experience"], 0, 80, false), accommodation: text(a["accommodation"], 40), job_category: text(a["job_category"], 80), preferred_location: text(a["preferred_location"], 150) };
 }
 type ProfileSource = { id: string; name: string; age?: number | null; hometown?: string | null; marital_status?: string | null; children?: number | null; years_experience?: number | null; accommodation?: string | null; skills?: string | null; experience?: string | null };
 /** Short facts shown on a profile card, in reading order. */

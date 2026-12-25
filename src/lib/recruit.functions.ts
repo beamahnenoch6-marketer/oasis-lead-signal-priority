@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { resolveTarget } from "@/lib/business.functions";
+import { inferCategory } from "@/lib/hr-matching";
 import { profileFromAnswers, profileKeys, candidateSchema, checkAnswers, clientSchema, employeeSchema, formSchema, jobSchema, type FormField } from "@/lib/recruit";
 
 const UPLOAD_TYPES = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "image/jpeg", "image/png", "image/webp"];
@@ -29,14 +30,17 @@ export const getRecruitData = createServerFn({ method: "POST" })
     const q = (t: string, cols = "*") => sb.from(t as never).select(cols).eq("partner_id", pid).order("created_at", { ascending: false }).limit(1000);
     const [clients, jobs, candidates, employees, forms, responses] = await Promise.all([q(tables.clients), q(tables.jobs), q(tables.candidates), q(tables.employees), q(tables.forms), q("recruit_form_responses", "id,form_id,answers,created_at")]);
     for (const r of [clients, jobs, candidates, employees, forms, responses]) if (r.error) throw new Error("Could not load your recruitment records.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const agency = (await supabaseAdmin.from("hr_agencies").select("owner_user_id,auto_screen_system,auto_screen_ai").eq("partner_id", pid).maybeSingle()).data;
     /* eslint-disable @typescript-eslint/no-explicit-any */
     return {
       clients: (clients.data ?? []) as any[], jobs: (jobs.data ?? []) as any[], candidates: (candidates.data ?? []) as any[],
       employees: (employees.data ?? []) as any[], forms: (forms.data ?? []) as any[],
       responses: (responses.data ?? []) as { id: string; form_id: string; answers: Record<string, string>; created_at: string }[],
-    } as { clients: Rec[]; jobs: Rec[]; candidates: Rec[]; employees: Rec[]; forms: Rec[]; responses: { id: string; form_id: string; answers: Record<string, string>; created_at: string }[] };
+      screening: { system: agency?.auto_screen_system ?? true, ai: agency?.auto_screen_ai ?? false, owner: !!agency && agency.owner_user_id === context.userId, agency: !!agency },
+    } as { screening: { system: boolean; ai: boolean; owner: boolean; agency: boolean }; clients: Rec[]; jobs: Rec[]; candidates: Rec[]; employees: Rec[]; forms: Rec[]; responses: { id: string; form_id: string; answers: Record<string, string>; created_at: string }[] };
   });
-type K = "name" | "title" | "status" | "stage" | "email" | "phone" | "industry" | "contact_name" | "notes" | "location" | "salary" | "job_type" | "openings" | "description" | "client_id" | "job_id" | "candidate_id" | "skills" | "experience" | "source" | "role" | "start_date" | "end_date" | "pay_rate" | "bill_rate" | "kind" | "slug" | "active" | "fields" | "created_at" | "response_id" | "age" | "hometown" | "marital_status" | "children" | "years_experience" | "accommodation" | "ai_score" | "ai_reason" | "ai_action" | "ai_screened_at";
+type K = "name" | "title" | "status" | "stage" | "email" | "phone" | "industry" | "contact_name" | "notes" | "location" | "salary" | "job_type" | "openings" | "description" | "client_id" | "job_id" | "candidate_id" | "skills" | "experience" | "source" | "role" | "start_date" | "end_date" | "pay_rate" | "bill_rate" | "kind" | "slug" | "active" | "fields" | "created_at" | "response_id" | "age" | "hometown" | "marital_status" | "children" | "years_experience" | "accommodation" | "ai_score" | "ai_reason" | "ai_action" | "ai_screened_at" | "category" | "requirements" | "job_category" | "preferred_location";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Rec = { id: string } & { [P in K]: any };
 
@@ -138,7 +142,13 @@ export const submitPublicForm = createServerFn({ method: "POST" })
     if (r.error) return { ok: false as const, error: "Could not send your response. Please try again." };
     if (f.data.kind === "application" && a["name"]) {
       const extra = Object.entries(a).filter(([k]) => !["name", "email", "phone", "skills", "experience", ...profileKeys].includes(k)).map(([k, v]) => `${k}: ${v}`).join("\n");
-      const c = await db.from("recruit_candidates").insert({ partner_id: f.data.partner_id, job_id: f.data.job_id, name: a["name"], email: a["email"] ?? null, phone: a["phone"] ?? null, skills: a["skills"] ?? null, experience: a["experience"] ?? null, source: "Online form", notes: extra || null, response_id: r.data.id, ...profileFromAnswers(a) }).select("id").single();
+      const profile = profileFromAnswers(a);
+      // System auto-screening: an applicant who did not pick a job type is grouped by the vacancy or skills they gave.
+      if (!profile.job_category) {
+        const [ag, job] = await Promise.all([db.from("hr_agencies").select("auto_screen_system").eq("partner_id", f.data.partner_id).maybeSingle(), f.data.job_id ? db.from("recruit_jobs").select("title,category").eq("id", f.data.job_id).maybeSingle() : Promise.resolve({ data: null })]);
+        if (ag.data?.auto_screen_system ?? true) profile.job_category = job.data?.category || inferCategory(job.data?.title) || inferCategory(a["skills"]);
+      }
+      const c = await db.from("recruit_candidates").insert({ partner_id: f.data.partner_id, job_id: f.data.job_id, name: a["name"], email: a["email"] ?? null, phone: a["phone"] ?? null, skills: a["skills"] ?? null, experience: a["experience"] ?? null, source: "Online form", notes: extra || null, response_id: r.data.id, ...profile }).select("id").single();
       const owner = uploaded.length ? await db.from("hr_agencies").select("owner_user_id").eq("partner_id", f.data.partner_id).maybeSingle() : null;
       if (c.data && owner?.data && uploaded.length) await db.from("hr_documents").insert(uploaded.map((u) => ({ partner_id: f.data!.partner_id, entity: "candidates", record_id: c.data.id, category: /photo|picture|headshot/i.test(u.field.id + u.field.label) && u.file.type.startsWith("image/") ? "Photo" : /cv|resume/i.test(u.field.id + u.field.label) ? "CV" : u.field.label.slice(0, 80), name: u.name, path: u.path, mime_type: u.file.type, size_bytes: u.file.size, uploaded_by: owner.data!.owner_user_id })));
     }

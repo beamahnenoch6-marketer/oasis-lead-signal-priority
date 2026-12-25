@@ -2301,6 +2301,8 @@ export type Database = {
       hr_agencies: {
         Row: {
           active: boolean
+          auto_screen_ai: boolean
+          auto_screen_system: boolean
           brand_color: string | null
           brand_logo: string | null
           brand_name: string | null
@@ -2314,6 +2316,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          auto_screen_ai?: boolean
+          auto_screen_system?: boolean
           brand_color?: string | null
           brand_logo?: string | null
           brand_name?: string | null
@@ -2326,6 +2330,8 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          auto_screen_ai?: boolean
+          auto_screen_system?: boolean
           brand_color?: string | null
           brand_logo?: string | null
           brand_name?: string | null
@@ -3989,12 +3995,14 @@ export type Database = {
           experience: string | null
           hometown: string | null
           id: string
+          job_category: string | null
           job_id: string | null
           marital_status: string | null
           name: string
           notes: string | null
           partner_id: string
           phone: string | null
+          preferred_location: string | null
           response_id: string | null
           skills: string | null
           source: string | null
@@ -4016,12 +4024,14 @@ export type Database = {
           experience?: string | null
           hometown?: string | null
           id?: string
+          job_category?: string | null
           job_id?: string | null
           marital_status?: string | null
           name: string
           notes?: string | null
           partner_id: string
           phone?: string | null
+          preferred_location?: string | null
           response_id?: string | null
           skills?: string | null
           source?: string | null
@@ -4042,12 +4052,14 @@ export type Database = {
           experience?: string | null
           hometown?: string | null
           id?: string
+          job_category?: string | null
           job_id?: string | null
           marital_status?: string | null
           name?: string
           notes?: string | null
           partner_id?: string
           phone?: string | null
+          preferred_location?: string | null
           response_id?: string | null
           skills?: string | null
           source?: string | null
@@ -4079,10 +4091,12 @@ export type Database = {
           email: string | null
           id: string
           industry: string | null
+          location: string | null
           name: string
           notes: string | null
           partner_id: string
           phone: string | null
+          requirements: string | null
           status: string
           updated_at: string
         }
@@ -4093,10 +4107,12 @@ export type Database = {
           email?: string | null
           id?: string
           industry?: string | null
+          location?: string | null
           name: string
           notes?: string | null
           partner_id: string
           phone?: string | null
+          requirements?: string | null
           status?: string
           updated_at?: string
         }
@@ -4106,10 +4122,12 @@ export type Database = {
           email?: string | null
           id?: string
           industry?: string | null
+          location?: string | null
           name?: string
           notes?: string | null
           partner_id?: string
           phone?: string | null
+          requirements?: string | null
           status?: string
           updated_at?: string
         }
@@ -4284,6 +4302,7 @@ export type Database = {
       }
       recruit_jobs: {
         Row: {
+          category: string | null
           client_id: string | null
           created_at: string
           description: string | null
@@ -4299,6 +4318,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          category?: string | null
           client_id?: string | null
           created_at?: string
           description?: string | null
@@ -4313,6 +4333,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          category?: string | null
           client_id?: string | null
           created_at?: string
           description?: string | null
