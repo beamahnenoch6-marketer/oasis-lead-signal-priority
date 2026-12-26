@@ -102,6 +102,7 @@ import { Route as ApiPublicEngineLeadStatusRouteImport } from './routes/api/publ
 import { Route as ApiPublicMarketingMediaSplatRouteImport } from './routes/api/public/marketing-media/$'
 import { Route as ApiPublicPaystackWebhookRouteImport } from './routes/api/public/paystack/webhook'
 import { Route as ApiPublicReelVideoSplatRouteImport } from './routes/api/public/reel-video/$'
+import { Route as ApiPublicSocialSequencesRunRouteImport } from './routes/api/public/social/sequences-run'
 import { Route as ApiPublicStoreImageSplatRouteImport } from './routes/api/public/store-image/$'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe/webhook'
 import { Route as ApiPublicTiktokReturnRouteImport } from './routes/api/public/tiktok/return'
@@ -584,6 +585,12 @@ const ApiPublicReelVideoSplatRoute = ApiPublicReelVideoSplatRouteImport.update({
   path: '/api/public/reel-video/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSocialSequencesRunRoute =
+  ApiPublicSocialSequencesRunRouteImport.update({
+    id: '/api/public/social/sequences-run',
+    path: '/api/public/social/sequences-run',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicStoreImageSplatRoute =
   ApiPublicStoreImageSplatRouteImport.update({
     id: '/api/public/store-image/$',
@@ -722,6 +729,7 @@ export interface FileRoutesByFullPath {
   '/api/public/marketing-media/$': typeof ApiPublicMarketingMediaSplatRoute
   '/api/public/paystack/webhook': typeof ApiPublicPaystackWebhookRoute
   '/api/public/reel-video/$': typeof ApiPublicReelVideoSplatRoute
+  '/api/public/social/sequences-run': typeof ApiPublicSocialSequencesRunRoute
   '/api/public/store-image/$': typeof ApiPublicStoreImageSplatRoute
   '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/tiktok/return': typeof ApiPublicTiktokReturnRoute
@@ -822,6 +830,7 @@ export interface FileRoutesByTo {
   '/api/public/marketing-media/$': typeof ApiPublicMarketingMediaSplatRoute
   '/api/public/paystack/webhook': typeof ApiPublicPaystackWebhookRoute
   '/api/public/reel-video/$': typeof ApiPublicReelVideoSplatRoute
+  '/api/public/social/sequences-run': typeof ApiPublicSocialSequencesRunRoute
   '/api/public/store-image/$': typeof ApiPublicStoreImageSplatRoute
   '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/tiktok/return': typeof ApiPublicTiktokReturnRoute
@@ -926,6 +935,7 @@ export interface FileRoutesById {
   '/api/public/marketing-media/$': typeof ApiPublicMarketingMediaSplatRoute
   '/api/public/paystack/webhook': typeof ApiPublicPaystackWebhookRoute
   '/api/public/reel-video/$': typeof ApiPublicReelVideoSplatRoute
+  '/api/public/social/sequences-run': typeof ApiPublicSocialSequencesRunRoute
   '/api/public/store-image/$': typeof ApiPublicStoreImageSplatRoute
   '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/tiktok/return': typeof ApiPublicTiktokReturnRoute
@@ -1030,6 +1040,7 @@ export interface FileRouteTypes {
     | '/api/public/marketing-media/$'
     | '/api/public/paystack/webhook'
     | '/api/public/reel-video/$'
+    | '/api/public/social/sequences-run'
     | '/api/public/store-image/$'
     | '/api/public/stripe/webhook'
     | '/api/public/tiktok/return'
@@ -1130,6 +1141,7 @@ export interface FileRouteTypes {
     | '/api/public/marketing-media/$'
     | '/api/public/paystack/webhook'
     | '/api/public/reel-video/$'
+    | '/api/public/social/sequences-run'
     | '/api/public/store-image/$'
     | '/api/public/stripe/webhook'
     | '/api/public/tiktok/return'
@@ -1233,6 +1245,7 @@ export interface FileRouteTypes {
     | '/api/public/marketing-media/$'
     | '/api/public/paystack/webhook'
     | '/api/public/reel-video/$'
+    | '/api/public/social/sequences-run'
     | '/api/public/store-image/$'
     | '/api/public/stripe/webhook'
     | '/api/public/tiktok/return'
@@ -1286,6 +1299,7 @@ export interface RootRouteChildren {
   ApiPublicMarketingMediaSplatRoute: typeof ApiPublicMarketingMediaSplatRoute
   ApiPublicPaystackWebhookRoute: typeof ApiPublicPaystackWebhookRoute
   ApiPublicReelVideoSplatRoute: typeof ApiPublicReelVideoSplatRoute
+  ApiPublicSocialSequencesRunRoute: typeof ApiPublicSocialSequencesRunRoute
   ApiPublicStoreImageSplatRoute: typeof ApiPublicStoreImageSplatRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicTiktokReturnRoute: typeof ApiPublicTiktokReturnRoute
@@ -1949,6 +1963,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicReelVideoSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/social/sequences-run': {
+      id: '/api/public/social/sequences-run'
+      path: '/api/public/social/sequences-run'
+      fullPath: '/api/public/social/sequences-run'
+      preLoaderRoute: typeof ApiPublicSocialSequencesRunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/store-image/$': {
       id: '/api/public/store-image/$'
       path: '/api/public/store-image/$'
@@ -2188,6 +2209,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMarketingMediaSplatRoute: ApiPublicMarketingMediaSplatRoute,
   ApiPublicPaystackWebhookRoute: ApiPublicPaystackWebhookRoute,
   ApiPublicReelVideoSplatRoute: ApiPublicReelVideoSplatRoute,
+  ApiPublicSocialSequencesRunRoute: ApiPublicSocialSequencesRunRoute,
   ApiPublicStoreImageSplatRoute: ApiPublicStoreImageSplatRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicTiktokReturnRoute: ApiPublicTiktokReturnRoute,

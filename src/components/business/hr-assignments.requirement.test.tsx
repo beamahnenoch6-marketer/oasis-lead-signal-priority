@@ -7,6 +7,7 @@ import { RecruitView } from "./recruit-views";
 import { saveHrTask } from "@/lib/hr.functions";
 
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/hr-matching.functions", () => ({ setAutoScreening: vi.fn(), autoScreenApplication: vi.fn() }));
 vi.mock("@/lib/recruit.functions", () => ({
   getRecruitData: vi.fn(),
   saveRecruit: vi.fn(),

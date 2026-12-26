@@ -96,3 +96,62 @@ export function toBase64(buf: ArrayBuffer) {
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
+
+/** AI-scores a few applicants against their job, the hiring company's own requirements and the agency guide. */
+export async function screenCandidateIds(db: Db, partnerId: string, ids: string[]) {
+  const { screeningText } = await import("./recruit");
+  const cands = await db.from("recruit_candidates").select("id,job_id,skills,experience,years_experience,response_id").eq("partner_id", partnerId).in("id", ids);
+  if (cands.error || !cands.data?.length) throw new Error("Could not load these applicants.");
+  const list = cands.data;
+  const jobIds = [...new Set(list.map((c) => c.job_id).filter((x): x is string => !!x))];
+  const respIds = list.map((c) => c.response_id).filter((x): x is string => !!x);
+  const [jobs, resps, docs] = await Promise.all([
+    jobIds.length ? db.from("recruit_jobs").select("id,title,description,location,job_type,client_id").in("id", jobIds) : Promise.resolve({ data: [] as { id: string; title: string; description: string | null; location: string | null; client_id: string | null }[] }),
+    respIds.length ? db.from("recruit_form_responses").select("id,answers").eq("partner_id", partnerId).in("id", respIds) : Promise.resolve({ data: [] as { id: string; answers: unknown }[] }),
+    db.from("hr_documents").select("record_id,name,path,size_bytes").eq("partner_id", partnerId).eq("entity", "candidates").eq("category", "CV").eq("mime_type", "application/pdf").in("record_id", list.map((c) => c.id)),
+  ]);
+  const clientIds = [...new Set((jobs.data ?? []).map((j) => j.client_id).filter((x): x is string => !!x))];
+  const clients = clientIds.length ? (await db.from("recruit_clients").select("id,requirements").eq("partner_id", partnerId).in("id", clientIds)).data ?? [] : [];
+  let budget = 12 * 1024 * 1024;
+  const inputs = await Promise.all(list.map(async (c, i) => {
+    const job = (jobs.data ?? []).find((j) => j.id === c.job_id);
+    const company = clients.find((x) => x.id === job?.client_id)?.requirements;
+    const answers = ((resps.data ?? []).find((r) => r.id === c.response_id)?.answers ?? {}) as Record<string, string>;
+    const doc = (docs.data ?? []).find((d) => d.record_id === c.id && (d.size_bytes ?? 0) <= 4 * 1024 * 1024);
+    let cv: { filename: string; data: string } | undefined;
+    if (doc && budget - (doc.size_bytes ?? 0) >= 0) {
+      budget -= doc.size_bytes ?? 0;
+      const file = await db.storage.from("hr-documents").download(doc.path);
+      if (file.data) cv = { filename: `cv-${i + 1}.pdf`, data: toBase64(await file.data.arrayBuffer()) };
+    }
+    const requirements = [job?.description, company ? `HIRING COMPANY'S OWN REQUIREMENTS:\n${company}` : ""].filter(Boolean).join("\n\n").slice(0, 6000);
+    return { ref: `a${i + 1}`, id: c.id, job: job ? `${job.title}${job.location ? `, ${job.location}` : ""}` : "General pool (no specific job)", requirements, application: screeningText(c, answers), ...(cv ? { cv } : {}) };
+  }));
+  const results = await screenApplicants(inputs.map(({ id: _id, ...x }) => x), await loadScreeningGuide(db, partnerId));
+  const now = new Date().toISOString();
+  let screened = 0;
+  for (const r of results) {
+    const id = inputs.find((x) => x.ref === r.ref)?.id;
+    if (!id) continue;
+    const u = await db.from("recruit_candidates").update({ ai_score: r.score, ai_reason: r.reason, ai_action: r.action, ai_screened_at: now }).eq("id", id).eq("partner_id", partnerId);
+    if (!u.error) screened++;
+  }
+  return { screened, cvsRead: inputs.filter((x) => "cv" in x).length };
+}
+
+/** Runs as soon as an application arrives, when the agency has AI auto-screening on and the add-on paid. */
+export async function autoScreenResponse(responseId: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const db = supabaseAdmin as unknown as Db;
+  const c = await db.from("recruit_candidates").select("id,partner_id").eq("response_id", responseId).is("ai_score", null).is("ai_screened_at", null).maybeSingle();
+  if (!c.data) return false;
+  const agency = await db.from("hr_agencies").select("auto_screen_ai").eq("partner_id", c.data.partner_id).maybeSingle();
+  if (!agency.data?.auto_screen_ai) return false;
+  const { agencyAddons } = await import("./hr-addons.server");
+  if (!(await agencyAddons(c.data.partner_id)).ai_screening) return false;
+  // Claim first so a repeated call never pays for the same screening twice.
+  const claim = await db.from("recruit_candidates").update({ ai_screened_at: new Date().toISOString() }).eq("id", c.data.id).is("ai_screened_at", null).select("id");
+  if (claim.error || !claim.data?.length) return false;
+  try { return (await screenCandidateIds(db, c.data.partner_id, [c.data.id])).screened > 0; }
+  catch (e) { await db.from("recruit_candidates").update({ ai_screened_at: null }).eq("id", c.data.id).is("ai_score", null); console.error("Auto-screening failed", e instanceof Error ? e.message : e); return false; }
+}

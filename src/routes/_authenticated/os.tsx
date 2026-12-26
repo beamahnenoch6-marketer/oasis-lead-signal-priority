@@ -17,6 +17,7 @@ import { ContentView } from "@/components/business/os-content";
 import { RecruitView } from "@/components/business/recruit-views";
 import { MetaAdRequests } from "@/components/business/meta-ad-requests";
 import { OwnPostComposer } from "@/components/oasis/own-post-composer";
+import { SocialSequences } from "@/components/oasis/social-sequences";
 import { businessImagery } from "@/lib/business-imagery";
 import { DashboardGuide } from "@/components/business/dashboard-guide";
 import facebookLogo from "@/assets/channels/facebook.svg.asset.json";
@@ -469,6 +470,7 @@ function ConnectChannels() {
         <p className="mt-1 mb-3 text-xs text-shop-muted">Upload your own photo or video, write your caption and post it to your pages.</p>
         <OwnPostComposer scope="business" channels={(data?.channels ?? []).map((c) => ({ id: c.id, label: c.account_label }))} onPosted={() => void refetch()} />
       </div>
+      <SocialSequences channels={data?.channels ?? []} />
     </div>
   );
 }

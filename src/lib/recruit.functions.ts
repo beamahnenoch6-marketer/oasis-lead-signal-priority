@@ -156,5 +156,5 @@ export const submitPublicForm = createServerFn({ method: "POST" })
       const notes = [a["role_needed"] && `Needs: ${a["role_needed"]}`, a["headcount"] && `Headcount: ${a["headcount"]}`, a["details"]].filter(Boolean).join("\n");
       await db.from("recruit_clients").insert({ partner_id: f.data.partner_id, name: a["company"] || a["name"]!, contact_name: a["name"] ?? null, email: a["email"] ?? null, phone: a["phone"] ?? null, status: "lead", notes: notes || null });
     }
-    return { ok: true as const };
+    return { ok: true as const, ...(f.data.kind === "application" && a["name"] ? { screen: r.data.id as string } : {}) };
   });

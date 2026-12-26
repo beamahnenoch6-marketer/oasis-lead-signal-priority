@@ -15,3 +15,11 @@ export const setAutoScreening = createServerFn({ method: "POST" }).middleware([r
     if (r.error) throw new Error("Could not save the screening setting.");
     return { ok: true };
   });
+
+/** Called by the application form right after it is sent; returns nothing about the applicant or the score. */
+export const autoScreenApplication = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ response: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    await (await import("./hr-shortlist.server")).autoScreenResponse(data.response);
+    return { ok: true };
+  });

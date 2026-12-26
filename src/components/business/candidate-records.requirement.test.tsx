@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RecruitView } from './recruit-views';
 
 vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock('@/lib/hr-matching.functions', () => ({ setAutoScreening: vi.fn(), autoScreenApplication: vi.fn() }));
 vi.mock('@/lib/recruit.functions', () => ({ getRecruitData: vi.fn(), saveRecruit: vi.fn(), deleteRecruit: vi.fn(), hireCandidate: vi.fn() }));
 vi.mock('@/lib/hr-operations.functions', () => ({ getApplicationDocuments: vi.fn(async () => [{ name: 'Alex CV.pdf', url: 'https://files.example/cv?download=Alex%20CV.pdf' }]), listAgencyDocuments: vi.fn(async () => []) }));
 vi.mock('@/lib/hr.functions', () => ({ getHrHome: vi.fn(), saveHrTask: vi.fn() }));

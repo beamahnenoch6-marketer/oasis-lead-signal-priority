@@ -106,7 +106,7 @@ export function AutoScreeningPanel({ screening, aiActive, candidates }: { screen
     <p className="flex items-center gap-2 font-semibold"><SlidersHorizontal aria-hidden="true" className="size-4 shrink-0" />Automatic screening</p>
     <div className="grid gap-2 md:grid-cols-2">
       {row("System auto-screening", "Free. Groups every applicant by job type and preferred location, and checks each company's requirements.", screening.system, busy || !screening.owner, (v) => void set({ system: v }))}
-      {row("AI auto-screening", aiActive ? "AI reads new applications and CVs and scores them when you open this page." : "Needs the AI Screening add-on.", aiOn, busy || !screening.owner || !aiActive, (v) => void set({ ai: v }))}
+      {row("AI auto-screening", aiActive ? "AI reads each new application and CV and scores it as soon as it arrives." : "Needs the AI Screening add-on.", aiOn, busy || !screening.owner || !aiActive, (v) => void set({ ai: v }))}
     </div>
     {!screening.owner && <p className="text-xs text-shop-muted">Only the agency owner can change these switches.</p>}
     {progress && <p role="status" className="text-xs text-shop-muted">{progress}</p>}

@@ -13,6 +13,7 @@ import { listShortlists } from "@/lib/hr-shortlist.functions";
 import type { Rec } from "@/lib/recruit.functions";
 
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/hr-matching.functions", () => ({ setAutoScreening: vi.fn(), autoScreenApplication: vi.fn() }));
 vi.mock("@/lib/recruit.functions", () => ({ getRecruitData: vi.fn(), saveRecruit: vi.fn(), deleteRecruit: vi.fn(), hireCandidate: vi.fn() }));
 vi.mock("@/lib/hr-operations.functions", () => ({ getApplicationDocuments: vi.fn(async () => []), listAgencyDocuments: vi.fn(async () => []) }));
 vi.mock("@/lib/hr.functions", () => ({ getHrHome: vi.fn(), saveHrTask: vi.fn() }));

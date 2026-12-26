@@ -5092,6 +5092,31 @@ export type Database = {
           },
         ]
       }
+      social_sequence_runner: {
+        Row: {
+          created_at: string
+          endpoint: string
+          id: boolean
+          last_run_at: string | null
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          endpoint: string
+          id?: boolean
+          last_run_at?: string | null
+          token?: string
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          id?: boolean
+          last_run_at?: string | null
+          token?: string
+        }
+        Relationships: []
+      }
       social_sequences: {
         Row: {
           channel_ids: string[]
@@ -6560,7 +6585,7 @@ export type Database = {
         Returns: boolean
       }
       claim_social_sequence_item: {
-        Args: { _partner: string; _sequence: string }
+        Args: { _due_only?: boolean; _partner: string; _sequence: string }
         Returns: {
           caption: string
           content_id: string | null
@@ -6672,6 +6697,10 @@ export type Database = {
       }
       release_home_style_automation: {
         Args: { _lease_token: string }
+        Returns: undefined
+      }
+      run_social_sequences: {
+        Args: Record<PropertyKey, never>
         Returns: undefined
       }
       save_social_sequence: {

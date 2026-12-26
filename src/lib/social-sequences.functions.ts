@@ -12,7 +12,7 @@ export const listSocialSequences = createServerFn({ method: 'GET' }).middleware(
     const s = row as unknown as SocialSequence & { social_sequence_items: SequenceItem[] };
     return { id: s.id, name: s.name, status: s.status, channel_ids: s.channel_ids, items: s.social_sequence_items.sort((a,b) => a.position-b.position) };
   });
-  return { sequences, automatic: false as const };
+  return { sequences, automatic: true as const };
 });
 
 export const saveSocialSequence = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
@@ -34,4 +34,19 @@ export const postNextSocialSequence = createServerFn({ method: 'POST' }).middlew
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d)).handler(async ({ data, context }) => {
     const { postNextSequence } = await import('./social-sequences.server');
     return postNextSequence(context.supabase, context.userId, data.id);
+  });
+
+export const resolveSocialSequenceItem = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), action: z.enum(['published', 'retry']) }).parse(d)).handler(async ({ data, context }) => {
+    const { resolveSequenceItem } = await import('./social-sequences.server');
+    return resolveSequenceItem(context.supabase, context.userId, data.id, data.action);
+  });
+
+export const deleteSocialSequence = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d)).handler(async ({ data, context }) => {
+    const { sequenceScope } = await import('./social-sequences.server');
+    const { db, partnerId } = await sequenceScope(context.supabase, context.userId);
+    const r = await db.from('social_sequences').delete().eq('id', data.id).eq('partner_id', partnerId);
+    if (r.error) throw new Error('Could not delete this sequence.');
+    return { ok: true };
   });

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { publicProfile, screeningText } from "@/lib/recruit";
+import { publicProfile } from "@/lib/recruit";
 
 const uuid = z.string().uuid();
 const token = z.string().regex(/^[a-f0-9]{32}$/);
@@ -34,43 +34,9 @@ export const screenCandidates = createServerFn({ method: "POST" }).middleware([r
   .inputValidator((d: unknown) => z.object({ ids: z.array(uuid).min(1).max(6) }).parse(d))
   .handler(async ({ data, context }) => {
     const s = await scope(context.userId);
-    const { screenApplicants, toBase64, loadScreeningGuide } = await import("./hr-shortlist.server");
     const { agencyAddons } = await import("./hr-addons.server");
     if (!(await agencyAddons(s.partnerId)).ai_screening) throw new Error("AI screening is a paid add-on. Your agency owner can activate it under Add-ons.");
-    const cands = await s.db.from("recruit_candidates").select("id,job_id,skills,experience,years_experience,response_id").eq("partner_id", s.partnerId).in("id", data.ids);
-    if (cands.error || !cands.data?.length) throw new Error("Could not load these applicants.");
-    const list = cands.data;
-    const jobIds = [...new Set(list.map((c) => c.job_id).filter((x): x is string => !!x))];
-    const respIds = list.map((c) => c.response_id).filter((x): x is string => !!x);
-    const [jobs, resps, docs] = await Promise.all([
-      jobIds.length ? s.db.from("recruit_jobs").select("id,title,description,location,job_type").in("id", jobIds) : Promise.resolve({ data: [] }),
-      respIds.length ? s.db.from("recruit_form_responses").select("id,answers").eq("partner_id", s.partnerId).in("id", respIds) : Promise.resolve({ data: [] }),
-      s.db.from("hr_documents").select("record_id,name,path,size_bytes").eq("partner_id", s.partnerId).eq("entity", "candidates").eq("category", "CV").eq("mime_type", "application/pdf").in("record_id", list.map((c) => c.id)),
-    ]);
-    let budget = 12 * 1024 * 1024;
-    const inputs = await Promise.all(list.map(async (c, i) => {
-      const job = (jobs.data ?? []).find((j) => j.id === c.job_id);
-      const answers = ((resps.data ?? []).find((r) => r.id === c.response_id)?.answers ?? {}) as Record<string, string>;
-      const application = screeningText(c, answers);
-      const doc = (docs.data ?? []).find((d) => d.record_id === c.id && (d.size_bytes ?? 0) <= 4 * 1024 * 1024);
-      let cv: { filename: string; data: string } | undefined;
-      if (doc && budget - (doc.size_bytes ?? 0) >= 0) {
-        budget -= doc.size_bytes ?? 0;
-        const file = await s.db.storage.from("hr-documents").download(doc.path);
-        if (file.data) cv = { filename: `cv-${i + 1}.pdf`, data: toBase64(await file.data.arrayBuffer()) };
-      }
-      return { ref: `a${i + 1}`, id: c.id, job: job ? `${job.title}${job.location ? `, ${job.location}` : ""}` : "General pool (no specific job)", requirements: (job?.description ?? "").slice(0, 4000), application, ...(cv ? { cv } : {}) };
-    }));
-    const results = await screenApplicants(inputs.map(({ id: _id, ...x }) => x), await loadScreeningGuide(s.db, s.partnerId));
-    const now = new Date().toISOString();
-    let screened = 0;
-    for (const r of results) {
-      const id = inputs.find((x) => x.ref === r.ref)?.id;
-      if (!id) continue;
-      const u = await s.db.from("recruit_candidates").update({ ai_score: r.score, ai_reason: r.reason, ai_action: r.action, ai_screened_at: now }).eq("id", id).eq("partner_id", s.partnerId);
-      if (!u.error) screened++;
-    }
-    return { screened, cvsRead: inputs.filter((x) => "cv" in x).length };
+    return (await import("./hr-shortlist.server")).screenCandidateIds(s.db, s.partnerId, data.ids);
   });
 
 /** Moves the best-scored new applicants into the Shortlisted list. */
