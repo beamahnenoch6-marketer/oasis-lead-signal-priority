@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AddToStoreCart, StoreCart } from '@/components/market/store-cart';
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { PurchaseRequestDialog, type RequestTarget } from "@/components/market/purchase-request";
@@ -271,6 +272,7 @@ function ListingPage() {
               {store.whatsapp_number && (
                 <WhatsAppButton handle={store.handle} number={store.whatsapp_number} serviceId={listing.id} message={`Hello ${store.display_name}, I'm interested in "${listing.title}" on KnL Mall.`} />
               )}
+              {listing.kind === 'product' ? <AddToStoreCart handle={store.handle} product={listing} disabled={listing.stock === 0 || listing.available_today === false} /> : null}
               
               <div className="border-t pt-4" style={{ borderColor: "var(--retail-line)" }}>
                 <p className="mb-3 text-[9px] font-black uppercase tracking-[0.2em] text-[var(--retail-muted)]">Share this listing</p>
@@ -306,6 +308,7 @@ function ListingPage() {
       </main>
 
       {requesting ? <PurchaseRequestDialog handle={store.handle} target={requesting} onClose={() => setRequesting(null)} /> : null}
+      <StoreCart handle={store.handle} />
     </div>
   );
 }

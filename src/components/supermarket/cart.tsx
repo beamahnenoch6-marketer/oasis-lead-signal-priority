@@ -291,9 +291,9 @@ function CartDrawer() {
                 <form onSubmit={checkout} className="space-y-4">
                   <h3 className="font-luxe-display text-2xl">Delivery details</h3>
                   {([
-                    { key: "customer_name", label: "Your name", required: true },
-                    { key: "email", label: "Email", required: true, type: "email" },
-                    { key: "phone", label: "Phone", required: false },
+                    { key: "customer_name", label: "Your name (optional)", required: false },
+                    { key: "email", label: "Email (optional)", required: false, type: "email" },
+                    { key: "phone", label: "Phone (optional)", required: false },
                     { key: "address", label: "Delivery address", required: false },
                   ] as const).map((field) => (
                     <label key={field.key} className="block">
@@ -316,7 +316,7 @@ function CartDrawer() {
                   <Button variant="luxury" type="submit" disabled={sending} className="h-12 w-full">
                     {sending ? "Sending order…" : `Checkout · ${money(total, currency)}`} <ArrowRight />
                   </Button>
-                  <p className="text-center text-xs leading-5 text-luxe-muted">We’ll contact you to confirm availability and delivery details.</p>
+                  <p className="text-center text-xs leading-5 text-luxe-muted">Save your order ID. Add contact details if you want us to confirm availability and delivery with you.</p>
                 </form>
               </>
             )}

@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { StoreCartProvider } from '@/components/market/store-cart';
 import {
   Outlet,
   Link,
@@ -180,7 +181,7 @@ function RootComponent() {
   ) {
     return (
       <QueryClientProvider client={queryClient}>
-        <Outlet />
+        <StoreCartProvider><Outlet /></StoreCartProvider>
       </QueryClientProvider>
     );
   }

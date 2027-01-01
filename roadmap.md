@@ -289,3 +289,8 @@
 - [ ] Save and reopen sequences; pause/resume and post the next item safely
 - [ ] Verify page requirement checks, server checks and preview
 - [ ] Enable unattended daily posting (awaits a scheduler connection; Inngest connection was declined)
+
+# Store product carts
+- [ ] Add store-specific product carts and grouped purchase requests
+- [ ] Make buyer name, email and phone optional across shopping forms
+- [ ] Verify checkout rules, public cart controls and typecheck

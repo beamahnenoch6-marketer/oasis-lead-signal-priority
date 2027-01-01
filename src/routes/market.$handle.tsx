@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { AddToStoreCart, StoreCart } from '@/components/market/store-cart';
 import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstack/react-router";
 import { ListingDetail } from "@/components/market/listing-detail";
 import { WhatsAppButton } from "@/components/market/whatsapp-button";
@@ -473,6 +474,7 @@ function StorePage() {
                     {s.available_today === false ? "Sold out today" : s.made_to_order ? "Request custom order" : cat === "food" ? "Order now" : s.kind === "service" ? "Book service" : s.stock === 0 ? "Out of stock" : "Request to buy"}
                     <ArrowUpRight className="ml-auto size-4" />
                   </Button>
+                  {s.kind === 'product' ? <AddToStoreCart handle={store.handle} product={s} disabled={s.available_today === false || s.stock === 0} /> : null}
                 </div>
               </article>
             ))}
@@ -560,6 +562,7 @@ function StorePage() {
           onClose={() => setRequesting(null)}
         />
       ) : null}
+      <StoreCart handle={store.handle} />
     </div>
   );
 }

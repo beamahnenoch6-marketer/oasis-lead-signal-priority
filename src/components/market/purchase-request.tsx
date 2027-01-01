@@ -26,6 +26,7 @@ export function PurchaseRequestDialog({
   const submit = useServerFn(submitPurchaseRequest);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
+  const [requestId, setRequestId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     buyer_name: "",
@@ -61,7 +62,7 @@ export function PurchaseRequestDialog({
           message: form.message,
         },
       });
-      if (res.ok) setDone(true);
+      if (res.ok) { setRequestId(res.request_id ?? ""); setDone(true); }
       else setError(res.error ?? "Could not send your request.");
     } catch (err) {
       setError((err as Error).message || "Could not send your request.");
@@ -90,16 +91,17 @@ export function PurchaseRequestDialog({
             <div className="py-10 text-center">
               <CircleCheck className="mx-auto mb-5 size-10 text-luxe-accent" />
               <h3 className="font-luxe-display text-3xl">Beautifully taken care of.</h3>
-              <p className="mt-3 text-sm leading-6 text-luxe-muted">Your request has been sent. The seller will be in touch to confirm the details.</p>
+              <p className="mt-3 text-sm leading-6 text-luxe-muted">Your request has been sent. Keep your request number; provide contact details if you want the seller to reach you.</p>
+              <p className="mt-3 break-all text-sm">Request number: {requestId}</p>
               <Button variant="luxury" onClick={onClose} className="mt-7 h-12 w-full">Continue browsing <ArrowRight /></Button>
             </div>
           ) : (
             <form onSubmit={onSubmit} className="mt-6 space-y-5">
               {error ? <p role="alert" className="border border-destructive p-3 text-sm text-destructive">{error}</p> : null}
               <p className="font-luxe-display text-xl">Your details</p>
-              <label className="block"><span className={label}>Your name</span><input required minLength={2} maxLength={120} autoComplete="name" className={field} value={form.buyer_name} onChange={(e) => set("buyer_name", e.target.value)} /></label>
+              <label className="block"><span className={label}>Your name (optional)</span><input maxLength={120} autoComplete="name" className={field} value={form.buyer_name} onChange={(e) => set("buyer_name", e.target.value)} /></label>
               <div className="grid gap-4 sm:grid-cols-2">
-                <label><span className={label}>Email</span><input required type="email" maxLength={200} autoComplete="email" className={field} value={form.email} onChange={(e) => set("email", e.target.value)} /></label>
+                <label><span className={label}>Email (optional)</span><input type="email" maxLength={200} autoComplete="email" className={field} value={form.email} onChange={(e) => set("email", e.target.value)} /></label>
                 <label><span className={label}>Phone (optional)</span><input type="tel" maxLength={60} autoComplete="tel" className={field} value={form.phone} onChange={(e) => set("phone", e.target.value)} /></label>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">

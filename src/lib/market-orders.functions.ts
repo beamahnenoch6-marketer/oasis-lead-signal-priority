@@ -5,8 +5,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const orderSchema = z.object({
   service_id: z.string().uuid(),
   handle: z.string().min(1).max(40),
-  buyer_name: z.string().trim().min(2).max(120),
-  email: z.string().trim().email().max(200),
+  buyer_name: z.string().trim().max(120).optional().default(""),
+  email: z.string().trim().email().max(200).or(z.literal("")).optional().default(""),
   phone: z.string().trim().max(60).optional().or(z.literal("")),
   company: z.string().trim().max(160).optional().or(z.literal("")),
   quantity: z.coerce.number().int().min(1).max(999).default(1),
@@ -278,7 +278,7 @@ export const submitPurchaseRequest = createServerFn({ method: "POST" })
             note: data.message || null,
             whatsappLink: notify.whatsapp_link,
           },
-          replyTo: data.email,
+          ...(data.email ? { replyTo: data.email } : {}),
           idempotencyKey: `seller-new-request-${row.id}`,
         });
         emailNotes.push(
@@ -286,6 +286,7 @@ export const submitPurchaseRequest = createServerFn({ method: "POST" })
         );
       }
 
+      if (data.email) {
       const buyerSend = await sendTemplateEmail("buyer-request-received", data.email, {
         templateData: {
           buyerName: data.buyer_name,
@@ -300,6 +301,8 @@ export const submitPurchaseRequest = createServerFn({ method: "POST" })
       emailNotes.push(
         buyerSend.sent ? `Confirmation sent to ${data.email}` : "Buyer email suppressed",
       );
+
+      }
 
       if (emailNotes.length) {
         await supabaseAdmin.from("engine_events").insert({

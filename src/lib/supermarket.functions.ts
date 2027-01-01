@@ -121,8 +121,8 @@ export const getSupermarketProduct = createServerFn({ method: "GET" })
   );
 
 const orderSchema = z.object({
-  customer_name: z.string().trim().min(2).max(120),
-  email: z.string().trim().email().max(200),
+  customer_name: z.string().trim().max(120).optional().default(""),
+  email: z.string().trim().email().max(200).or(z.literal("")).optional().default(""),
   phone: z.string().trim().max(60).optional().or(z.literal("")),
   address: z.string().trim().max(400).optional().or(z.literal("")),
   note: z.string().trim().max(1000).optional().or(z.literal("")),
