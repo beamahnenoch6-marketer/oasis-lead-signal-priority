@@ -507,6 +507,7 @@ function StoreEditor() {
                           {r.contact_name ?? "Buyer"} · {r.email ?? "no email"}
                           {r.phone ? ` · ${r.phone}` : ""}
                         </p>
+                        <p className="break-all font-mono text-muted-foreground">Request number: {r.id}</p>
                         {p["message"] ? (
                           <p className="text-muted-foreground">{String(p["message"])}</p>
                         ) : null}

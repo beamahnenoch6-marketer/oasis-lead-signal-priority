@@ -34,7 +34,7 @@ export function StoreCart({ handle }: { handle: string }) {
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
   const totals = lines.reduce<Record<string, number>>((out, line) => ({ ...out, [line.currency]: (out[line.currency] ?? 0) + line.price * line.quantity }), {});
   const update = (id: string, quantity: number) => cart.setCarts(current => ({ ...current, [handle]: (current[handle] ?? []).map(line => line.id === id ? { ...line, quantity: Math.min(quantity, line.stock ?? 999) } : line).filter(line => line.quantity > 0) }));
-  return <Dialog.Root open={open} onOpenChange={setOpen}>
+  return <Dialog.Root open={open} onOpenChange={value => { setOpen(value); if (!value) { mutation.reset(); setForm({ buyer_name: '', email: '', phone: '', message: '' }); } }}>
     <Dialog.Trigger asChild><Button variant="luxury" className="fixed bottom-4 right-4 z-40">View cart · {count} items</Button></Dialog.Trigger>
     <Dialog.Portal><Dialog.Overlay className="luxury-overlay fixed inset-0 z-[70]" />
       <Dialog.Content className="luxury-order fixed right-0 top-0 z-[71] h-dvh w-full max-w-lg overflow-y-auto border-l border-luxe-line bg-luxe-surface p-6 text-luxe-ink">
